@@ -1,0 +1,20 @@
+{
+  "name": "@stea/node-agent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "STEA Node Agent — runs on VPN VPS, polls Master outbound, claims and executes provisioning jobs via local wg-easy adapter.",
+  "main": "index.js",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node index.js",
+    "dry-run": "STEA_DRY_RUN=true node index.js",
+    "lint": "echo '(lint not configured for node-agent yet, tbd)'",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "node-fetch": "^2.7.0"
+  }
+}

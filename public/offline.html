@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+
+  <meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,viewport-fit=cover"
+  />
+
+  <meta
+    name="theme-color"
+    content="#070915"
+  />
+
+  <title>STEA VPN — Offline</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+      background: #070915;
+      color: #f7f7fa;
+      font-family:
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      padding: 24px;
+
+      background:
+        radial-gradient(
+          circle at 70% 20%,
+          rgba(245,154,22,.11),
+          transparent 38%
+        ),
+        #070915;
+    }
+
+    .card {
+      width: min(100%, 520px);
+
+      padding: 32px 28px;
+
+      border: 1px solid rgba(255,255,255,.11);
+      border-radius: 28px;
+
+      background: rgba(18,21,34,.92);
+
+      box-shadow:
+        0 30px 80px rgba(0,0,0,.4);
+    }
+
+    .logo {
+      width: 72px;
+      height: 72px;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 22px;
+
+      background: #111522;
+    }
+
+    .logo img {
+      width: 55px;
+      height: 55px;
+      object-fit: contain;
+    }
+
+    h1 {
+      margin:
+        24px 0 10px;
+
+      font-size:
+        clamp(28px,7vw,42px);
+
+      line-height: 1;
+    }
+
+    p {
+      margin: 0;
+
+      color: rgba(255,255,255,.66);
+
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    .status {
+      margin-top: 22px;
+
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+
+      padding: 9px 13px;
+
+      border-radius: 999px;
+
+      background:
+        rgba(245,154,22,.11);
+
+      color: #f59a16;
+
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .links {
+      display: grid;
+
+      grid-template-columns:
+        repeat(2,minmax(0,1fr));
+
+      gap: 10px;
+
+      margin-top: 26px;
+    }
+
+    a {
+      min-height: 48px;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      padding: 12px;
+
+      border: 1px solid rgba(255,255,255,.11);
+      border-radius: 14px;
+
+      color: #fff;
+      text-decoration: none;
+
+      font-size: 14px;
+      font-weight: 700;
+
+      background:
+        rgba(255,255,255,.035);
+    }
+
+    a.primary {
+      border-color: #f59a16;
+      background: #f59a16;
+      color: #fff;
+    }
+
+    @media (max-width: 480px) {
+      .links {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="card">
+
+    <div class="logo">
+      <img
+        src="/steavpnlogo.png"
+        alt="STEA VPN"
+      />
+    </div>
+
+    <h1>
+      STEA VPN Offline
+    </h1>
+
+    <p>
+      Your internet connection is unavailable.
+      STEA VPN keeps important setup guides and
+      previously saved pages available offline.
+    </p>
+
+    <div class="status">
+      ● Offline mode
+    </div>
+
+    <div class="links">
+      <a
+        class="primary"
+        href="/guide"
+      >
+        Setup Guides
+      </a>
+
+      <a href="https://sites.stea.africa/">
+        Android
+      </a>
+
+      <a href="https://sites.stea.africa/">
+        iPhone / iPad
+      </a>
+
+      <a href="https://sites.stea.africa/">
+        Windows
+      </a>
+
+      <a href="https://sites.stea.africa/">
+        macOS
+      </a>
+
+      <a href="https://sites.stea.africa/">
+        Linux
+      </a>
+
+      <a href="/faq">
+        FAQ
+      </a>
+
+      <a href="/">
+        Home
+      </a>
+    </div>
+
+  </main>
+</body>
+</html>

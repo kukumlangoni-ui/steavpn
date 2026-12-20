@@ -1,0 +1,3 @@
+# Referral links (/r/:code) → register page with referral code.
+# Mirrors the old Firebase Hosting redirect; used by the referrals dashboard share link.
+/r/* /register?ref=:splat 302

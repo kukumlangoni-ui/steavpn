@@ -1,0 +1,1058 @@
+{
+  "nav": {
+    "logo": "STEA VPN",
+    "home": "Home",
+    "websites": "Websites",
+    "features": "Features",
+    "pricing": "Pricing",
+    "servers": "Servers",
+    "guide": "Guide",
+    "faq": "FAQ",
+    "support": "Support",
+    "getVpn": "Get VPN",
+    "language": "Language",
+    "about": "About",
+    "download": "Download",
+    "accessDashboard": "Access Your Dashboard",
+    "dashboard": "Dashboard",
+    "adminPanel": "Admin Panel",
+    "becomeMember": "Become a Member",
+    "installApp": "Install App"
+  },
+  "websites": {
+    "title": "STEA Sites",
+    "heroTagline": "The useful side of the internet.",
+    "heroDescription": "Fast discovery of useful websites. Curated, searchable, one click away.",
+    "searchPlaceholder": "Search {count}+ websites, tools, categories...",
+    "searchButton": "Search",
+    "trending": "Trending",
+    "popularOnInternet": "Popular on the Internet",
+    "quickAccess": "Quick access to everyday apps",
+    "browseByCategory": "Browse by Category",
+    "allCategories": "All Categories",
+    "favorites": "Favorites",
+    "noResultsTitle": "No websites found",
+    "noResultsDesc": "Try searching for another keyword or browse categories.",
+    "clearSearch": "Clear search",
+    "resultsFound": "{count} {countLabel} found",
+    "siteSingular": "site",
+    "sitePlural": "sites",
+    "addFavorite": "Add {name} to favorites",
+    "removeFavorite": "Remove {name} from favorites",
+    "openExternal": "Open {name}",
+    "visitSite": "Visit Site",
+    "share": "Share",
+    "copiedLink": "Copied link to clipboard!",
+    "pageInfo": "Page {current} of {total}",
+    "previous": "Previous",
+    "next": "Next",
+    "featured": "Featured",
+    "officialWebsite": "Official Website",
+    "detailsAndTags": "Details & Tags",
+    "becomeMember": "Become a Member",
+    "installApp": "Install App",
+    "ecosystem": "STEA Ecosystem",
+    "ecosystemDescription": "Digital products designed, built and operated by STEA.",
+    "categories": {
+      "ai": "AI",
+      "moviesTv": "Movies & TV Shows",
+      "liveSports": "Live Sports",
+      "eBooks": "eBooks",
+      "developersResources": "Developer Resources",
+      "asianDrama": "Asian Drama",
+      "music": "Music",
+      "graphicsDesign": "Graphics Design",
+      "onlineCourses": "Online Courses",
+      "games": "Games",
+      "lifeHack": "Life Hack",
+      "moneyFinance": "Money & Finance",
+      "comics": "Comics",
+      "jobsCareer": "Jobs & Career",
+      "manga": "Manga",
+      "adBlockers": "AdBlockers",
+      "automation": "Automation",
+      "creativity": "Creativity"
+    }
+  },
+  "hero": {
+    "badge": "PROTECTED",
+    "badgeEncryption": "AES-256 · 4K Ready",
+    "headline": "Secure. Private.",
+    "headlineBrand": "STEA VPN.",
+    "subtitle": "Fast, private, and affordable VPN for everyone. Stream 4K, unlock global content, and browse without limits.",
+    "statsServers": "Servers across multiple regions",
+    "statsDevices": "Flexible Device Allowances",
+    "statsSpeed": "Designed for fast connections",
+    "ctaPrimary": "Get Started →",
+    "ctaSecondary": "Explore Features",
+    "trustUsers": "Trusted by customers globally",
+    "trustUptime": "Designed for high availability",
+    "trustLogs": "Privacy-protected operations",
+    "connected": "CONNECTED",
+    "builtForPrefix": "The VPN",
+    "builtForSuffix": "built for",
+    "taglineLine1": "Fast. Private. Secure.",
+    "taglineLine2": "Works where other VPNs may fail.",
+    "ctaVpnForChina": "VPN for China",
+    "ctaGetStartedPlain": "Get Started",
+    "ctaViewPlansPlain": "View Plans",
+    "countries": [
+      {
+        "flag": "🇨🇳",
+        "name": "China"
+      },
+      {
+        "flag": "🇦🇪",
+        "name": "Dubai"
+      },
+      {
+        "flag": "🇯🇵",
+        "name": "Japan"
+      },
+      {
+        "flag": "🇪🇺",
+        "name": "Europe"
+      },
+      {
+        "flag": "🌍",
+        "name": "Anywhere"
+      }
+    ]
+  },
+  "features": {
+    "title": "Everything you need to stay private and fast.",
+    "eyebrow": "PREMIUM FEATURES",
+    "subtitle": "Built by African engineers for the whole continent.",
+    "card1": {
+      "title": "4K Streaming Ready",
+      "description": "Watch in ultra HD without buffering."
+    },
+    "card2": {
+      "title": "Netflix, ChatGPT, Gemini Unlocked",
+      "description": "Access global content without restrictions."
+    },
+    "card3": {
+      "title": "Servers across multiple regions",
+      "description": "Servers across Asia, Africa, Europe, and the Americas."
+    },
+    "card4": {
+      "title": "Flexible device allowances",
+      "description": "Connect multiple devices within your plan limits."
+    },
+    "ecosystem": {
+      "eyebrow": "STEA ECOSYSTEM",
+      "title": "Part of something bigger.",
+      "desc": "STEA VPN is one product in the official STEA family.",
+      "cta": "See Pricing"
+    },
+    "ecosystemProducts": [
+      {
+        "name": "STEA Websites",
+        "desc": "Premium websites for every business."
+      },
+      {
+        "name": "STEA Classroom",
+        "desc": "Online teaching, made simple."
+      },
+      {
+        "name": "STEA Education",
+        "desc": "Curated learning content for all."
+      },
+      {
+        "name": "STEA AI Tools",
+        "desc": "AI that actually gets work done."
+      }
+    ]
+  },
+  "pricing": {
+    "eyebrow": "SIMPLE PRICING",
+    "title": "Choose Your Plan",
+    "subtitle": "Simple pricing. Upgrade or downgrade anytime.",
+    "monthly": "Monthly",
+    "quarterly": "Quarterly",
+    "yearly": "Yearly",
+    "popular": "Most Popular",
+    "buyNow": "Buy Now",
+    "perMonth": "/month",
+    "plans": {
+      "starter": {
+        "name": "Starter",
+        "features": [
+          "200GB fast data",
+          "Servers across multiple regions",
+          "4K streaming support",
+          "Netflix & ChatGPT",
+          "Flexible device allowances"
+        ],
+        "data": "200GB",
+        "tagline": "For light browsing & streaming"
+      },
+      "pro": {
+        "name": "Pro",
+        "features": [
+          "500GB fast data",
+          "Servers across multiple regions",
+          "4K streaming support",
+          "Netflix & ChatGPT",
+          "Flexible device allowances"
+        ],
+        "data": "500GB",
+        "tagline": "Most popular for daily use"
+      },
+      "unlimited": {
+        "name": "Ultimate",
+        "features": [
+          "1000GB fast data",
+          "Servers across multiple regions",
+          "4K streaming support",
+          "Netflix & ChatGPT",
+          "Flexible device allowances"
+        ],
+        "data": "1000GB",
+        "tagline": "For heavy streaming & gaming"
+      }
+    },
+    "starterPrice": "¥15",
+    "proPrice": "¥28",
+    "unlimitedPrice": "¥45",
+    "save": "Save {pct}%",
+    "best": "Best",
+    "billedEvery": "Billed {amount} {period}",
+    "every3Months": "every 3 months",
+    "perYear": "per year",
+    "mo": "mo",
+    "qtr": "qtr",
+    "yr": "yr",
+    "freeTrial": "Free Trial",
+    "freeTrialAccess": "{hours}-hour access",
+    "startFreeTrial": "Start Free Trial",
+    "continuing": "Continuing…",
+    "choosePlan": "Choose this plan",
+    "choosePlanAria": "Choose {plan}, {cycle}, {price}",
+    "freePrice": "Free",
+    "gbPlanName": "{n}GB Plan",
+    "gbPlanSubtitle": "{n} GB plan",
+    "trialName": "Free Trial",
+    "planDevicesLabelMax": "Up to {n} devices",
+    "planDevicesLabelOne": "1 device allowed",
+    "planMonthlyData": "{n} monthly data",
+    "planServerLocations": "Servers across multiple regions",
+    "planStreamingSupport": "4K streaming support",
+    "planLoadError": "Pricing is temporarily unavailable. Please retry.",
+    "planRetry": "Retry",
+    "support": "24/7 Support",
+    "browsePlans": "Browse more plans"
+  },
+  "footer": {
+    "copyright": "STEA VPN. All rights reserved.",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service",
+    "official": "An official STEA ecosystem product."
+  },
+  "common": {
+    "retry": "Retry",
+    "retrying": "Retrying...",
+    "loading": "Loading…",
+    "errorGeneric": "Something went wrong.",
+    "close": "Close",
+    "copy": "Copy",
+    "copied": "Copied"
+  },
+  "adminAuth": {
+    "controlCenter": "Admin Control Center",
+    "signInDescription": "Secure access for authorized administrators.",
+    "email": "Email",
+    "password": "Password",
+    "signIn": "Sign In",
+    "signingIn": "Signing in...",
+    "invalidCredentials": "Invalid email or password.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "language": "Language",
+    "superAdmin": "Super Admin",
+    "admin": "Admin",
+    "logout": "Logout",
+    "checkingSession": "Checking secure session...",
+    "changePassword": "Change Password",
+    "currentPassword": "Current Password",
+    "newPassword": "New Password",
+    "confirmPassword": "Confirm New Password",
+    "passwordPolicy": "Use at least 12 characters with upper, lower, number, and symbol.",
+    "passwordMismatch": "New passwords do not match.",
+    "passwordChanged": "Password changed. Older sessions have been invalidated.",
+    "passwordChangeFailed": "Password change failed.",
+    "savePassword": "Update Password"
+  },
+  "servers": {
+    "eyebrow": "GLOBAL NETWORK",
+    "title": "Global Network",
+    "subtitle": "80+ servers across the world. Choose your preferred location.",
+    "headerTitle": "Top server locations.",
+    "headerSubtitle": "Hand-picked premium nodes. Connect to the fastest one for you.",
+    "serversCount": "80+ servers · new nodes added monthly",
+    "popular": "POPULAR",
+    "cta": "Pick a Plan & Connect",
+    "regions": {
+      "singapore": "Singapore",
+      "tokyo": "Tokyo",
+      "nairobi": "Nairobi",
+      "london": "London",
+      "frankfurt": "Frankfurt",
+      "newyork": "New York",
+      "johannesburg": "Johannesburg",
+      "taiwan": "Taiwan",
+      "seoul": "Seoul",
+      "hongkong": "Hong Kong",
+      "losangeles": "Los Angeles",
+      "lagos": "Lagos",
+      "amsterdam": "Amsterdam",
+      "sydney": "Sydney"
+    },
+    "trust": {
+      "users": "Used by 2,000+ users",
+      "uptime": "99.9% Uptime SLA",
+      "support": "24/7 Support",
+      "noLogs": "No logs policy"
+    }
+  },
+  "guide": {
+    "title": "Setup Guide",
+    "subtitle": "Get connected in 3 simple steps.",
+    "headerEyebrow": "Setup Guide",
+    "headerLead": "Get connected in",
+    "headerLeadAccent": "3 simple steps.",
+    "headerDesc": "Three supported families of clients, all using the same STEA WireGuard configuration. Start with WireGuard (free, every platform), or pick WireGuard for Apple, plus our free alternatives for Android, Windows, macOS, and Linux.",
+    "notMember": "Not a member yet? See plans",
+    "steps": {
+      "1": "Choose your app",
+      "2": "Download & install",
+      "3": "Import link & connect"
+    },
+    "stepDesc": {
+      "1": "WireGuard is free and works on every device. WireGuard is the iPhone & Mac power-user pick.",
+      "2": "Follow the official App Store links or WireGuard downloads page — never third-party mirrors.",
+      "3": "Paste your STEA WireGuard configuration from the dashboard, pick a server, and tap the big Connect button."
+    },
+    "checklistTitle": "Quick checklist before you connect",
+    "fullGuideTitle": "Step-by-step with screenshots",
+    "fullGuideDesc": "Need the full walkthrough? Each guide walks you through the exact taps & clicks on your exact device with screenshot placeholders to check off as you go.",
+    "openFullGuide": "Open full Setup Guide",
+    "stuck": "I'm stuck — contact support",
+    "refundNote": "7-day refund if you can't get connected.",
+    "apps": {
+      "hiddify": {
+        "badge": "Recommended · Free forever",
+        "title": "WireGuard",
+        "desc": "Free, open source, identical UI on every platform. The fastest way to get connected.",
+        "cta": "Open WireGuard guide"
+      },
+      "shadowrocket": {
+        "badge": "iPhone · Mac only · ~$2.99",
+        "title": "WireGuard",
+        "desc": "Tiny, snappy App Store classic. One-time purchase for iOS and Apple Silicon Macs.",
+        "cta": "Open WireGuard guide"
+      },
+      "other": {
+        "badge": "Free · WireGuard-compatible",
+        "title": "WireGuard-compatible picks",
+        "desc": "Official WireGuard (all platforms), WireGuard (all), WireGuard (Windows/macOS/Linux).",
+        "cta": "Open other clients"
+      }
+    },
+    "checks": [
+      {
+        "t": "Copy the entire WireGuard configuration",
+        "d": "Tap the dashboard Copy button once — do NOT highlight text manually. Mobile keyboards add invisible spaces."
+      },
+      {
+        "t": "Start with Singapore / Nairobi / Tokyo servers",
+        "d": "Lowest ping and best 4K speeds for users in Asia and Africa. Try three locations before writing to support."
+      },
+      {
+        "t": "Always verify with whatismyip.com",
+        "d": "A VPN icon in your status bar is not proof of traffic. WhatIsMyIP confirms your exit IP matches the server you selected."
+      }
+    ]
+  },
+  "faq": {
+    "title": "Frequently Asked Questions",
+    "subtitle": "Quick answers to common questions.",
+    "eyebrow": "FAQ",
+    "headerSubtitle": "Clear answers. No jargon.",
+    "cta": "Still have questions? Talk to us",
+    "questions": [
+      {
+        "question": "What is STEA VPN?",
+        "answer": "STEA VPN is a WireGuard-based VPN that gives you private, fast access to international servers and content from multiple regions."
+      },
+      {
+        "question": "Which devices are supported?",
+        "answer": "Any device that supports WireGuard. This includes iPhone, iPad, Android, Windows, macOS, and Linux."
+      },
+      {
+        "question": "How many devices can I use at the same time?",
+        "answer": "Each plan includes a maximum simultaneous device count shown on your plan card. You can register more devices in your dashboard and rotate which ones are connected."
+      },
+      {
+        "question": "How do I install the WireGuard app?",
+        "answer": "Download the official WireGuard client for your platform from the App Store, Google Play, or wireguard.com. Follow our setup guides under /guide for step-by-step screenshots."
+      },
+      {
+        "question": "How do I get my WireGuard configuration?",
+        "answer": "Sign up, pick a plan, and complete checkout. Your dashboard will show your available configurations after the order is approved. You can copy the link, scan the QR code, or download the .conf file."
+      },
+      {
+        "question": "Can I use multiple STEA servers?",
+        "answer": "Yes. You can save several server profiles in the WireGuard app. Turn ON the profile you want to use; turn it OFF to switch to another."
+      },
+      {
+        "question": "What happens if one server is slow on my network?",
+        "answer": "Try a different server from your dashboard. We typically recommend three nearby locations before you contact support."
+      },
+      {
+        "question": "How does the data allowance work?",
+        "answer": "Each paid plan includes a monthly data allowance. The counter resets on your billing renewal date. Unused data is not carried over."
+      },
+      {
+        "question": "How does plan renewal work?",
+        "answer": "Paid plans renew automatically for the cycle you selected. You can change or cancel your plan from the customer dashboard before renewal."
+      },
+      {
+        "question": "Which payment methods are currently available?",
+        "answer": "We currently accept major credit cards, debit cards, and Stripe-supported regional payment methods where available. All checkout is processed securely by Stripe."
+      },
+      {
+        "question": "How do I contact support?",
+        "answer": "Open /support to send an email or start a WhatsApp conversation. Response times are listed on the support page."
+      },
+      {
+        "question": "Is STEA VPN storing my browsing history?",
+        "answer": "STEA VPN does not store browsing history or DNS queries tied to your identity. For full details, read the privacy policy on the website."
+      },
+      {
+        "question": "What should I do if my connection feels slow?",
+        "answer": "Select a closer server, restart the WireGuard tunnel, and verify with whatismyip.com. If the issue persists, contact support with your city, ISP, and server location so we can help you find the fastest node."
+      }
+    ]
+  },
+  "support": {
+    "title": "Need Help?",
+    "titleAccent": "We're Here.",
+    "subtitle": "Reach out anytime. We respond within 24 hours.",
+    "eyebrow": "HELP CENTER",
+    "responseTime": "We typically reply in under 2 hours during business hours (GMT+8 09:00–22:00) and within 24 hours on weekends.",
+    "form": {
+      "eyebrow": "Premium care",
+      "title": "Send us a message.",
+      "subtitle": "Include your details and choose how you'd like us to reply. We'll route your request immediately.",
+      "name": "Name",
+      "email": "Email",
+      "message": "Message",
+      "namePlaceholder": "Your full name",
+      "emailPlaceholder": "you@example.com",
+      "messagePlaceholder": "How can we help?",
+      "submitEmail": "Open Email Draft →",
+      "submitWhatsApp": "Chat on WhatsApp →",
+      "privacy": "By submitting, you agree to our privacy policy. We never share your data.",
+      "openingWhatsapp": "Opening WhatsApp…",
+      "openingEmail": "Opening your email app…",
+      "whatsappDesc": "Your message is pre-filled. Hit Send in WhatsApp to reach us instantly — we typically reply within 2 hours.",
+      "emailDesc": "A new email draft is open with your details. Send it and we'll respond within 24 hours.",
+      "backHome": "Back to Home"
+    },
+    "channels": {
+      "email": {
+        "label": "Email",
+        "description": "We reply within 24 hours.",
+        "cta": "Send Email"
+      },
+      "wechat": {
+        "label": "WeChat",
+        "description": "Scan QR code or search our ID.",
+        "cta": "Add on WeChat",
+        "copyId": "Copy ID",
+        "copied": "Copied"
+      },
+      "whatsapp": {
+        "label": "WhatsApp",
+        "description": "Fastest response — under 2 hours.",
+        "cta": "Chat on WhatsApp"
+      }
+    },
+    "online": "Online",
+    "cta": "Contact Support"
+  },
+  "download": {
+    "title": "Set up STEA VPN",
+    "subtitle": "Secure access on your devices.",
+    "description": "Install the official WireGuard app, add your STEA VPN configuration, and connect in minutes.",
+    "rating": "4.8/5",
+    "users": "2,000+ users",
+    "encryption": "AES-256 · Military-grade",
+    "militaryGrade": "Military-grade",
+    "badge": "STEA VPN SETUP",
+    "downloadFor": "Set up on",
+    "new": "NEW",
+    "ready4k": "4K Streaming Ready",
+    "connected": "CONNECTED",
+    "singaporeCentral": "Singapore · Central",
+    "noLogs": "No logs",
+    "unlimited": "Unlimited",
+    "installableHint": "Choose a supported client for your device.",
+    "availableHint": "Setup guides are available for iOS, Android, macOS, Windows, and Linux.",
+    "buttons": {
+      "ios": "iOS",
+      "android": "Android",
+      "desktop": "Desktop"
+    }
+  },
+  "installBanner": {
+    "title": "Get the STEA VPN app",
+    "subtitle": "Instant secure access · 4.8/5 · 2,000+ users",
+    "cta": "Download",
+    "ctaMobile": "Get"
+  },
+  "trial": {
+    "title": "Try STEA VPN Free",
+    "subtitle": "5 hours. Full speed. All servers.",
+    "description": "Test our service risk-free. No payment required.",
+    "cta": "Start Free Trial →",
+    "emailPlaceholder": "Enter your email",
+    "submit": "Start Free Trial",
+    "success": "🎉 Your Free Trial is Ready!",
+    "successSubtitle": "You have 5 hours of full access. Here's your WireGuard configuration:",
+    "expires": "Your trial expires in:",
+    "expired": "Your trial has ended.",
+    "upgrade": "Upgrade to continue →",
+    "copy": "Copy Link",
+    "copied": "Copied!",
+    "importWireGuard": "Open in WireGuard",
+    "badge5Hour": "5-HOUR FREE TRIAL",
+    "freeTrialBadge": "5-HOUR FREE TRIAL",
+    "formDesc": "Enter your email and we’ll generate your temporary subscription link instantly.",
+    "emailLabel": "Email address",
+    "emailInvalid": "Please enter a valid email address",
+    "creatingYourTrial": "Creating your trial...",
+    "finePrint": "One trial per email. No credit card required.",
+    "errorConnectTrial": "Unable to connect to the trial system. Please try again.",
+    "errorGeneric": "Something went wrong. Please try again.",
+    "bullets": [
+      "5 hours of VPN access — no credit card",
+      "Standard STEA WireGuard AES-256 encryption",
+      "Log in, add a device, then download your profile or scan the QR"
+    ]
+  },
+  "cta": {
+    "exploreFeatures": "Explore Features",
+    "viewAllServers": "View All Servers",
+    "viewPlans": "View Plans",
+    "downloadVpn": "Download STEA VPN",
+    "supportTitle": "Need help getting connected?",
+    "supportDescription": "Our support team is here when you need us.",
+    "getSupport": "Get Support",
+    "setupGuide": "Setup Guide",
+    "viewSetupGuide": "View Setup Guide",
+    "viewAllFaqs": "View All FAQs"
+  },
+  "customerAuth": {
+    "registerTitle": "Create Your STEA Account",
+    "registerDescription": "Join thousands of users enjoying fast, private VPN access.",
+    "loginTitle": "Customer Sign In",
+    "loginDescription": "Sign in to manage your STEA VPN subscription.",
+    "email": "Email Address",
+    "password": "Password",
+    "createAccount": "Create Account",
+    "creatingAccount": "Creating Account...",
+    "signIn": "Sign In",
+    "signingIn": "Signing In...",
+    "alreadyHaveAccount": "Already have an account? Sign in",
+    "needAccount": "Don't have an account? Create one",
+    "preparingSignIn": "Preparing sign-in…",
+    "checkingAccount": "Checking account…",
+    "redirecting": "Redirecting…",
+    "invalidCredentials": "Invalid email or password.",
+    "networkError": "Network error. Please try again.",
+    "tryAgain": "Try again",
+    "continueWithGoogle": "Continue with Google",
+    "connecting": "Connecting…",
+    "orDivider": "Or",
+    "referralApplied": "Referral applied",
+    "goToLogin": "Go to login",
+    "accountCreated": "Account created. Signing you in…"
+  },
+  "customerPortal": {
+    "dashboard": "Dashboard",
+    "orders": "My Orders",
+    "devices": "Registered Devices",
+    "subscription": "Subscription Status",
+    "noActiveSubscription": "No active subscription found.",
+    "choosePlan": "Choose a Plan →",
+    "preparingVpn": "Preparing VPN access...",
+    "active": "Active",
+    "pendingPayment": "Pending Payment",
+    "paymentReview": "Payment Review",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "expired": "Expired",
+    "orderNumber": "Order Number",
+    "amount": "Amount",
+    "billingPeriod": "Billing Period",
+    "status": "Status",
+    "date": "Date",
+    "submitPayment": "Submit Payment Proof",
+    "payerName": "Payer Name",
+    "paymentReference": "Payment Reference",
+    "uploadReceipt": "Upload Receipt Image",
+    "deviceName": "Device Name",
+    "platform": "Platform",
+    "addDevice": "Register New Device"
+  },
+  "myVpnServers": {
+    "title": "My VPN Servers",
+    "subtitle": "Choose the server that works best for your network.",
+    "loading": "Loading your servers…",
+    "loadError": "Unable to load your VPN servers right now.",
+    "noServers": "No VPN servers are available yet.",
+    "recommended": "Recommended",
+    "installed": "Installed",
+    "preparing": "Preparing",
+    "preparingProfile": "Preparing profile…",
+    "failed": "Failed",
+    "bestAvailable": "Best available",
+    "moreServers": "More servers",
+    "showAll": "Show all",
+    "showLess": "Show less",
+    "more": "more",
+    "getProfile": "Get Profile",
+    "showQr": "Show QR",
+    "downloadConfig": "Download Config",
+    "retry": "Retry Profile",
+    "unavailable": "Unavailable",
+    "unavailableNow": "Server is currently unavailable for new profiles.",
+    "currentlyUnavailable": "Currently unavailable",
+    "tryAnother": "Try another server.",
+    "createFailed": "Failed to prepare profile.",
+    "qrFailed": "Failed to load QR code.",
+    "configFailed": "Failed to download configuration.",
+    "qrFor": "QR code for",
+    "qrSecurity": "This QR code contains your private VPN credentials. Do not share it.",
+    "close": "Close",
+    "refresh": "Refresh",
+    "helpTitle": "Using multiple STEA servers",
+    "helpBody": "You can save several STEA VPN profiles in WireGuard. Turn ON the server you want to use. For full-tunnel configurations, turn OFF your current STEA profile before switching to another one. If one server feels slow on your network, try another available server.",
+    "helpSafety": "Use one STEA VPN tunnel at a time. WireGuard does not switch tunnels automatically.",
+    "reasonLabels": {
+      "heartbeat_offline": "Offline",
+      "heartbeat_degraded": "Degraded",
+      "wireguard_unhealthy": "WireGuard unhealthy",
+      "wireguard_unknown": "WireGuard unknown",
+      "execution_safe": "In SAFE mode",
+      "execution_unknown": "Execution unknown",
+      "provisioning_disabled": "Provisioning paused",
+      "maintenance": "Maintenance",
+      "capacity_full": "Capacity full"
+    }
+  },
+  "checkout": {
+    "header": "Checkout",
+    "subtitle": "Securely complete your order by card or supported payment methods.",
+    "plan": "Plan",
+    "planName": "Plan name",
+    "billingCycle": "Billing cycle",
+    "features": "Features",
+    "currency": "Currency",
+    "total": "Total",
+    "amountPaid": "Amount paid",
+    "orderId": "Order ID",
+    "orderNumber": "Order number",
+    "orderStatus": "Order status",
+    "customerEmail": "Customer email",
+    "paySecurely": "Pay securely",
+    "processing": "Payment processing…",
+    "successShort": "Paid",
+    "successLong": "Payment successful",
+    "pending": "Payment pending",
+    "failed": "Payment failed",
+    "needsAction": "Payment needs attention",
+    "confirming": "Confirming your payment",
+    "confirmed": "Payment confirmed",
+    "statusLabel": "Payment status",
+    "tryAgain": "Try again",
+    "retrySecureCheckout": "Retry secure checkout",
+    "returnDashboard": "Return to dashboard",
+    "returnHome": "Back to home",
+    "noticeSecure": "All payments are processed securely by Stripe. STEA never stores your card number.",
+    "stripeProcessingSecurely": "Your payment is being processed securely through Stripe.",
+    "monthly": "Monthly",
+    "quarterly": "Quarterly",
+    "yearly": "Yearly",
+    "subscription": "Subscription",
+    "processingWait": "Usually takes less than 60 seconds. Please wait.",
+    "backToPlans": "Back to plans",
+    "couldntLoadPlan": "Couldn’t load plan",
+    "planNotFound": "Plan not found",
+    "planNotFoundDescription": "The plan “{plan}” is no longer available. Please pick another plan.",
+    "viewPlans": "View plans",
+    "preparingCheckoutEyebrow": "Secure checkout",
+    "preparingCheckoutTitle": "Preparing your checkout",
+    "preparingCheckoutSubtitle": "Please wait while we set up your secure payment.",
+    "preparingCheckoutNote": "This will only take a few seconds.",
+    "secureCheckoutCouldNotLoad": "Secure checkout could not load",
+    "secureCheckout": "Secure checkout",
+    "completeYourPayment": "Complete your payment",
+    "signedInAs": "Signed in as",
+    "payWith": "Pay with",
+    "payWithSubtitle": "Choose any payment method available to your Stripe checkout. Your location does not limit which method you may use.",
+    "securePaymentProcessing": "Secure payment processing",
+    "steaNeverStoresCard": "STEA never stores card details",
+    "yourOrder": "Your order",
+    "tax": "Tax",
+    "included": "Included",
+    "activation": "Activation",
+    "free": "Free",
+    "instantActivation": "Instant activation",
+    "moneyBackGuarantee": "7-day money-back guarantee",
+    "notSatisfiedRefund": "Full refund if you’re not satisfied.",
+    "deviceSingle": "device",
+    "devicePlural": "devices",
+    "billingSep": "·"
+  },
+  "checkoutPending": {
+    "eyebrow": "Payment in progress",
+    "title": "We are processing your order.",
+    "subtitle": "Your payment is being processed securely through Stripe. Usually takes less than 60 seconds.",
+    "steps": [
+      "Stripe securely confirms your payment.",
+      "Your subscription is activated within our system.",
+      "You receive an activation email (if you provided one).",
+      "Go to your STEA VPN dashboard, log in, and start browsing safely."
+    ],
+    "ctaDashboard": "Go to Dashboard",
+    "ctaHome": "Back to Home",
+    "statusChecking": "Checking status…",
+    "note": "If the page does not refresh automatically after 2 minutes, use the dashboard button above."
+  },
+  "stripeReturn": {
+    "backHome": "Back to home",
+    "goDashboard": "Go to Dashboard",
+    "retryPayment": "Retry payment",
+    "openOrder": "View order",
+    "whatNext": "What happens next",
+    "nextSteps": [
+      "Your subscription is now active.",
+      "Log in to your STEA VPN dashboard using the email used at checkout.",
+      "Add a device, download the WireGuard profile, scan the QR, and connect.",
+      "If you need help, open the setup guide or contact STEA support."
+    ],
+    "processingWait": "We will keep checking for a few moments. You can also refresh the page."
+  },
+  "trialSuccess": {
+    "loadingYourTrial": "Loading your trial...",
+    "badgeTrialActive": "TRIAL ACTIVE",
+    "title": "Your Free Trial Is Ready",
+    "subtitle": "Full access for 5 hours. Open your STEA dashboard to set up WireGuard and start connecting.",
+    "timeRemaining": "Time remaining",
+    "setupWgTitle": "Set up WireGuard",
+    "setupWgDesc": "Install the official WireGuard app, then use the QR code or configuration file from your STEA dashboard when your VPN device is ready.",
+    "ctaDashboard": "Open dashboard",
+    "ctaGuide": "WireGuard setup guide",
+    "privacyNote": "Your WireGuard QR code and configuration file are private VPN credentials. Do not share them.",
+    "includedTitle": "What’s included",
+    "included": [
+      {
+        "label": "5-hour access",
+        "desc": "No credit card required"
+      },
+      {
+        "label": "Secure",
+        "desc": "WireGuard AES-256 encryption"
+      },
+      {
+        "label": "Quick setup",
+        "desc": "Dashboard profile or QR"
+      }
+    ],
+    "helpLinePrefix": "Need help? Visit the",
+    "setupGuide": "Setup Guide",
+    "helpOr": "or",
+    "contactSupport": "contact support",
+    "helpPeriod": "."
+  },
+  "trialExpired": {
+    "badge": "TRIAL ENDED",
+    "title": "Your Trial Has Expired",
+    "subtitle": "Upgrade now to continue uninterrupted STEA VPN access with the same dashboard, WireGuard profiles, and account.",
+    "mostPopular": "Most Popular",
+    "perMonthLabel": "per month",
+    "upgradeNow": "Upgrade Now",
+    "goPricing": "View all plans",
+    "features": [
+      "STEA VPN dashboard + WireGuard profiles",
+      "Stripe-secure checkout with regional methods",
+      "Add or remove devices as you need",
+      "WireGuard AES-256 encryption",
+      "Setup guides for Windows, macOS, Linux, iOS, Android",
+      "24/7 support"
+    ]
+  },
+  "dashboard": {
+    "vpnStatus": "VPN status",
+    "ready": "VPN Ready",
+    "preparing": "Preparing VPN",
+    "noDevice": "Device required",
+    "expired": "Subscription expired",
+    "exhausted": "Data limit reached",
+    "failed": "Setup needs attention",
+    "toActivate": "Ready to activate",
+    "descReadyOne": "VPN device ready to use.",
+    "descReadyN": " VPN devices ready to use.",
+    "descPreparing": "Your VPN device is currently being prepared.",
+    "descNoDevice": "Your subscription is active. Add a device to start using the VPN.",
+    "descExpired": "Renew your subscription to restore access.",
+    "descExhausted": "Your available bandwidth has been used.",
+    "descFailed": "A VPN provisioning attempt needs attention.",
+    "descActivate": "Choose a plan to activate VPN access.",
+    "setupMyVpn": "Set Up My VPN",
+    "preparingYourVpn": "Preparing your VPN…",
+    "preparingVpnAccess": "Preparing VPN access…",
+    "yourDeviceBeingPrepared": " is being prepared",
+    "yourDevice": "Your device",
+    "connectWithWireGuard": "Connect with WireGuard",
+    "officialVpnApp": "Official VPN app",
+    "vpnReadyTitle": "VPN Ready",
+    "deviceActive": " is active",
+    "recentOrders": "Recent Orders",
+    "viewAll": "View all",
+    "noOrders": "No orders created yet.",
+    "manage": "Manage",
+    "manageAllDevicesPrefix": "Manage all ",
+    "manageAllDevicesSuffix": " devices →",
+    "deviceSlotsOne": "1 slot available",
+    "deviceSlotsN": " slots available",
+    "deviceLimitReached": "Device limit reached",
+    "referralsTitle": "Refer & Earn",
+    "referralsSubtitle": "Earn 30% when a friend makes their first STEA VPN purchase.",
+    "viewReferrals": "View Referrals",
+    "copyLink": "Copy Link",
+    "invited": "Invited",
+    "paidCustomers": "Paid Customers",
+    "pending": "Pending",
+    "totalEarned": "Total Earned",
+    "qrEyebrow": "STEA VPN",
+    "qrTitle": "Scan with WireGuard",
+    "qrAlt": "STEA VPN WireGuard QR code",
+    "wireGuardAlt": "WireGuard app icon",
+    "qrSteps": [
+      "Open WireGuard",
+      "Tap +",
+      "Choose \"Scan from QR code\"",
+      "Scan this STEA QR",
+      "Turn the new STEA tunnel ON"
+    ],
+    "assigned": "Assigned",
+    "errorRetry": "Setup failed. Please try again.",
+    "devicesHeading": "Devices"
+  },
+  "devices": {
+    "headingEyebrow": "Devices",
+    "heading": "Registered Devices",
+    "ofXDevicesUsed": "of {max} devices used",
+    "slotsAvailableOne": "1 slot available",
+    "slotsAvailableN": " slots available",
+    "deviceLimitReached": "Device limit reached",
+    "subscriptionRequired": "Subscription required",
+    "subscriptionRequiredBody": "Activate a plan before adding a device.",
+    "chooseAPlan": "Choose a plan",
+    "deviceNameLabel": "Device Name",
+    "deviceNamePlaceholder": "e.g. My iPhone",
+    "platformLabel": "Platform",
+    "addDevice": "Add Device",
+    "addingDevice": "Adding Device",
+    "manageDevices": "Manage Devices",
+    "upgradePlan": "Upgrade Plan",
+    "limitReachedCardBodyOne": "Your plan supports 1 device. Remove an existing device to replace it, or upgrade your plan.",
+    "limitReachedCardBodyNPrefix": "Your plan supports ",
+    "limitReachedCardBodyNSuffix": " devices. Remove an existing device to replace one, or upgrade your plan.",
+    "pleaseEnterDeviceName": "Please enter a device name.",
+    "failedToAddDevice": "Failed to add device.",
+    "networkErrorRetry": "Network error. Please try again.",
+    "failedToRemoveDevice": "Failed to remove device.",
+    "noDevicesYet": "No devices yet.",
+    "removedDevices": "Removed devices",
+    "added": "Added",
+    "statusPending": "Preparing VPN",
+    "statusActive": "VPN Ready",
+    "statusFailed": "Needs retry",
+    "pendingBanner": "Preparing VPN...",
+    "failedBanner": "We could not finish preparing this device. Contact support to retry.",
+    "setupGuide": "Setup Guide",
+    "removeDevice": "Remove Device",
+    "otherFallback": "Other",
+    "removeModalTitle": "Remove this device?",
+    "removeModalBodyLoses": " will immediately lose STEA VPN access.",
+    "removeModalBodyReuse": "You can use this device slot for another device.",
+    "cancel": "Cancel"
+  },
+  "orders": {
+    "eyebrow": "Purchase History",
+    "subtitle": "Payments, reviews and completed STEA VPN purchases.",
+    "newOrder": "New Order",
+    "noOrdersYet": "No orders yet.",
+    "emptySubtitle": "Choose a plan when you are ready.",
+    "chooseAPlan": "Choose a Plan",
+    "statusApproved": "Approved",
+    "statusRejected": "Rejected",
+    "statusPaymentReview": "Payment Review",
+    "statusPendingPayment": "Pending Payment",
+    "completePayment": "Complete Payment",
+    "viewStatus": "View Status",
+    "viewOrder": "View Order"
+  },
+  "referrals": {
+    "eyebrow": "Referrals",
+    "title": "Refer & Earn",
+    "subtitle": "Share STEA VPN and earn 30% from your friend's first successful purchase.",
+    "loadError": "Unable to load your referrals. Please try again.",
+    "retry": "Retry",
+    "yourReferralLink": "Your Referral Link",
+    "shareTitle": "STEA VPN",
+    "shareText": "Try STEA VPN with my referral link.",
+    "copyLink": "Copy Link",
+    "share": "Share",
+    "copied": "Copied",
+    "statsInvited": "Invited",
+    "statsPaid": "Paid",
+    "statsPending": "Pending",
+    "statsTotalEarned": "Total Earned",
+    "historyTitle": "Referral History",
+    "emptyTitle": "Your referrals will appear here after friends join using your link.",
+    "emptyHint": "Share your link above to start earning.",
+    "fallbackNoPurchase": "No purchase",
+    "statusPaid": "Paid",
+    "statusPending": "Pending",
+    "statusVoided": "Voided",
+    "firstPurchaseLabel": "First purchase: ",
+    "commissionLabel": "Commission: ",
+    "paidLabel": "Paid: ",
+    "completedFallback": "Completed",
+    "joinedPrefix": "Joined ",
+    "anonymousUser": "Anonymous user"
+  },
+  "settings": {
+    "eyebrow": "Account",
+    "title": "Profile & Contact",
+    "subtitle": "Keep your contact information updated so STEA VPN can reach you about payments, subscriptions and VPN service.",
+    "refresh": "Refresh",
+    "loadError": "Unable to load your profile.",
+    "saveError": "Unable to save your profile.",
+    "savedSuccess": "Profile saved successfully.",
+    "incompleteTitle": "Complete your profile",
+    "incompleteBody": "Add your name, country and at least one phone or WhatsApp number. This helps us contact you if there is a payment or VPN issue.",
+    "sectionPersonal": "Personal Information",
+    "emailLockedHint": "Your email is linked to your account and cannot be changed here.",
+    "labelFullName": "Full name",
+    "placeholderFullName": "Your full name",
+    "labelEmail": "Email",
+    "labelPhone": "Phone number",
+    "placeholderPhone": "+255...",
+    "labelWhatsapp": "WhatsApp",
+    "placeholderWhatsapp": "+255...",
+    "labelWechatId": "WeChat ID",
+    "placeholderWechatId": "Optional",
+    "labelCountry": "Country",
+    "placeholderCountry": "Your country",
+    "labelPreferredLanguage": "Preferred language",
+    "labelCustomerClass": "Customer class",
+    "customerClassManaged": "Customer class is managed by STEA VPN.",
+    "saveProfile": "Save Profile",
+    "saving": "Saving...",
+    "langEnglish": "English",
+    "langChinese": "中文",
+    "langSwahili": "Kiswahili",
+    "placeholderCustomerClassNormal": "normal"
+  },
+  "privacy": {
+    "eyebrow": "PRIVACY",
+    "title": "Privacy Policy",
+    "intro": "This policy explains what information STEA VPN processes to provide accounts, subscriptions, VPN access, payments, support, and service operations.",
+    "lastUpdated": "Last updated: August 2026",
+    "sections": [
+      {
+        "title": "Information we process",
+        "body": "We may process account information such as your email address and profile details, subscription and order information, registered device information, support messages, and technical service data needed to operate STEA VPN."
+      },
+      {
+        "title": "VPN service and operational data",
+        "body": "STEA VPN may process limited operational information required to provision devices, manage subscriptions, measure data allowance usage, monitor server health, prevent abuse, and maintain reliable VPN service. We do not use this policy to make claims beyond what the current service implementation supports."
+      },
+      {
+        "title": "Payments",
+        "body": "Payments are processed through Stripe. STEA VPN does not store your full payment card number or card security code. Stripe may process payment information according to its own privacy and security practices."
+      },
+      {
+        "title": "How we use information",
+        "body": "Information is used to provide VPN access, manage accounts and subscriptions, process orders, enforce plan and device limits, deliver customer support, protect the service, diagnose technical problems, and improve reliability."
+      },
+      {
+        "title": "Data security",
+        "body": "We use technical and organizational safeguards designed to protect account, subscription, payment-related, device, and operational information. Access to administrative and customer information is restricted according to service roles and authentication controls."
+      },
+      {
+        "title": "Data retention",
+        "body": "Information is retained only as needed for service operation, account administration, security, support, payment records, legal obligations, and legitimate operational requirements. Retention periods may differ depending on the type of information."
+      },
+      {
+        "title": "Your choices",
+        "body": "You may update supported profile information from your STEA VPN account. For privacy-related questions or requests concerning your account information, contact STEA VPN support."
+      },
+      {
+        "title": "Changes to this policy",
+        "body": "We may update this Privacy Policy when the service, infrastructure, payment systems, security practices, or legal requirements change. The latest version will be published on this page."
+      }
+    ],
+    "contactTitle": "Privacy questions",
+    "contactBody": "For questions about this Privacy Policy or information associated with your STEA VPN account, contact our support team."
+  },
+  "terms": {
+    "eyebrow": "Legal",
+    "title": "Terms of Service",
+    "intro": "These Terms explain the rules for using STEA VPN, including accounts, subscriptions, VPN access, payments, and acceptable use.",
+    "lastUpdated": "Last updated: August 28, 2026",
+    "sections": [
+      {
+        "title": "1. Using STEA VPN",
+        "body": "STEA VPN provides access to VPN services, account tools, setup resources, and related customer features. You are responsible for using the service in accordance with these Terms and applicable laws."
+      },
+      {
+        "title": "2. Your account",
+        "body": "Keep your account credentials private and provide accurate account information. You are responsible for activity performed through your account and registered devices."
+      },
+      {
+        "title": "3. Plans, billing and payments",
+        "body": "Plan limits, billing periods, prices, device allowances, and data allowances are shown before checkout. Payments are processed through Stripe. Available payment methods may vary by location and Stripe availability."
+      },
+      {
+        "title": "4. Devices and VPN profiles",
+        "body": "Each plan has a device limit. A registered device may use supported STEA VPN server profiles without counting each server profile as a separate device. VPN configuration files and QR codes are private credentials and should not be shared."
+      },
+      {
+        "title": "5. Acceptable use",
+        "body": "Do not use STEA VPN to abuse networks, attack systems, distribute malware, interfere with other users, or conduct activity prohibited by applicable law."
+      },
+      {
+        "title": "6. Service availability",
+        "body": "VPN servers, routes, speeds, and connectivity can vary because of network conditions, server maintenance, internet providers, device configuration, or regional restrictions. STEA VPN does not guarantee that every server will perform identically on every network."
+      },
+      {
+        "title": "7. Cancellations and refunds",
+        "body": "Cancellation or refund rights displayed during checkout, provided by STEA VPN, or required by applicable law will apply. Contact support for questions about a specific payment or subscription."
+      },
+      {
+        "title": "8. Changes to the service or these Terms",
+        "body": "STEA VPN may update features, plans, server infrastructure, or these Terms as the service develops. Material changes should be reflected on this page when appropriate."
+      }
+    ],
+    "contactTitle": "Questions about these Terms?",
+    "contactBody": "Contact STEA VPN support if you need clarification about your account, subscription, payment, or use of the service."
+  }
+}

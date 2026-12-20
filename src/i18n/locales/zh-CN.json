@@ -1,0 +1,1511 @@
+{
+  "nav": {
+    "logo": "STEA VPN",
+    "home": "首页",
+    "websites": "实用网站",
+    "features": "功能特点",
+    "pricing": "套餐价格",
+    "servers": "服务器",
+    "guide": "使用教程",
+    "faq": "常见问题",
+    "support": "帮助中心",
+    "getVpn": "获取 VPN",
+    "language": "语言",
+    "about": "关于我们",
+    "download": "应用下载",
+    "accessDashboard": "进入控制面板",
+    "dashboard": "控制面板",
+    "adminPanel": "管理员面板",
+    "becomeMember": "成为会员",
+    "installApp": "安装应用"
+  },
+  "websites": {
+    "title": "STEA Sites",
+    "heroTagline": "发现互联网真正有用的一面。",
+    "heroDescription": "快速发现实用网站，精选整理、轻松搜索，一键直达。",
+    "searchPlaceholder": "搜索 {count}+ 个网站、工具和分类...",
+    "searchButton": "搜索",
+    "trending": "热门",
+    "popularOnInternet": "互联网热门",
+    "quickAccess": "快速访问常用应用",
+    "browseByCategory": "按分类浏览",
+    "allCategories": "全部分类",
+    "favorites": "我的收藏",
+    "noResultsTitle": "未找到匹配网站",
+    "noResultsDesc": "尝试搜索其他关键词，或按分类目录浏览。",
+    "clearSearch": "清除搜索",
+    "resultsFound": "找到 {count} 个网站",
+    "siteSingular": "个网站",
+    "sitePlural": "个网站",
+    "addFavorite": "收藏 {name}",
+    "removeFavorite": "取消收藏 {name}",
+    "openExternal": "打开 {name}",
+    "visitSite": "访问网站",
+    "share": "分享",
+    "copiedLink": "已复制链接到剪贴板！",
+    "pageInfo": "第 {current} / {total} 页",
+    "previous": "上一页",
+    "next": "下一页",
+    "featured": "精选推荐",
+    "officialWebsite": "官方网站",
+    "detailsAndTags": "详情与标签",
+    "becomeMember": "成为会员",
+    "installApp": "安装应用",
+    "ecosystem": "STEA 生态系统",
+    "ecosystemDescription": "由 STEA 设计、开发并运营的数字产品。",
+    "categories": {
+      "ai": "人工智能",
+      "moviesTv": "电影与电视剧",
+      "liveSports": "体育直播",
+      "eBooks": "电子书",
+      "developersResources": "开发者资源",
+      "asianDrama": "亚洲影视",
+      "music": "音乐",
+      "graphicsDesign": "平面设计",
+      "onlineCourses": "在线课程",
+      "games": "游戏",
+      "lifeHack": "生活技巧",
+      "moneyFinance": "金融理财",
+      "comics": "漫画",
+      "jobsCareer": "工作与职业",
+      "manga": "日漫",
+      "adBlockers": "广告拦截",
+      "automation": "自动化",
+      "creativity": "创意"
+    }
+  },
+  "hero": {
+    "badge": "已保护",
+    "badgeEncryption": "AES-256 · 4K 高清",
+    "headline": "安全 · 隐私",
+    "headlineBrand": "STEA VPN。",
+    "subtitle": "快速、私密、实惠的 VPN，人人适用。流畅看 4K，解锁全球内容，畅游无界。",
+    "statsServers": "多区域服务器节点",
+    "statsDevices": "灵活的设备额度",
+    "statsSpeed": "为高速连接而设计",
+    "ctaPrimary": "立即开始 →",
+    "ctaSecondary": "了解功能",
+    "trustUsers": "全球客户信赖之选",
+    "trustUptime": "面向高可用架构设计",
+    "trustLogs": "注重隐私的运营实践",
+    "connected": "已连接",
+    "builtForPrefix": "专为",
+    "builtForSuffix": "用户打造的 VPN",
+    "taglineLine1": "快速、私密、安全。",
+    "taglineLine2": "在其他 VPN 可能无法正常使用的网络环境中依然保持可靠连接。",
+    "ctaVpnForChina": "中国 VPN 指南",
+    "ctaGetStartedPlain": "立即开始",
+    "ctaViewPlansPlain": "查看套餐",
+    "countries": [
+      {
+        "flag": "🇨🇳",
+        "name": "中国"
+      },
+      {
+        "flag": "🇦🇪",
+        "name": "迪拜"
+      },
+      {
+        "flag": "🇯🇵",
+        "name": "日本"
+      },
+      {
+        "flag": "🇪🇺",
+        "name": "欧洲"
+      },
+      {
+        "flag": "🌍",
+        "name": "全球"
+      }
+    ]
+  },
+  "features": {
+    "title": "保护隐私，极致速度。一应俱全。",
+    "eyebrow": "高级功能",
+    "subtitle": "由工程师为全球用户打造。",
+    "card1": {
+      "title": "4K 高清流畅播放",
+      "description": "超高清视频，无需缓冲。"
+    },
+    "card2": {
+      "title": "解锁 Netflix、ChatGPT、Gemini",
+      "description": "畅享全球内容，无限制访问。"
+    },
+    "card3": {
+      "title": "多区域服务器节点",
+      "description": "覆盖亚洲、非洲、欧洲、美洲。"
+    },
+    "card4": {
+      "title": "灵活的设备额度",
+      "description": "按套餐配置连接多台设备。"
+    },
+    "ecosystem": {
+      "eyebrow": "STEA 生态系统",
+      "title": "更大生态中的关键一环。",
+      "desc": "STEA VPN 是 STEA 官方生态系统中的一款产品。",
+      "cta": "查看套餐"
+    },
+    "ecosystemProducts": [
+      {
+        "name": "STEA Websites",
+        "desc": "为每家企业打造的高端网站。"
+      },
+      {
+        "name": "STEA Classroom",
+        "desc": "在线教学，简单易用。"
+      },
+      {
+        "name": "STEA Education",
+        "desc": "精选学习内容，人人适用。"
+      },
+      {
+        "name": "STEA AI Tools",
+        "desc": "真正能干活的 AI。"
+      }
+    ]
+  },
+  "pricing": {
+    "eyebrow": "价格简单",
+    "title": "选择您的套餐",
+    "subtitle": "价格简单明了。随时升级或降级。",
+    "monthly": "月付",
+    "quarterly": "季付",
+    "yearly": "年付",
+    "popular": "最受欢迎",
+    "buyNow": "立即购买",
+    "perMonth": "/月",
+    "plans": {
+      "starter": {
+        "name": "入门版",
+        "features": [
+          "200GB 高速流量",
+          "多区域服务器节点",
+          "4K 高清支持",
+          "Netflix & ChatGPT",
+          "灵活设备额度"
+        ],
+        "data": "200GB",
+        "tagline": "适合轻度浏览与流媒体"
+      },
+      "pro": {
+        "name": "专业版",
+        "features": [
+          "500GB 高速流量",
+          "多区域服务器节点",
+          "4K 高清支持",
+          "Netflix & ChatGPT",
+          "灵活设备额度"
+        ],
+        "data": "500GB",
+        "tagline": "日常使用首选，最受欢迎"
+      },
+      "unlimited": {
+        "name": "旗舰版",
+        "features": [
+          "1000GB 高速流量",
+          "多区域服务器节点",
+          "4K 高清支持",
+          "Netflix & ChatGPT",
+          "灵活设备额度"
+        ],
+        "data": "1000GB",
+        "tagline": "重度流媒体与游戏玩家必备"
+      }
+    },
+    "starterPrice": "¥15",
+    "proPrice": "¥28",
+    "unlimitedPrice": "¥45",
+    "save": "节省 {pct}%",
+    "best": "最划算",
+    "billedEvery": "按 {amount} {period} 计费",
+    "every3Months": "每 3 个月",
+    "perYear": "每年",
+    "mo": "月",
+    "qtr": "季",
+    "yr": "年",
+    "freeTrial": "免费试用",
+    "freeTrialAccess": "{hours} 小时体验",
+    "startFreeTrial": "开始免费试用",
+    "continuing": "继续处理中…",
+    "choosePlan": "选择此套餐",
+    "choosePlanAria": "选择 {plan}，{cycle}，{price}",
+    "freePrice": "免费",
+    "gbPlanName": "{n}GB 套餐",
+    "gbPlanSubtitle": "{n} GB 套餐",
+    "trialName": "免费试用",
+    "planDevicesLabelMax": "最多支持 {n} 台设备",
+    "planDevicesLabelOne": "允许 1 台设备",
+    "planMonthlyData": "每月 {n} 流量",
+    "planServerLocations": "多区域服务器节点",
+    "planStreamingSupport": "支持 4K 流媒体",
+    "planLoadError": "价格信息暂时无法加载，请稍后重试。",
+    "planRetry": "重试",
+    "support": "全天候客服支持",
+    "browsePlans": "查看更多套餐"
+  },
+  "footer": {
+    "copyright": "STEA VPN. 保留所有权利。",
+    "privacy": "隐私政策",
+    "terms": "服务条款",
+    "official": "STEA 官方生态系统产品。"
+  },
+  "common": {
+    "retry": "重试",
+    "retrying": "重试中...",
+    "loading": "加载中…",
+    "errorGeneric": "出错了，请重试。",
+    "close": "关闭",
+    "copy": "复制",
+    "copied": "已复制"
+  },
+  "adminAuth": {
+    "controlCenter": "管理员控制中心",
+    "signInDescription": "仅限授权管理员安全访问。",
+    "email": "电子邮箱",
+    "password": "密码",
+    "signIn": "登录",
+    "signingIn": "正在登录...",
+    "invalidCredentials": "邮箱或密码无效。",
+    "showPassword": "显示密码",
+    "hidePassword": "隐藏密码",
+    "language": "语言",
+    "superAdmin": "超级管理员",
+    "admin": "管理员",
+    "logout": "退出登录",
+    "checkingSession": "正在验证安全会话...",
+    "changePassword": "修改密码",
+    "currentPassword": "当前密码",
+    "newPassword": "新密码",
+    "confirmPassword": "确认新密码",
+    "passwordPolicy": "至少 12 个字符，并包含大小写字母、数字和符号。",
+    "passwordMismatch": "两次输入的新密码不一致。",
+    "passwordChanged": "密码已修改，旧会话已失效。",
+    "passwordChangeFailed": "密码修改失败。",
+    "savePassword": "更新密码"
+  },
+  "servers": {
+    "eyebrow": "全球网络",
+    "title": "全球网络",
+    "subtitle": "80+ 服务器遍布全球。选择您偏好的位置。",
+    "headerTitle": "精选服务器节点。",
+    "headerSubtitle": "精挑细选的高速节点。连接最适合您的那个。",
+    "serversCount": "80+ 服务器 · 每月新增节点",
+    "popular": "热门",
+    "cta": "选择套餐并连接",
+    "regions": {
+      "singapore": "新加坡",
+      "tokyo": "东京",
+      "nairobi": "内罗毕",
+      "london": "伦敦",
+      "frankfurt": "法兰克福",
+      "newyork": "纽约",
+      "johannesburg": "约翰内斯堡",
+      "taiwan": "台湾",
+      "seoul": "首尔",
+      "hongkong": "香港",
+      "losangeles": "洛杉矶",
+      "lagos": "拉各斯",
+      "amsterdam": "阿姆斯特丹",
+      "sydney": "悉尼"
+    },
+    "trust": {
+      "users": "2,000+ 用户信赖",
+      "uptime": "99.9% 在线率保障",
+      "support": "7×24 支持",
+      "noLogs": "零记录政策"
+    }
+  },
+  "guide": {
+    "title": "使用教程",
+    "subtitle": "三步轻松连接。",
+    "headerEyebrow": "使用教程",
+    "headerLead": "三步",
+    "headerLeadAccent": "轻松连接。",
+    "headerDesc": "三类支持的客户端，都使用同一个 STEA 订阅链接。从 WireGuard 开始（免费，全平台），或选择 WireGuard（苹果设备），以及 Android、Windows、macOS、Linux 的免费替代方案。",
+    "notMember": "还不是会员？查看套餐",
+    "steps": {
+      "1": "选择客户端",
+      "2": "下载并安装",
+      "3": "导入链接并连接"
+    },
+    "stepDesc": {
+      "1": "WireGuard 免费且支持所有设备。WireGuard 是 iPhone 与 Mac 进阶用户之选。",
+      "2": "请通过官方 App Store 链接或 WireGuard 下载页下载 — 切勿使用第三方镜像。",
+      "3": "从仪表盘粘贴您的 STEA 订阅链接，选择服务器，点击大大的连接按钮。"
+    },
+    "checklistTitle": "连接前快速检查清单",
+    "fullGuideTitle": "图文详细教程",
+    "fullGuideDesc": "需要完整指引？每个教程都带你走过对应设备上的每一步操作，并配有截图占位供你逐一核对。",
+    "openFullGuide": "打开完整教程",
+    "stuck": "遇到问题 — 联系客服",
+    "refundNote": "7 天内无法连接可退款。",
+    "apps": {
+      "hiddify": {
+        "badge": "推荐 · 永久免费",
+        "title": "WireGuard",
+        "desc": "免费、开源，全平台界面一致。最快的连接方式。",
+        "cta": "打开 WireGuard 教程"
+      },
+      "shadowrocket": {
+        "badge": "仅 iPhone · Mac · 约 $2.99",
+        "title": "WireGuard",
+        "desc": "小巧流畅的 App Store 经典之作。iOS 与 Apple Silicon Mac 一次买断。",
+        "cta": "打开 WireGuard 教程"
+      },
+      "other": {
+        "badge": "免费 · WireGuard 兼容",
+        "title": "WireGuard 兼容客户端",
+        "desc": "官方 WireGuard（全平台）、WireGuard（全平台）、WireGuard（Windows/macOS/Linux）。",
+        "cta": "打开其他客户端"
+      }
+    },
+    "checks": [
+      {
+        "t": "复制完整订阅链接",
+        "d": "点击仪表盘的复制按钮即可 — 不要手动选中文字。手机键盘会加入不可见空格。"
+      },
+      {
+        "t": "从新加坡 / 内罗毕 / 东京服务器开始",
+        "d": "亚洲和非洲用户延迟最低、4K 速度最佳。联系客服前请先尝试三个节点。"
+      },
+      {
+        "t": "始终用 whatismyip.com 验证",
+        "d": "状态栏的 VPN 图标并不代表流量已加密。WhatIsMyIP 可确认出口 IP 与所选服务器一致。"
+      }
+    ],
+    "hiddify": {
+      "appName": "WireGuard（免费）",
+      "tagline": "一款应用，全平台适用 — iOS、Android、Windows、macOS、Linux。",
+      "subtitle": "所有设备上的导入流程相同。免费且开源。",
+      "whatYouNeed": [
+        "STEA VPN 账户（付款审核通过后）",
+        "您的专属订阅链接 — 在仪表盘中获取",
+        "在您的设备上安装 WireGuard（5 分钟，免费）"
+      ],
+      "devices": [
+        {
+          "device": "iPhone / iPad（iOS）",
+          "source": "App Store（搜索\"WireGuard\"）",
+          "cost": "免费",
+          "emoji": "📱"
+        },
+        {
+          "device": "Android",
+          "source": "Google Play 或 GitHub 发布页",
+          "cost": "免费",
+          "emoji": "🤖"
+        },
+        {
+          "device": "Windows 10 / 11",
+          "source": "官方网站（hiddify.com/app）",
+          "cost": "免费",
+          "emoji": "🪟"
+        },
+        {
+          "device": "macOS",
+          "source": "官方网站或 App Store",
+          "cost": "免费",
+          "emoji": "🍎"
+        },
+        {
+          "device": "Linux（Ubuntu / Debian）",
+          "source": "官方网站（AppImage / .deb）",
+          "cost": "免费",
+          "emoji": "🐧"
+        }
+      ],
+      "why": [
+        "免费开源，绝无应用内购买。",
+        "支持所有设备：Windows、macOS、iOS、Android、Linux。",
+        "完美支持 WireGuard / Reality 协议。",
+        "为您自动选择最快的服务器。",
+        "全平台一键从剪贴板导入。",
+        "活跃维护 — 每月更新。"
+      ],
+      "oneClickScheme": {
+        "label": "一键导入（手机上）",
+        "hint": "在 iPhone 或 Android 上，将 YOUR_WIREGUARD_CONFIG 替换为您的仪表盘链接。访问此 URL 将直接启动 WireGuard 并导入配置。"
+      },
+      "steps": [
+        {
+          "title": "下载 WireGuard",
+          "intro": "请使用下面的官方来源。WireGuard 完全免费 — 任何要求付款的网站都是诈骗。",
+          "downloadButtons": [
+            {
+              "label": "打开官方下载页面",
+              "note": "全平台"
+            },
+            {
+              "label": "GitHub 发布页",
+              "note": "来源已验证"
+            }
+          ],
+          "platforms": [
+            {
+              "key": "ios",
+              "label": "iPhone / iPad",
+              "items": [
+                "在您的 iPhone 或 iPad 上打开 App Store。",
+                "搜索\"WireGuard\" — 开发者为\"WireGuard\"。",
+                "点击获取（免费）并等待安装完成。",
+                "打开应用，让 iOS 准备 VPN 配置文件管理器。"
+              ]
+            },
+            {
+              "key": "android",
+              "label": "Android",
+              "items": [
+                "打开 Google Play 并搜索\"WireGuard\"安装官方应用。",
+                "如果 Play 商店被封锁，请从官方 GitHub 发布页获取 APK。",
+                "打开下载的 APK 并点击安装。",
+                "如果 Android 提示，允许\"安装未知应用\"权限。"
+              ],
+              "note": "务必使用 Google Play 或官方 GitHub APK。第三方镜像不安全。",
+              "noteType": "warn"
+            },
+            {
+              "key": "win",
+              "label": "Windows 10 / 11",
+              "items": [
+                "访问 hiddify.com/app/ 并点击 Windows 下载卡片。",
+                "运行安装程序 .exe。保持默认安装文件夹。",
+                "从开始菜单或桌面快捷方式启动 WireGuard。",
+                "如果提示 Windows SmartScreen，点击 更多信息 → 仍要运行。"
+              ],
+              "note": "如果 Defender 发出警告，请将安装文件夹添加到排除项。WireGuard 是开源且安全的。",
+              "noteType": "info"
+            },
+            {
+              "key": "mac",
+              "label": "macOS",
+              "items": [
+                "选项 A：在 Mac App Store 搜索\"WireGuard\"并点击获取。",
+                "选项 B：从官方网站下载 .dmg。",
+                "挂载 .dmg 并将 WireGuard 拖入应用程序文件夹。",
+                "从应用程序启动。首次运行时，如果 macOS 阻止，请点击\"打开\"。"
+              ],
+              "note": "Apple Silicon (M1/M2/M3) 和 Intel 均受支持 — 应用原生运行。",
+              "noteType": "tip"
+            },
+            {
+              "key": "linux",
+              "label": "Linux（Ubuntu）",
+              "items": [
+                "从发布页下载 AppImage 文件或 .deb 包。",
+                "AppImage：chmod +x WireGuard-*.AppImage 然后运行。",
+                ".deb：sudo dpkg -i WireGuard-*.deb 或双击在软件中心打开。",
+                "启动一次；首次连接将要求您的 sudo 密码以创建 Tun 适配器。"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "获取订阅链接",
+          "items": [
+            "在 stea.vpn/dashboard 打开您的 STEA VPN 仪表盘并登录。",
+            "找到带有大型复制按钮的\"我的订阅\"卡片。",
+            "点击\"复制\"一次 — 完整链接已复制到剪贴板。",
+            "如果按钮显示\"付款待审核\"，请等待审核通过（我们会在审核完成后发送邮件）。"
+          ],
+          "note": "订阅链接以 https:// 开头，有好几行长。您不需要查看它 — 只需复制全部内容并稍后粘贴即可。",
+          "noteType": "tip"
+        },
+        {
+          "title": "导入订阅链接",
+          "intro": "所有设备 — 流程相同。WireGuard 在每个平台上都有一键\"从剪贴板导入\"。无需打字，无需手动配置节点。",
+          "note": "一键导入（手机替代方案）：如果您已经复制了仪表盘链接，点击上方显示的 hiddify://install-config URL 方案即可启动应用并即时导入。",
+          "noteType": "tip",
+          "platforms": [
+            {
+              "key": "ios",
+              "label": "iPhone / iPad",
+              "items": [
+                "打开 WireGuard。",
+                "点击右下角的\"+\"浮动按钮。",
+                "选择\"从剪贴板导入\"。",
+                "WireGuard 自动解析链接 — 您将看到绿色的\"导入成功\"提示。",
+                "如果服务器列表为空，在配置文件下拉刷新或点击更新。"
+              ]
+            },
+            {
+              "key": "android",
+              "label": "Android",
+              "items": [
+                "打开 WireGuard。",
+                "点击右下角大型\"+\"浮动按钮。",
+                "选择\"从剪贴板导入\"。",
+                "对话框确认配置文件已添加 — 服务器将在几秒钟内显示。"
+              ],
+              "note": "如果没有任何内容导入，请在浏览器中重新复制链接并重试。剪贴板管理器有时会清除链接。",
+              "noteType": "warn"
+            },
+            {
+              "key": "desktop",
+              "label": "Windows / Mac / Linux",
+              "items": [
+                "在桌面端启动 WireGuard。",
+                "点击侧边栏左上角的\"+\"按钮，或按 Ctrl/⌘+V。",
+                "选择\"从剪贴板导入\"。",
+                "订阅将以 STEA VPN 配置文件的形式出现在侧边栏，包含所有服务器。"
+              ],
+              "note": "如果您的操作系统禁用了剪贴板导入，可以通过点击\"+\"→ 新建订阅 → 粘贴 URL\"手动添加配置文件。",
+              "noteType": "info"
+            }
+          ]
+        },
+        {
+          "title": "连接",
+          "items": [
+            "确保在主页选项卡中选中了 STEA VPN 配置文件。",
+            "从列表中选择您偏好的服务器（延迟越低 = 大多数用途越快）。",
+            "点击屏幕中央大型的连接按钮。",
+            "首次运行时：iOS、Android 和桌面操作系统会要求\"允许 VPN 配置\" — 点击允许 / 确定。",
+            "状态将切换为已连接，显示绿色徽章和实时上传/下载计数器。"
+          ],
+          "note": "在手机上，每当 WireGuard 路由流量时，您会在状态栏看到一个钥匙形状的 VPN 图标。",
+          "noteType": "tip"
+        },
+        {
+          "title": "验证连接",
+          "items": [
+            "打开 Safari、Chrome 或您常用的浏览器。",
+            "在新标签页中访问 https://whatismyip.com。",
+            "检查显示的国家和 IP 是否与您在 WireGuard 中选择的服务器匹配。",
+            "如果匹配，恭喜 — 您的流量现在已受保护。"
+          ],
+          "note": "对于流媒体或 AI 网站，建议完全关闭应用，连接到目标区域，然后重新打开。应用会积极缓存区域信息。",
+          "noteType": "info"
+        }
+      ],
+      "troubleshooting": [
+        {
+          "title": "订阅导入失败",
+          "body": "确保您从仪表盘复制了完整链接（点击复制，不要全选）。在浏览器中直接打开链接测试 — 如果页面返回错误，您的套餐已过期或正在等待审核，请联系客服。"
+        },
+        {
+          "title": "无法连接服务器",
+          "body": "尝试其他服务器 — 先从新加坡、日本或内罗毕开始。先检查您的正常网络是否可用（断开 WireGuard，加载一个页面）。如果完全无法使用，重启 WireGuard 和您的设备，然后再试一次。"
+        },
+        {
+          "title": "VPN 权限被拒绝",
+          "body": "iOS：设置 → 通用 → VPN 与设备管理 → 点击 WireGuard 旁的\"i\"图标 → 启用。Android：设置 → 连接 → VPN → 将 WireGuard 设为默认。桌面端：以管理员/root 身份启动 WireGuard 一次，然后重新点击连接。"
+        },
+        {
+          "title": "屏幕关闭时 Android 断开 VPN",
+          "body": "电池优化器是头号原因。设置 → 应用 → WireGuard → 电池 → 选择不限制。同时将 WireGuard 锁定在最近任务概览中（向下滑动应用卡片，点击挂锁图标）。"
+        }
+      ]
+    },
+    "shadowrocket": {
+      "appName": "WireGuard（iOS / macOS）",
+      "tagline": "小巧快速的 App Store 宠儿，适用于 iPhone、iPad 和 Apple Silicon Mac。",
+      "subtitle": "一次购买（约 $2.99 美元）。订阅链接导入约需 30 秒。",
+      "whatYouNeed": [
+        "STEA VPN 账户（付款审核通过后）",
+        "从仪表盘获取的专属订阅链接",
+        "在您的 iPhone / iPad / Apple Silicon Mac 上安装 WireGuard",
+        "可以进行 App Store 购买的 Apple ID（约 $2.99 美元，一次性）"
+      ],
+      "devices": [
+        {
+          "device": "iPhone / iPad（iOS 14+）",
+          "source": "App Store（搜索\"WireGuard\"）",
+          "cost": "付费（约 $2.99 美元）",
+          "emoji": "📱"
+        },
+        {
+          "device": "macOS（M1 / M2 / M3 系列）",
+          "source": "App Store → iPhone 与 iPad 应用标签",
+          "cost": "付费（约 $2.99 美元）",
+          "emoji": "🍎"
+        }
+      ],
+      "why": [
+        "精致、高端的 iOS 原生界面，零设置障碍。",
+        "先进的基于规则的路由，支持按应用/按域名控制。",
+        "一流的 Apple 支持：iPhone、iPad 和 M 系列 Mac。",
+        "同时支持 WireGuard / Reality、WireGuard、WireGuard、SOCKS、WireGuard。",
+        "应用体积小巧，对 iPhone 电池影响极低。",
+        "一次购买 — 无需订阅，终身更新。"
+      ],
+      "oneClickScheme": {
+        "label": "一键导入（iPhone / iPad）",
+        "hint": "如果您在 iPhone 或 iPad 上的 Safari 中查看此页面，请将 YOUR_WIREGUARD_CONFIG 替换为您的仪表盘 URL。访问生成的 sub:// 链接将打开 WireGuard 并自动导入订阅。"
+      },
+      "steps": [
+        {
+          "title": "下载 WireGuard",
+          "intro": "WireGuard 仅在 App Store 销售。这是一次性购买，大多数账户支持 Apple 家庭共享。",
+          "downloadButtons": [
+            {
+              "label": "在 App Store 下载 WireGuard",
+              "note": "iPhone · iPad · Mac"
+            }
+          ],
+          "platforms": [
+            {
+              "key": "ios",
+              "label": "iPhone / iPad",
+              "items": [
+                "打开 App Store 应用。",
+                "搜索\"WireGuard\" — 开发者为\"Shadow Launcher Technology Limited\"。",
+                "点击价格按钮（通常为 $2.99 美元），使用 Face ID / Touch ID 完成购买。",
+                "等待安装完成，然后打开 WireGuard 一次。当要求添加 VPN 配置时，点击允许。"
+              ],
+              "note": "如果应用未出现在搜索中，您的 App Store 地区可能已隐藏它。临时切换到美国或香港 App Store 地区查找。",
+              "noteType": "warn"
+            },
+            {
+              "key": "mac",
+              "label": "Mac（M 系列）",
+              "items": [
+                "在您的 Mac 上打开 App Store。",
+                "在顶部搜索栏中输入 WireGuard 并按回车。",
+                "点击结果上方的\"iPhone 与 iPad 应用\"标签 — WireGuard 通过 iOS 兼容模式在 M 系列 Mac 上运行。",
+                "完成购买（与移动端价格相同）并从启动台启动。"
+              ],
+              "note": "Intel Mac 不受官方支持。在 Intel 上请使用 WireGuard — 它对两种 CPU 都有原生 Mac 支持。",
+              "noteType": "info"
+            }
+          ]
+        },
+        {
+          "title": "获取订阅链接",
+          "items": [
+            "登录 stea.vpn/dashboard 进入您的 STEA VPN 仪表盘。",
+            "在页面顶部附近找到\"我的订阅\"卡片。",
+            "点击大型复制按钮一次。",
+            "您不需要查看完整 URL — 剪贴板会在下一步保持完整内容。"
+          ],
+          "note": "如果您的仪表盘显示\"待审核\"，我们尚未验证您的付款。工作日通常不到一小时。",
+          "noteType": "info"
+        },
+        {
+          "title": "导入订阅链接",
+          "intro": "WireGuard 有一个专门的订阅标签页，可以接收 STEA URL 作为单个条目。粘贴一次、保存、下拉刷新即可。",
+          "note": "一键导入（iPhone 替代方案）：如果您复制了仪表盘链接，请在 Safari 中打开上方显示的 sub:// URL 方案，WireGuard 将自动为您导入订阅。",
+          "noteType": "tip",
+          "platforms": [
+            {
+              "key": "ios",
+              "label": "iPhone / iPad",
+              "items": [
+                "打开 WireGuard。",
+                "点击底部的\"订阅\"标签（看起来像一个小文件夹图标）。",
+                "点击右上角的\"+\"图标。",
+                "在类型选择器中，选择\"订阅\"（不要选择服务器或 URL 测试）。",
+                "备注：输入\"STEA VPN\"。",
+                "URL：点击一次，选择粘贴 — 您的订阅链接应完整显示。",
+                "点击右上角的保存。",
+                "返回订阅页面，下拉刷新。该条目将填充 80+ 个节点。"
+              ]
+            },
+            {
+              "key": "mac",
+              "label": "Mac（M 系列）",
+              "items": [
+                "从启动台打开 WireGuard。",
+                "在左侧边栏中，点击\"订阅\"。",
+                "点击订阅列表顶部的\"+\"按钮。",
+                "对于类型，选择\"订阅\"。",
+                "备注：\"STEA VPN\"。",
+                "在 URL 字段中，按 ⌘+V 粘贴您的订阅链接。",
+                "点击确定，然后点击条目上的刷新（循环箭头）按钮拉取服务器。"
+              ],
+              "note": "您也可以粘贴完整链接，然后在顶栏菜单中选择 添加 → 从剪贴板添加。结果相同，点击更少。",
+              "noteType": "tip"
+            }
+          ]
+        },
+        {
+          "title": "连接",
+          "items": [
+            "返回主页标签。WireGuard 现在会显示订阅中的所有服务器，按 STEA VPN 分组。",
+            "选择服务器：点击您想要的位置旁边的小单选圆圈。如果不确定，请先从新加坡、日本或内罗毕开始 — 这些节点在线率最高。",
+            "在主页标签最顶部，将主开关从不连接 → 连接 打开。",
+            "在 iOS 上，首次会出现\"添加 VPN 配置\"提示 — 点击允许并使用 Face ID / Touch ID 验证。",
+            "2 秒内 WireGuard 显示已连接，并显示绿色进度条，设备状态栏将出现 VPN 图标。"
+          ],
+          "note": "对于 Netflix、ChatGPT 或其他区域敏感应用，请先选择服务器，打开开关，然后完全关闭并重新打开应用。",
+          "noteType": "tip"
+        },
+        {
+          "title": "验证连接",
+          "items": [
+            "打开 Safari 或任何浏览器。",
+            "访问 https://whatismyip.com。",
+            "检查显示的 IP 和国家是否与您在 WireGuard 中选择的服务器匹配。",
+            "可选：fast.com 速度测试 — 在 WiFi 或 5G 下，稳定的连接应达到 4K 就绪速度。"
+          ]
+        }
+      ],
+      "troubleshooting": [
+        {
+          "title": "订阅导入失败",
+          "body": "返回仪表盘再次复制链接。在 iOS 上，长按 → 复制比在网页视图内点击复制按钮更可靠。然后重新打开 WireGuard → 订阅 → + → 订阅 → 粘贴。"
+        },
+        {
+          "title": "无法连接服务器",
+          "body": "切换服务器 — 在假设链接断开之前，尝试 2-3 个不同的附近城市。同时确保您的套餐处于活跃状态（仪表板上没有过期横幅）。重启一次然后重试。"
+        },
+        {
+          "title": "VPN 权限被拒绝 / 开关自动关闭",
+          "body": "打开 iOS 设置 → 通用 → VPN 与设备管理。在 WireGuard 下，点击信息图标并打开按需连接。如果仍然失败，删除应用、重新安装，并在首次启动时提示 VPN 配置时点击允许。"
+        },
+        {
+          "title": "WireGuard 在 App Store 搜索中找不到",
+          "body": "确保您使用了原始购买时的 Apple ID 登录。WireGuard 可能并非在所有 App Store 国家/地区都可用。临时将 App Store 地区切换到美国或香港以安装，然后切换回来。"
+        }
+      ]
+    },
+    "layout": {
+      "guideHome": "教程首页",
+      "howToConnectWith": "如何连接",
+      "whatYouNeed": "您需要什么",
+      "deviceCompatibility": "设备兼容性",
+      "deviceColumn": "设备",
+      "downloadSourceColumn": "下载来源",
+      "costColumn": "费用",
+      "whyX": "为什么选择 {appName}？",
+      "troubleshootingTitle": "故障排除（{appName}）",
+      "needHelp": "需要帮助？",
+      "needHelpDesc": "我们在 24 小时内回复 — 通常更快。7 天内无法连接可无理由退款。",
+      "backToSetupGuide": "← 返回教程概览",
+      "backHome": "返回首页",
+      "visualAid": "可视化辅助",
+      "copy": "复制",
+      "copied": "已复制",
+      "copyScheme": "复制方案",
+      "contacts": {
+        "email": "邮箱",
+        "wechat": "微信",
+        "whatsapp": "WhatsApp"
+      },
+      "schemeNote": "将 <code>YOUR_WIREGUARD_CONFIG</code> 替换为从 STEA 仪表盘复制的完整 URL — 或直接使用每个应用内的\"从剪贴板导入\"流程。",
+      "approvedUsersNote": "已审核用户可随时从仪表盘下载最新客户端。"
+    },
+    "contacts": {
+      "emailLabel": "邮箱",
+      "wechatLabel": "微信",
+      "whatsappLabel": "WhatsApp"
+    }
+  },
+  "faq": {
+    "title": "常见问题",
+    "subtitle": "常见问题快速解答。",
+    "eyebrow": "常见问题",
+    "headerSubtitle": "清晰解答，不含专业术语。",
+    "cta": "还有问题？联系我们",
+    "questions": [
+      {
+        "question": "什么是 STEA VPN？",
+        "answer": "STEA VPN 是一款基于 WireGuard 协议的 VPN 服务，为您提供私密、高速的跨境访问与全球多地区服务器接入。"
+      },
+      {
+        "question": "支持哪些设备？",
+        "answer": "所有支持 WireGuard 的设备，包括 iPhone、iPad、Android、Windows、macOS 以及 Linux。"
+      },
+      {
+        "question": "可以同时在几台设备上使用？",
+        "answer": "每个套餐都有对应的最大同时在线设备数，具体以套餐卡片为准。您可以在后台注册多台设备，按需切换使用。"
+      },
+      {
+        "question": "如何安装 WireGuard 应用？",
+        "answer": "从 App Store、Google Play 或 wireguard.com 下载对应平台的官方 WireGuard 客户端。详细步骤请参考 /guide 下的截图教程。"
+      },
+      {
+        "question": "如何获取 WireGuard 配置？",
+        "answer": "注册账号、选择套餐并完成支付后，订单审核通过即可在「我的 STEA VPN」中查看可用配置。支持复制链接、扫码或下载 .conf 文件。"
+      },
+      {
+        "question": "可以同时使用多台 STEA 服务器吗？",
+        "answer": "可以。您可以把多台服务器的配置都导入到 WireGuard 中，开启想要使用的那一条，需要切换时关闭当前隧道再开启另一条。"
+      },
+      {
+        "question": "某台服务器在我当前网络下速度较慢怎么办？",
+        "answer": "先尝试在「我的服务器」中切换到另一台可用服务器。建议先就近选择 2–3 个节点进行测试，若仍不理想再联系客服。"
+      },
+      {
+        "question": "流量额度是如何计算的？",
+        "answer": "每个付费套餐都有每月流量上限。额度在每期账单续费日重置，未用完的流量不会累积到下一期。"
+      },
+      {
+        "question": "续费是怎么处理的？",
+        "answer": "付费套餐会按您选择的计费周期自动续费。您可以在客户后台随时更改套餐或在下一次续费前取消。"
+      },
+      {
+        "question": "目前支持哪些付款方式？",
+        "answer": "目前支持主流信用卡、借记卡，以及根据您所在地区可用的 Stripe 区域支付方式，所有支付流程均由 Stripe 安全处理。"
+      },
+      {
+        "question": "如何联系客服？",
+        "answer": "打开 /support 页面，可以直接发送邮件或发起 WhatsApp 对话，响应时效会在该页面公示。"
+      },
+      {
+        "question": "STEA VPN 会记录我的浏览历史吗？",
+        "answer": "STEA VPN 不会记录与您身份绑定的浏览历史或 DNS 查询。更完整的说明请查看网站的隐私政策。"
+      },
+      {
+        "question": "连接后感觉速度较慢怎么办？",
+        "answer": "尝试切换到距离更近的服务器、重新开启 WireGuard 隧道，并通过 whatismyip.com 再次确认出口是否正确。如仍有问题，请把您所在城市、运营商和所选服务器告知客服，我们会协助您找到最快的节点。"
+      }
+    ]
+  },
+  "support": {
+    "title": "需要帮助？",
+    "titleAccent": "我们在这里。",
+    "subtitle": "随时联系我们。24 小时内回复。",
+    "eyebrow": "帮助中心",
+    "responseTime": "工作日（GMT+8 09:00–22:00）通常 2 小时内回复，周末 24 小时内回复。",
+    "form": {
+      "eyebrow": "尊享服务",
+      "title": "发送消息。",
+      "subtitle": "填写您的信息并选择回复方式，我们会立即处理您的请求。",
+      "name": "姓名",
+      "email": "邮箱",
+      "message": "消息",
+      "namePlaceholder": "您的姓名",
+      "emailPlaceholder": "you@example.com",
+      "messagePlaceholder": "我们能帮您什么？",
+      "submitEmail": "打开邮件草稿 →",
+      "submitWhatsApp": "在 WhatsApp 中联系 →",
+      "privacy": "提交即表示您同意我们的隐私政策。我们绝不会分享您的数据。",
+      "openingWhatsapp": "正在打开 WhatsApp…",
+      "openingEmail": "正在打开您的邮件应用…",
+      "whatsappDesc": "您的消息已预填。在 WhatsApp 中点击发送即可即时联系我们 — 通常 2 小时内回复。",
+      "emailDesc": "一封包含您信息的邮件草稿已打开。发送后我们将在 24 小时内回复。",
+      "backHome": "返回首页"
+    },
+    "channels": {
+      "email": {
+        "label": "邮箱",
+        "description": "24 小时内回复。",
+        "cta": "发送邮件"
+      },
+      "wechat": {
+        "label": "微信",
+        "description": "扫描二维码或搜索我们的 ID。",
+        "cta": "添加微信",
+        "copyId": "复制 ID",
+        "copied": "已复制"
+      },
+      "whatsapp": {
+        "label": "WhatsApp",
+        "description": "最快回复 — 2 小时内。",
+        "cta": "在 WhatsApp 中联系"
+      }
+    },
+    "online": "在线",
+    "cta": "联系客服"
+  },
+  "download": {
+    "title": "设置 STEA VPN",
+    "subtitle": "在您的设备上安全连接。",
+    "description": "使用 WireGuard 或 WireGuard 等兼容客户端连接 STEA VPN，并按照设备教程完成设置。",
+    "rating": "4.8/5",
+    "users": "2,000+ 用户",
+    "encryption": "AES-256 · 军用级加密",
+    "militaryGrade": "军用级",
+    "badge": "STEA VPN 设置",
+    "downloadFor": "设置平台",
+    "new": "新",
+    "ready4k": "4K 高清流畅",
+    "connected": "已连接",
+    "singaporeCentral": "新加坡 · 中区",
+    "noLogs": "零记录",
+    "unlimited": "无限",
+    "installableHint": "为您的设备选择兼容客户端。",
+    "availableHint": "提供 iOS、Android、macOS、Windows 和 Linux 设置教程。",
+    "buttons": {
+      "ios": "iOS",
+      "android": "Android",
+      "desktop": "桌面版"
+    }
+  },
+  "installBanner": {
+    "title": "下载 STEA VPN 客户端",
+    "subtitle": "即时安全访问 · 4.8/5 · 2,000+ 用户",
+    "cta": "下载",
+    "ctaMobile": "获取"
+  },
+  "trial": {
+    "title": "免费试用 STEA VPN",
+    "subtitle": "5 小时 · 全速 · 全部服务器",
+    "description": "零风险体验我们的服务。无需付款。",
+    "cta": "开始免费试用 →",
+    "emailPlaceholder": "输入您的邮箱",
+    "submit": "开始免费试用",
+    "success": "🎉 您的免费试用已就绪！",
+    "successSubtitle": "您有 5 小时的全功能访问权限。以下是您的订阅链接：",
+    "expires": "试用剩余时间：",
+    "expired": "您的试用已结束。",
+    "upgrade": "立即升级 →",
+    "copy": "复制链接",
+    "copied": "已复制！",
+    "importWireGuard": "在 WireGuard 中打开",
+    "errorEmail": "请输入有效的邮箱地址",
+    "errorSystem": "无法连接到试用系统。请重试。",
+    "errorGeneric": "出现了一些问题，请稍后重试。",
+    "badge": "5 小时免费试用",
+    "featureFullSpeed": "全速，不限速",
+    "featureAllServers": "全部 80+ 服务器位置",
+    "featureEncryption": "AES-256 加密",
+    "formDesc": "输入您的邮箱，我们会立即为您生成临时订阅链接。",
+    "emailLabel": "邮箱地址",
+    "submitting": "正在创建您的试用…",
+    "disclaimer": "每个邮箱限一次试用。无需信用卡。",
+    "getVpn": "获取 VPN",
+    "expiredBadge": "试用已结束",
+    "expiredTitle": "您的试用已过期",
+    "expiredDesc": "准备好不间断的访问了吗？立即升级，继续以全速浏览并使用所有服务器位置。",
+    "mostPopular": "最受欢迎",
+    "gbPerMonth": "GB / 月",
+    "upgradeNow": "立即升级",
+    "featureUnlimitedSpeed": "不限速度，不限速",
+    "featureGlobalServers": "80+ 全球服务器位置",
+    "featureStreaming": "流畅观看 Netflix、ChatGPT、Gemini",
+    "featureDevices": "无限同时设备",
+    "featureAes": "AES-256 加密",
+    "featureSupport": "7×24 支持",
+    "loading": "正在加载您的试用…",
+    "activeBadge": "试用进行中",
+    "successTitle": "您的免费试用已就绪",
+    "successDesc": "5 小时全功能访问。将下方链接导入 WireGuard 或 WireGuard。",
+    "timeRemaining": "剩余时间",
+    "subscriptionLinkLabel": "您的订阅链接",
+    "whatsIncluded": "套餐包含",
+    "whatsFullSpeed": "全速",
+    "whatsNoThrottling": "不限速",
+    "whatsAllServers": "全部服务器",
+    "whatsLocations": "80+ 位置",
+    "whatsSecure": "安全",
+    "whatsAes": "AES-256 加密",
+    "helpNote": "需要帮助？访问设置教程或联系客服。",
+    "setupGuide": "设置教程",
+    "contactSupport": "联系客服",
+    "badge5Hour": "5 小时免费试用",
+    "freeTrialBadge": "5 小时免费试用",
+    "emailInvalid": "请输入有效的邮箱地址",
+    "creatingYourTrial": "正在为您创建试用…",
+    "finePrint": "每个邮箱限一次试用，无需绑定信用卡。",
+    "errorConnectTrial": "无法连接到试用系统，请稍后重试。",
+    "bullets": [
+      "5 小时 VPN 访问，无需信用卡",
+      "标准 STEA WireGuard AES-256 加密通道",
+      "登录后添加设备，下载配置或扫码即可连接"
+    ]
+  },
+  "cta": {
+    "exploreFeatures": "了解功能",
+    "viewAllServers": "查看所有服务器",
+    "viewPlans": "查看套餐",
+    "downloadVpn": "下载 STEA VPN",
+    "supportTitle": "连接时需要帮助？",
+    "supportDescription": "我们的支持团队随时为您提供帮助。",
+    "getSupport": "获取支持",
+    "setupGuide": "设置教程",
+    "viewSetupGuide": "查看设置教程",
+    "viewAllFaqs": "查看所有常见问题"
+  },
+  "customerAuth": {
+    "registerTitle": "创建 STEA 账户",
+    "registerDescription": "加入数千名享受高速私密 VPN 访问的用户。",
+    "loginTitle": "客户登录",
+    "loginDescription": "登录管理您的 STEA VPN 订阅。",
+    "email": "邮箱地址",
+    "password": "密码",
+    "createAccount": "创建账户",
+    "creatingAccount": "正在创建账户...",
+    "signIn": "登录",
+    "signingIn": "正在登录...",
+    "alreadyHaveAccount": "已有账户？立即登录",
+    "needAccount": "没有账户？立即创建",
+    "preparingSignIn": "正在准备登录…",
+    "checkingAccount": "正在验证账号…",
+    "redirecting": "正在跳转…",
+    "invalidCredentials": "邮箱或密码不正确。",
+    "networkError": "网络错误，请稍后重试。",
+    "tryAgain": "重试",
+    "continueWithGoogle": "使用 Google 账号继续",
+    "connecting": "正在连接…",
+    "orDivider": "或使用邮箱",
+    "referralApplied": "已应用推荐优惠",
+    "goToLogin": "前往登录",
+    "accountCreated": "账号创建成功，正在为您登录…"
+  },
+  "customerPortal": {
+    "dashboard": "仪表盘",
+    "orders": "我的订单",
+    "devices": "已注册设备",
+    "subscription": "订阅状态",
+    "noActiveSubscription": "未找到有效订阅。",
+    "choosePlan": "选择套餐 →",
+    "preparingVpn": "正在准备 VPN 访问...",
+    "active": "生效中",
+    "pendingPayment": "待付款",
+    "paymentReview": "付款审核中",
+    "approved": "已审核通过",
+    "rejected": "已拒绝",
+    "expired": "已过期",
+    "orderNumber": "订单号",
+    "amount": "金额",
+    "billingPeriod": "计费周期",
+    "status": "状态",
+    "date": "日期",
+    "submitPayment": "提交付款凭证",
+    "payerName": "付款人姓名",
+    "paymentReference": "付款参考号",
+    "uploadReceipt": "上传收据图片",
+    "deviceName": "设备名称",
+    "platform": "平台",
+    "addDevice": "注册新设备"
+  },
+  "myVpnServers": {
+    "title": "我的 VPN 服务器",
+    "subtitle": "选择最适合您当前网络的服务器。",
+    "loading": "正在加载服务器…",
+    "loadError": "暂时无法加载您的 VPN 服务器列表。",
+    "noServers": "暂无可使用的 VPN 服务器。",
+    "recommended": "推荐",
+    "installed": "已配置",
+    "preparing": "准备中",
+    "preparingProfile": "正在准备配置…",
+    "failed": "失败",
+    "bestAvailable": "当前最优",
+    "moreServers": "更多服务器",
+    "showAll": "显示全部",
+    "showLess": "收起",
+    "more": "更多",
+    "getProfile": "获取配置",
+    "showQr": "显示二维码",
+    "downloadConfig": "下载配置",
+    "retry": "重试生成",
+    "unavailable": "不可用",
+    "unavailableNow": "该服务器当前无法生成新配置。",
+    "currentlyUnavailable": "当前不可用",
+    "tryAnother": "请尝试其他服务器。",
+    "createFailed": "生成配置失败。",
+    "qrFailed": "二维码加载失败。",
+    "configFailed": "配置下载失败。",
+    "qrFor": "配置二维码：",
+    "qrSecurity": "此二维码包含您的私人 VPN 凭据，请勿分享给他人。",
+    "close": "关闭",
+    "refresh": "刷新",
+    "helpTitle": "使用多台 STEA 服务器",
+    "helpBody": "您可以在 WireGuard 中保存多份 STEA VPN 配置。使用时打开您想要的那台服务器。对于全隧道模式，在切换到其他配置前请先关闭当前的 STEA 配置。如果某台服务器在您的网络下较慢，请尝试其他可用的服务器。",
+    "helpSafety": "一次只运行一条 STEA VPN 隧道，WireGuard 不会自动切换隧道。",
+    "reasonLabels": {
+      "heartbeat_offline": "离线",
+      "heartbeat_degraded": "性能下降",
+      "wireguard_unhealthy": "WireGuard 异常",
+      "wireguard_unknown": "WireGuard 状态未知",
+      "execution_safe": "处于 SAFE 模式",
+      "execution_unknown": "执行状态未知",
+      "provisioning_disabled": "开通已暂停",
+      "maintenance": "维护中",
+      "capacity_full": "容量已满"
+    }
+  },
+  "checkout": {
+    "header": "结算",
+    "subtitle": "使用银行卡或可用支付方式安全完成订单支付。",
+    "plan": "套餐",
+    "planName": "套餐名称",
+    "billingCycle": "计费周期",
+    "features": "包含权益",
+    "currency": "币种",
+    "total": "合计",
+    "amountPaid": "已支付金额",
+    "orderId": "订单号",
+    "orderNumber": "订单编号",
+    "orderStatus": "订单状态",
+    "customerEmail": "用户邮箱",
+    "paySecurely": "安全支付",
+    "processing": "正在处理支付…",
+    "successShort": "已付款",
+    "successLong": "支付成功",
+    "pending": "支付待处理",
+    "failed": "支付失败",
+    "needsAction": "需要您完成支付验证",
+    "confirming": "正在确认您的付款",
+    "confirmed": "支付已确认",
+    "statusLabel": "支付状态",
+    "tryAgain": "再试一次",
+    "retrySecureCheckout": "重新发起安全支付",
+    "returnDashboard": "返回我的 VPN",
+    "returnHome": "返回首页",
+    "noticeSecure": "所有支付均由 Stripe 安全处理，STEA 不会存储您的原始银行卡号。",
+    "stripeProcessingSecurely": "您的付款正在通过 Stripe 安全处理。",
+    "monthly": "月付",
+    "quarterly": "季付",
+    "yearly": "年付",
+    "subscription": "订阅",
+    "processingWait": "通常在 60 秒内完成，请耐心等待。",
+    "backToPlans": "返回套餐列表",
+    "couldntLoadPlan": "无法加载套餐信息",
+    "planNotFound": "未找到该套餐",
+    "planNotFoundDescription": "套餐「{plan}」当前不可用，请选择其他套餐。",
+    "viewPlans": "查看套餐",
+    "preparingCheckoutEyebrow": "安全结算",
+    "preparingCheckoutTitle": "正在准备您的安全结算",
+    "preparingCheckoutSubtitle": "请稍候，正在为您建立安全支付会话。",
+    "preparingCheckoutNote": "通常只需要几秒钟。",
+    "secureCheckoutCouldNotLoad": "安全结算加载失败",
+    "secureCheckout": "安全结算",
+    "completeYourPayment": "完成您的支付",
+    "signedInAs": "当前登录账号",
+    "payWith": "支付方式",
+    "payWithSubtitle": "选择 Stripe 结算支持的任意付款方式，支持的方式不受您所在地区限制。",
+    "securePaymentProcessing": "支付通道已加密",
+    "steaNeverStoresCard": "STEA 不会保存您的卡号",
+    "yourOrder": "您的订单",
+    "tax": "税费",
+    "included": "已包含",
+    "activation": "开通费用",
+    "free": "免费",
+    "instantActivation": "即时开通",
+    "moneyBackGuarantee": "7 天无理由退款保障",
+    "notSatisfiedRefund": "如不满意可全额退款。",
+    "deviceSingle": "台设备",
+    "devicePlural": "台设备",
+    "billingSep": "·"
+  },
+  "checkoutPending": {
+    "eyebrow": "正在处理支付",
+    "title": "我们正在处理您的订单。",
+    "subtitle": "您的付款正在通过 Stripe 安全处理，通常在 60 秒内完成。",
+    "steps": [
+      "Stripe 安全确认您的付款。",
+      "系统为您激活订阅。",
+      "如果您提供了邮箱，会收到激活通知邮件。",
+      "进入 STEA VPN 后台，登录后即可开始安全上网。"
+    ],
+    "ctaDashboard": "前往我的 VPN",
+    "ctaHome": "返回首页",
+    "statusChecking": "正在查询状态…",
+    "note": "如果 2 分钟后页面仍未自动跳转，请点击上方「前往我的 VPN」按钮。"
+  },
+  "stripeReturn": {
+    "backHome": "返回首页",
+    "goDashboard": "前往我的 VPN",
+    "retryPayment": "重新支付",
+    "openOrder": "查看订单",
+    "whatNext": "接下来您可以",
+    "nextSteps": [
+      "您的订阅已立即开通。",
+      "使用支付时填写的邮箱登录 STEA VPN 我的 VPN 页面。",
+      "添加设备、下载 WireGuard 配置或扫描二维码即可连接。",
+      "如遇问题，可查看连接指南或联系 STEA 客服。"
+    ],
+    "processingWait": "我们还会持续查询数分钟，您也可以随时刷新页面。"
+  },
+  "trialSuccess": {
+    "loadingYourTrial": "正在加载您的试用…",
+    "badgeTrialActive": "试用已激活",
+    "title": "您的免费试用已准备就绪",
+    "subtitle": "完整 5 小时访问权限。打开 STEA 后台设置 WireGuard 即可开始连接。",
+    "timeRemaining": "剩余时长",
+    "setupWgTitle": "设置 VPN 客户端",
+    "setupWgDesc": "请先安装适合你设备的推荐客户端，待 VPN 访问开通后，在 STEA 后台添加订阅链接即可连接。",
+    "ctaDashboard": "打开我的 VPN",
+    "ctaGuide": "设置指南",
+    "privacyNote": "您的 WireGuard 二维码与配置文件为私密凭证，请勿分享给他人。",
+    "includedTitle": "本次试用包含",
+    "included": [
+      {
+        "label": "5 小时完整访问",
+        "desc": "无需信用卡即可开始"
+      },
+      {
+        "label": "安全加密",
+        "desc": "WireGuard AES-256 加密"
+      },
+      {
+        "label": "快速设置",
+        "desc": "后台下载配置 / 扫码"
+      }
+    ],
+    "helpLinePrefix": "需要帮助？前往",
+    "setupGuide": "使用指南",
+    "helpOr": "或",
+    "contactSupport": "联系客服",
+    "helpPeriod": "。"
+  },
+  "trialExpired": {
+    "badge": "试用已结束",
+    "title": "您的免费试用已结束",
+    "subtitle": "立即升级，继续在同一个 STEA 账号下使用您的后台、WireGuard 配置与套餐权益。",
+    "mostPopular": "最受欢迎",
+    "perMonthLabel": "每月",
+    "upgradeNow": "立即升级",
+    "goPricing": "查看所有套餐",
+    "features": [
+      "STEA 我的 VPN 后台 + WireGuard 配置",
+      "Stripe 安全结算，支持常用支付方式",
+      "按需添加或移除设备",
+      "WireGuard AES-256 加密通道",
+      "Windows、macOS、Linux、iOS、Android 全套指南",
+      "全天候客服支持"
+    ]
+  },
+  "dashboard": {
+    "vpnStatus": "VPN 状态",
+    "ready": "VPN 已就绪",
+    "preparing": "正在准备 VPN",
+    "noDevice": "需要创建设备",
+    "expired": "订阅已过期",
+    "exhausted": "流量已用完",
+    "failed": "设置需要关注",
+    "toActivate": "准备激活",
+    "descReadyOne": "VPN 设备已准备就绪。",
+    "descReadyN": " 台 VPN 设备已准备就绪。",
+    "descPreparing": "您的 VPN 设备正在准备中。",
+    "descNoDevice": "您的订阅状态正常。请添加一台设备以开始使用 VPN。",
+    "descExpired": "请续订您的订阅以恢复访问。",
+    "descExhausted": "您的可用流量已用完。",
+    "descFailed": "上次 VPN 开通尝试需要您重新处理。",
+    "descActivate": "选择套餐以激活 VPN 服务。",
+    "setupMyVpn": "开通我的 VPN",
+    "preparingYourVpn": "正在为您准备 VPN…",
+    "preparingVpnAccess": "正在准备 VPN 访问…",
+    "yourDeviceBeingPrepared": " 正在准备中",
+    "yourDevice": "您的设备",
+    "connectWithWireGuard": "使用 WireGuard 连接",
+    "officialVpnApp": "官方 VPN 客户端",
+    "vpnReadyTitle": "VPN 已就绪",
+    "deviceActive": " 已激活",
+    "recentOrders": "最近订单",
+    "viewAll": "查看全部",
+    "noOrders": "暂无订单。",
+    "manage": "管理",
+    "manageAllDevicesPrefix": "管理全部 ",
+    "manageAllDevicesSuffix": " 台设备 →",
+    "deviceSlotsOne": "剩余 1 个槽位",
+    "deviceSlotsN": " 个剩余槽位",
+    "deviceLimitReached": "设备数量已达上限",
+    "referralsTitle": "推荐赚钱",
+    "referralsSubtitle": "朋友首次购买 STEA VPN，您可获得 30% 返利。",
+    "viewReferrals": "查看推荐记录",
+    "copyLink": "复制链接",
+    "invited": "已邀请",
+    "paidCustomers": "已付费客户",
+    "pending": "待结算",
+    "totalEarned": "累计收益",
+    "qrEyebrow": "STEA VPN",
+    "qrTitle": "使用 WireGuard 扫码",
+    "qrAlt": "STEA VPN WireGuard 二维码",
+    "wireGuardAlt": "WireGuard 应用图标",
+    "qrSteps": [
+      "打开 WireGuard",
+      "点击 +",
+      "选择「扫描二维码」",
+      "扫描此 STEA 二维码",
+      "启用新的 STEA 隧道"
+    ],
+    "assigned": "已分配",
+    "errorRetry": "开通失败，请稍后重试。",
+    "devicesHeading": "设备"
+  },
+  "devices": {
+    "headingEyebrow": "设备",
+    "heading": "已注册设备",
+    "ofXDevicesUsed": "/ {max} 台设备已使用",
+    "slotsAvailableOne": "剩余 1 个槽位",
+    "slotsAvailableN": " 个剩余槽位",
+    "deviceLimitReached": "设备数量已达上限",
+    "subscriptionRequired": "需要订阅",
+    "subscriptionRequiredBody": "请先激活套餐，然后再添加设备。",
+    "chooseAPlan": "选择套餐",
+    "deviceNameLabel": "设备名称",
+    "deviceNamePlaceholder": "例如：我的 iPhone",
+    "platformLabel": "平台",
+    "addDevice": "添加设备",
+    "addingDevice": "正在添加设备",
+    "manageDevices": "管理设备",
+    "upgradePlan": "升级套餐",
+    "limitReachedCardBodyOne": "您的套餐支持 1 台设备。请删除现有设备后替换，或升级您的套餐。",
+    "limitReachedCardBodyNPrefix": "您的套餐支持 ",
+    "limitReachedCardBodyNSuffix": " 台设备。请删除现有设备后替换，或升级您的套餐。",
+    "pleaseEnterDeviceName": "请输入设备名称。",
+    "failedToAddDevice": "添加设备失败。",
+    "networkErrorRetry": "网络错误，请重试。",
+    "failedToRemoveDevice": "删除设备失败。",
+    "noDevicesYet": "暂无设备。",
+    "removedDevices": "已删除的设备",
+    "added": "添加时间",
+    "statusPending": "正在准备 VPN",
+    "statusActive": "VPN 已就绪",
+    "statusFailed": "需要重试",
+    "pendingBanner": "正在准备 VPN...",
+    "failedBanner": "无法完成此设备的开通，请联系客服重试。",
+    "setupGuide": "使用指南",
+    "removeDevice": "删除设备",
+    "otherFallback": "其他",
+    "removeModalTitle": "确认删除此设备？",
+    "removeModalBodyLoses": " 将立即失去 STEA VPN 访问权限。",
+    "removeModalBodyReuse": "您可以将该设备槽位用于其他设备。",
+    "cancel": "取消"
+  },
+  "orders": {
+    "eyebrow": "购买记录",
+    "subtitle": "付款、审核以及已完成的 STEA VPN 购买订单。",
+    "newOrder": "新建订单",
+    "noOrdersYet": "暂无订单。",
+    "emptySubtitle": "准备好后即可选择套餐购买。",
+    "chooseAPlan": "选择套餐",
+    "statusApproved": "已批准",
+    "statusRejected": "已拒绝",
+    "statusPaymentReview": "付款审核中",
+    "statusPendingPayment": "待付款",
+    "completePayment": "去支付",
+    "viewStatus": "查看状态",
+    "viewOrder": "查看订单"
+  },
+  "referrals": {
+    "eyebrow": "推荐奖励",
+    "title": "推荐赚钱",
+    "subtitle": "分享 STEA VPN，好友首次成功购买后您可获得 30% 返利。",
+    "loadError": "无法加载您的推荐记录，请稍后重试。",
+    "retry": "重试",
+    "yourReferralLink": "您的推荐链接",
+    "shareTitle": "STEA VPN",
+    "shareText": "通过我的推荐链接体验 STEA VPN。",
+    "copyLink": "复制链接",
+    "share": "分享",
+    "copied": "已复制",
+    "statsInvited": "已邀请",
+    "statsPaid": "已付费",
+    "statsPending": "待结算",
+    "statsTotalEarned": "累计收益",
+    "historyTitle": "推荐历史",
+    "emptyTitle": "好友通过您的链接成功注册后，推荐记录会显示在这里。",
+    "emptyHint": "分享上方的链接，开始赚取返利。",
+    "fallbackNoPurchase": "尚未购买",
+    "statusPaid": "已付款",
+    "statusPending": "待结算",
+    "statusVoided": "已作废",
+    "firstPurchaseLabel": "首次购买：",
+    "commissionLabel": "返利：",
+    "paidLabel": "已结算：",
+    "completedFallback": "已完成",
+    "joinedPrefix": "加入时间：",
+    "anonymousUser": "匿名用户"
+  },
+  "settings": {
+    "eyebrow": "账户",
+    "title": "个人资料与联系方式",
+    "subtitle": "请保持联系方式的最新状态，以便 STEA VPN 就付款、订阅和 VPN 服务与您取得联系。",
+    "refresh": "刷新",
+    "loadError": "无法加载您的个人资料。",
+    "saveError": "无法保存您的个人资料。",
+    "savedSuccess": "资料保存成功。",
+    "incompleteTitle": "请完善您的资料",
+    "incompleteBody": "请填写姓名、所在国家/地区，并至少填写一个手机号或 WhatsApp 号码。如遇付款或 VPN 问题，我们能及时联系到您。",
+    "sectionPersonal": "个人信息",
+    "emailLockedHint": "此邮箱已绑定您的账户，无法在此处修改。",
+    "labelFullName": "姓名",
+    "placeholderFullName": "您的真实姓名",
+    "labelEmail": "邮箱",
+    "labelPhone": "手机号码",
+    "placeholderPhone": "+86...",
+    "labelWhatsapp": "WhatsApp",
+    "placeholderWhatsapp": "+86...",
+    "labelWechatId": "微信号",
+    "placeholderWechatId": "选填",
+    "labelCountry": "国家/地区",
+    "placeholderCountry": "您所在的国家或地区",
+    "labelPreferredLanguage": "首选语言",
+    "labelCustomerClass": "客户等级",
+    "customerClassManaged": "客户等级由 STEA VPN 统一管理。",
+    "saveProfile": "保存资料",
+    "saving": "正在保存…",
+    "langEnglish": "English",
+    "langChinese": "中文",
+    "langSwahili": "Kiswahili",
+    "placeholderCustomerClassNormal": "standard"
+  },
+  "privacy": {
+    "eyebrow": "隐私",
+    "title": "隐私政策",
+    "intro": "本政策说明 STEA VPN 为提供账户、订阅、VPN 访问、支付、客户支持及服务运营而处理的信息。",
+    "lastUpdated": "最后更新：2026 年 8 月",
+    "sections": [
+      {
+        "title": "我们处理的信息",
+        "body": "我们可能处理您的电子邮箱、个人资料信息、订阅与订单信息、已注册设备信息、客服消息，以及运营 STEA VPN 所必需的技术服务数据。"
+      },
+      {
+        "title": "VPN 服务与运营数据",
+        "body": "STEA VPN 可能处理提供设备配置、管理订阅、统计套餐流量使用情况、监控服务器健康状态、防止滥用及保障 VPN 服务稳定运行所需的有限运营信息。本政策不会作出超出当前服务实际实现范围的隐私承诺。"
+      },
+      {
+        "title": "支付",
+        "body": "支付通过 Stripe 处理。STEA VPN 不存储您的完整银行卡号或银行卡安全码。Stripe 可能根据其自身的隐私和安全政策处理支付信息。"
+      },
+      {
+        "title": "我们如何使用信息",
+        "body": "相关信息用于提供 VPN 访问、管理账户与订阅、处理订单、执行套餐及设备限制、提供客户支持、保护服务安全、诊断技术问题并提升服务可靠性。"
+      },
+      {
+        "title": "数据安全",
+        "body": "我们采用技术和组织措施保护账户、订阅、支付相关、设备及运营信息。管理端和客户信息的访问受到身份验证及权限控制。"
+      },
+      {
+        "title": "数据保留",
+        "body": "信息仅在服务运营、账户管理、安全、客户支持、支付记录、法律义务及合理运营需要的范围内保留。不同类型信息的保留时间可能不同。"
+      },
+      {
+        "title": "您的选择",
+        "body": "您可以通过 STEA VPN 账户更新系统支持修改的个人资料信息。如有与账户信息相关的隐私问题或请求，请联系 STEA VPN 客服。"
+      },
+      {
+        "title": "政策变更",
+        "body": "当服务、基础设施、支付系统、安全措施或相关要求发生变化时，我们可能更新本隐私政策。最新版本将发布在此页面。"
+      }
+    ],
+    "contactTitle": "隐私相关问题",
+    "contactBody": "如果您对本隐私政策或 STEA VPN 账户相关信息有任何疑问，请联系我们的客服团队。"
+  },
+  "terms": {
+    "eyebrow": "法律信息",
+    "title": "服务条款",
+    "intro": "本服务条款说明使用 STEA VPN 时适用的规则，包括账户、套餐、VPN 访问、付款以及合理使用要求。",
+    "lastUpdated": "最后更新：2026年8月28日",
+    "sections": [
+      {
+        "title": "1. 使用 STEA VPN",
+        "body": "STEA VPN 提供 VPN 服务、账户工具、配置资源及相关客户功能。您有责任按照本条款及适用法律使用本服务。"
+      },
+      {
+        "title": "2. 您的账户",
+        "body": "请妥善保管账户凭据，并提供准确的账户信息。通过您的账户和已注册设备进行的活动由您负责。"
+      },
+      {
+        "title": "3. 套餐、计费与付款",
+        "body": "套餐限制、计费周期、价格、设备数量和流量额度会在结账前显示。付款通过 Stripe 处理。可用付款方式可能会根据您所在地区及 Stripe 的可用性而有所不同。"
+      },
+      {
+        "title": "4. 设备与 VPN 配置",
+        "body": "每个套餐都有设备数量限制。一个已注册设备可以使用受支持的多个 STEA VPN 服务器配置，而不会把每个服务器配置单独计算为一台设备。VPN 配置文件和二维码属于私人访问凭据，请勿分享。"
+      },
+      {
+        "title": "5. 合理使用",
+        "body": "请勿使用 STEA VPN 滥用网络、攻击系统、传播恶意软件、干扰其他用户，或从事适用法律禁止的活动。"
+      },
+      {
+        "title": "6. 服务可用性",
+        "body": "VPN 服务器、线路、速度和连接情况可能受到网络环境、服务器维护、互联网服务商、设备配置或地区限制影响。STEA VPN 不保证每个服务器在所有网络中的表现完全一致。"
+      },
+      {
+        "title": "7. 取消与退款",
+        "body": "结账页面显示的取消或退款权利、STEA VPN 提供的相关政策以及适用法律要求的权利均适用。如对具体付款或订阅有疑问，请联系支持团队。"
+      },
+      {
+        "title": "8. 服务或条款的变更",
+        "body": "随着服务发展，STEA VPN 可能更新功能、套餐、服务器基础设施或本服务条款。如有重要变更，应在适当情况下更新本页面。"
+      }
+    ],
+    "contactTitle": "对服务条款有疑问？",
+    "contactBody": "如果您需要了解账户、订阅、付款或服务使用方面的信息，请联系 STEA VPN 支持团队。"
+  }
+}

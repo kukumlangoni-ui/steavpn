@@ -1,0 +1,49 @@
+# Env files — real values never leave the machine; the sample config is tracked.
+.env
+.env.*
+.env.*.local
+.env.local
+.env.production
+!.env.example
+
+# Secrets and credentials
+*.key
+*.p12
+*.pem
+*.pfx
+*credentials*.json
+service-account*.json
+.secrets/
+.dev.vars
+.wrangler/
+
+# Local backups and scratch copies
+*.before-*
+*.backup-*
+.backup-*
+.stea-backups/
+_local-backups/
+backups/
+app_unused/
+BACKUP_DIR=*
+
+# Dependencies and build output
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+
+# Logs, dumps and local databases
+*.log
+database.sql
+
+# Client configs and QR codes
+*.conf
+public/qr/
+stea-install-*-qr.png
+
+# Personal / tooling
+.DS_Store
+.firebase/
+.trae/
+.workbuddy/

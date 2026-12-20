@@ -1,0 +1,2866 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --stea-primary: #E88A1E;
+  --stea-primary-hover: #D07A16;
+  --stea-primary-light: #FDF0E0;
+  --stea-text-primary: #1A1A2E;
+  --stea-text-secondary: #4A4A5A;
+  --stea-text-light: #8A8A9A;
+  --stea-bg-primary: #FAFAFA;
+  --stea-bg-secondary: #F5F6F8;
+  --stea-bg-white: #FFFFFF;
+  --stea-bg-dark: #0A0A1A;
+  --stea-border: #E8E8EE;
+  --stea-border-subtle: rgba(232, 232, 238, 0.65);
+  --stea-connected: #22C55E;
+  --stea-secure: #3B82F6;
+  --stea-warning: #F59E0B;
+
+  --stea-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+  --stea-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --stea-shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.10);
+  --stea-shadow-xl: 0 20px 60px rgba(0, 0, 0, 0.12);
+  --stea-shadow-glow: 0 0 0 6px rgba(232, 138, 30, 0.08),
+    0 10px 40px rgba(232, 138, 30, 0.22);
+  --stea-shadow-glow-connected: 0 0 0 6px rgba(34, 197, 94, 0.10),
+    0 10px 40px rgba(34, 197, 94, 0.22);
+
+  --stea-radius: 12px;
+  --stea-radius-lg: 16px;
+  --stea-radius-xl: 20px;
+
+  /* ---------------------------------------------------------------- */
+  /* STEA Product-Family Semantic Tokens (Phase 01)                   */
+  /* Portable across VPN / Classroom / Websites / 360.                */
+  /* Backed by brand hexes above so existing utilities keep working.  */
+  /* Use these in NEW code instead of raw hexes.                     */
+  /* ---------------------------------------------------------------- */
+  --stea-brand: #E88A1E;            /* principal brand accent */
+  --stea-brand-strong: #D07A16;     /* hover / pressed */
+  --stea-brand-soft: #FDF0E0;       /* tinted surface */
+  --stea-ink: #1A1A2E;              /* deep navy text */
+  --stea-text: #1A1A2E;              /* alias of ink for primary text */
+  --stea-text-secondary: #4A4A5A;
+  --stea-text-muted: #8A8A9A;        /* alias of text-light */
+  --stea-surface: #FAFAFA;           /* app background */
+  --stea-surface-elevated: #FFFFFF;  /* cards, headers */
+  --stea-surface-sunken: #F5F6F8;    /* inset / muted panels */
+  --stea-border-hover: rgba(232, 138, 30, 0.40);
+  --stea-success: #22C55E;            /* connected / online */
+  --stea-warning: #F59E0B;            /* expiring / pending */
+  --stea-danger: #EF4444;             /* error / expired / offline */
+  --stea-info: #3B82F6;               /* secure / informational blue */
+  --stea-focus: rgba(232, 138, 30, 0.45);
+
+  /* Motion language — single easing family, three durations */
+  --stea-easing: cubic-bezier(0.22, 1, 0.36, 1);
+  --stea-easing-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --stea-duration-fast: 160ms;        /* small state changes */
+  --stea-duration-normal: 260ms;     /* hover / cards / nav */
+  --stea-duration-slow: 550ms;       /* large section reveals */
+
+  /* Layout tokens — shared across STEA products */
+  --stea-header-height: 64px;
+  --stea-header-height-mobile: 48px;
+  --stea-button-height: 44px;        /* Apple HIG touch target floor */
+  --stea-button-height-lg: 56px;
+  --stea-container-max: 1200px;
+  --stea-container-padding: 16px;
+}
+/* ------------------------------------------------------------------ */
+/* REDUCED MOTION GUARD — STEA family standard                         */
+/* Honored by Framer Motion via useReducedMotion + this CSS fallback. */
+/* ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* STEA FAMILY SIGNATURE UTILITIES                                     */
+/* Centralized so every product shares the same DNA.                   */
+/* ------------------------------------------------------------------ */
+
+/* SIGNATURE: brand gradient — replaces inline from-[#E88A1E] to-[#F59E0B] */
+.stea-brand-gradient {
+  background-image: linear-gradient(135deg, #E88A1E 0%, #F59E0B 100%);
+}
+.stea-brand-gradient-to-r {
+  background-image: linear-gradient(to right, #E88A1E 0%, #F59E0B 100%);
+}
+.stea-brand-text-gradient {
+  background-image: linear-gradient(135deg, #E88A1E 0%, #F59E0B 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+/* SIGNATURE: extended tri-brand gradient (#E88A1E → #F59E0B → #FBBF24) */
+.stea-brand-gradient-tri {
+  background-image: linear-gradient(to right, #E88A1E 0%, #F59E0B 55%, #FBBF24 100%);
+}
+.stea-brand-text-gradient-tri {
+  background-image: linear-gradient(to right, #E88A1E 0%, #F59E0B 55%, #FBBF24 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+.stea-reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 600ms var(--stea-easing),
+    transform 600ms var(--stea-easing),
+    border-color var(--stea-duration-normal) var(--stea-easing),
+    background-color var(--stea-duration-normal) var(--stea-easing),
+    color var(--stea-duration-normal) var(--stea-easing);
+  will-change: opacity, transform;
+}
+.stea-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.hero-location-rotator {
+  position: relative;
+  display: block;
+  min-height: 1.02em;
+  overflow: hidden;
+  contain: layout paint;
+}
+.hero-location-word {
+  position: absolute;
+  inset: 0 auto auto 0;
+  opacity: 0;
+  transform: translateY(0.28em);
+  animation: stea-location-rotate 11s var(--stea-easing) infinite;
+  white-space: nowrap;
+}
+.stea-hero-location-gradient {
+  background-image: linear-gradient(100deg, #ff3d22 0%, #e88a1e 48%, #ffb23f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  filter: drop-shadow(0 18px 42px rgba(232, 80, 30, 0.24));
+}
+@keyframes stea-location-rotate {
+  0% {
+    opacity: 0;
+    transform: translateY(0.28em);
+  }
+  5%,
+  16% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  21%,
+  100% {
+    opacity: 0;
+    transform: translateY(-0.26em);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stea-reveal {
+    opacity: 1;
+    transform: none;
+  }
+  .hero-location-word {
+    animation: none;
+  }
+  .hero-location-word:first-child {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* SIGNATURE: subtle atmosphere wash — used on hero accent strips / cards */
+.stea-brand-atmosphere {
+  background-image: linear-gradient(
+    to right,
+    rgba(232, 138, 30, 0.15) 0%,
+    rgba(245, 158, 11, 0.10) 50%,
+    transparent 100%
+  );
+}
+.stea-brand-atmosphere-soft {
+  background-image: linear-gradient(
+    to right,
+    rgba(232, 138, 30, 0.13) 0%,
+    rgba(245, 158, 11, 0.07) 60%,
+    transparent 100%
+  );
+}
+
+/* SIGNATURE: shared card primitive — subtle border + soft shadow */
+.stea-card {
+  background: var(--stea-surface-elevated);
+  border: 1px solid var(--stea-border);
+  border-radius: var(--stea-radius-lg);
+  box-shadow: var(--stea-shadow-sm);
+  transition:
+    border-color var(--stea-duration-normal) var(--stea-easing),
+    box-shadow var(--stea-duration-normal) var(--stea-easing),
+    transform var(--stea-duration-normal) var(--stea-easing);
+}
+.stea-card-hover:hover {
+  border-color: var(--stea-border-hover);
+  box-shadow: var(--stea-shadow-md);
+  transform: translateY(-2px);
+}
+
+/* SIGNATURE: shared form input — refined focus ring (no huge orange border) */
+.stea-input {
+  width: 100%;
+  background: var(--stea-surface-elevated);
+  border: 1px solid var(--stea-border);
+  border-radius: var(--stea-radius);
+  color: var(--stea-text);
+  transition:
+    border-color var(--stea-duration-fast) var(--stea-easing),
+    box-shadow var(--stea-duration-fast) var(--stea-easing);
+}
+.stea-input::placeholder { color: var(--stea-text-muted); }
+.stea-input:hover { border-color: var(--stea-border-hover); }
+.stea-input:focus,
+.stea-input:focus-visible {
+  outline: none;
+  border-color: var(--stea-brand);
+  box-shadow: 0 0 0 3px rgba(232, 138, 30, 0.18);
+}
+
+/* SIGNATURE: status dot */
+.stea-status-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  flex-shrink: 0;
+}
+
+/* SIGNATURE: very low-opacity S watermark for hero background */
+.stea-mark-watermark {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  opacity: 0.04;
+  z-index: 0;
+}
+
+/* SIGNATURE: small controlled arrow nudge */
+.stea-arrow {
+  display: inline-flex;
+  transition: transform var(--stea-duration-normal) var(--stea-easing);
+}
+.stea-arrow-host:hover .stea-arrow {
+  transform: translateX(2px);
+}
+
+/* SIGNATURE: STEA loader — small mark with subtle progress sweep */
+.stea-loader {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 2px solid rgba(232, 138, 30, 0.22);
+  border-top-color: var(--stea-brand);
+  border-radius: 9999px;
+  animation: stea-spin 0.7s linear infinite;
+}
+@keyframes stea-spin {
+  to { transform: rotate(360deg); }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Crisp rendering for original screenshots in the hero slideshow */
+.crisp-image {
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: crisp-edges;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+  transform: translateZ(0);
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background: var(--stea-bg-primary);
+  color: var(--stea-text-primary);
+  -webkit-font-smoothing: antialiased;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  letter-spacing: -0.01em;
+  color: var(--stea-text-primary);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* STEA logo */
+.stea-logo-mark {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: rgba(232, 138, 30, 0.1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card-hover {
+  transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.card-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--stea-shadow-lg);
+  border-color: rgba(232, 138, 30, 0.35);
+}
+
+.btn-stea {
+  transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+}
+.btn-stea:hover {
+  transform: translateY(-1px) scale(1.01);
+}
+.btn-stea:active {
+  transform: translateY(0) scale(0.995);
+}
+
+/* Gradient mesh background animation for hero */
+@keyframes stea-gradient-shift {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+.stea-gradient-mesh {
+  background: linear-gradient(
+    120deg,
+    rgba(26, 26, 46, 0.04) 0%,
+    rgba(99, 102, 241, 0.06) 25%,
+    rgba(232, 138, 30, 0.08) 50%,
+    rgba(99, 102, 241, 0.06) 75%,
+    rgba(26, 26, 46, 0.04) 100%
+  );
+  background-size: 300% 300%;
+  animation: stea-gradient-shift 10s ease-in-out infinite;
+}
+
+/* Slow pulse ping for live status indicators */
+@keyframes stea-ping-slow {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  80%,
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+.animate-ping-slow {
+  animation: stea-ping-slow 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* Soft continuous glow for protected/connected badges */
+@keyframes stea-glow-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.35),
+      0 6px 24px rgba(34, 197, 94, 0.18);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(34, 197, 94, 0.05),
+      0 10px 32px rgba(34, 197, 94, 0.22);
+  }
+}
+.animate-glow-pulse {
+  animation: stea-glow-pulse 2.4s ease-in-out infinite;
+}
+
+/* Primary gradient utility class */
+.stea-primary-gradient {
+  background-image: linear-gradient(135deg, #E88A1E 0%, #F59E0B 100%);
+}
+
+/* Typography scale */
+.text-display-h1 {
+  font-size: 32px;
+  line-height: 1.12;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+@media (min-width: 768px) {
+  .text-display-h1 {
+    font-size: 44px;
+    line-height: 1.08;
+  }
+}
+@media (min-width: 1024px) {
+  .text-display-h1 {
+    font-size: 56px;
+    line-height: 64px;
+  }
+}
+
+.text-display-h2 {
+  font-size: 24px;
+  line-height: 1.16;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+@media (min-width: 768px) {
+  .text-display-h2 {
+    font-size: 32px;
+    line-height: 1.12;
+  }
+}
+@media (min-width: 1024px) {
+  .text-display-h2 {
+    font-size: 40px;
+    line-height: 48px;
+  }
+}
+
+.text-display-h3 {
+  font-size: 20px;
+  line-height: 1.2;
+  font-weight: 600;
+}
+@media (min-width: 1024px) {
+  .text-display-h3 {
+    font-size: 28px;
+    line-height: 36px;
+  }
+}
+
+/* Subtle glassmorphism card (white backdrop with blur + border) */
+.glass-card {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(14px) saturate(180%);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 8px 32px rgba(10, 10, 26, 0.06);
+}
+.dark-glass-card {
+  background: linear-gradient(
+    135deg,
+    rgba(26, 26, 46, 0.92) 0%,
+    rgba(41, 41, 71, 0.88) 100%
+  );
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+/* Server ping pulse */
+@keyframes stea-ping-dot {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.45);
+    opacity: 0.5;
+  }
+}
+.animate-ping-dot {
+  animation: stea-ping-dot 1.6s ease-in-out infinite;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--stea-bg-primary);
+}
+::-webkit-scrollbar-thumb {
+  background: #E88A1E;
+  border-radius: 6px;
+  border: 2px solid var(--stea-bg-primary);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #D07A16;
+}
+
+::selection {
+  background: rgba(232, 138, 30, 0.25);
+  color: var(--stea-text-primary);
+}
+
+:focus-visible {
+  outline: 2px solid var(--stea-primary);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Number counter numeric tabular to avoid layout shift */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' on, 'lnum' on;
+}
+
+/* Section enter transition — CSS only (no Framer Motion needed) */
+@keyframes stea-fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.stea-fade-in {
+  animation: stea-fade-in 0.35s ease-out both;
+}
+
+
+/* ==========================================================================
+   STEA VPN — CINEMATIC DARK HERO
+   Public homepage only.
+   Does NOT change dashboard/admin/application surfaces.
+   ========================================================================== */
+
+.stea-vpn-dark-hero {
+  --hero-bg: #060816;
+  --hero-bg-deep: #030510;
+  --hero-panel: rgba(17, 20, 37, 0.72);
+  --hero-panel-strong: rgba(20, 23, 42, 0.90);
+  --hero-line: rgba(255,255,255,.085);
+  --hero-line-soft: rgba(255,255,255,.045);
+  --hero-text: #f7f8fc;
+  --hero-muted: #969bad;
+
+  background:
+    radial-gradient(
+      900px 560px at 82% 18%,
+      rgba(232,138,30,.10),
+      transparent 62%
+    ),
+    radial-gradient(
+      820px 520px at 8% 72%,
+      rgba(45,94,255,.07),
+      transparent 65%
+    ),
+    linear-gradient(
+      135deg,
+      var(--hero-bg-deep) 0%,
+      var(--hero-bg) 48%,
+      #080714 100%
+    );
+
+  color: var(--hero-text);
+  isolation: isolate;
+}
+
+
+/* precise engineering-grid texture */
+
+.stea-vpn-dark-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+
+  background-image:
+    linear-gradient(
+      rgba(255,255,255,.026) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(255,255,255,.026) 1px,
+      transparent 1px
+    );
+
+  background-size: 40px 40px;
+
+  mask-image:
+    linear-gradient(
+      to bottom,
+      rgba(0,0,0,.92),
+      rgba(0,0,0,.58) 72%,
+      transparent
+    );
+}
+
+
+/* subtle top atmosphere */
+
+.stea-vpn-dark-hero::after {
+  content: "";
+  position: absolute;
+  width: min(68vw, 980px);
+  aspect-ratio: 1;
+  right: -25%;
+  top: -65%;
+  z-index: 0;
+  pointer-events: none;
+
+  border-radius: 999px;
+
+  background:
+    radial-gradient(
+      circle,
+      rgba(232,138,30,.09),
+      rgba(232,138,30,.025) 38%,
+      transparent 68%
+    );
+
+  filter: blur(30px);
+}
+
+
+/* kill the old light gradient mesh inside this hero */
+
+.stea-vpn-dark-hero .stea-gradient-mesh {
+  opacity: .18 !important;
+  mix-blend-mode: screen;
+}
+
+
+/* primary typography */
+
+.stea-vpn-dark-hero h1 {
+  color: var(--hero-text) !important;
+  text-shadow:
+    0 2px 28px rgba(0,0,0,.28);
+}
+
+.stea-vpn-dark-hero
+.text-stea-text-primary {
+  color: var(--hero-text) !important;
+}
+
+.stea-vpn-dark-hero
+.text-stea-text-secondary {
+  color: var(--hero-muted) !important;
+}
+
+.stea-vpn-dark-hero
+.text-stea-text-light {
+  color: #757b90 !important;
+}
+
+
+/* STEA amber remains the brand owner */
+
+.stea-vpn-dark-hero
+.stea-brand-text-gradient-tri {
+  background-image:
+    linear-gradient(
+      100deg,
+      #ff9a26 0%,
+      #e88a1e 46%,
+      #ffc14d 100%
+    );
+
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+
+/* premium glass surfaces */
+
+.stea-vpn-dark-hero
+.glass-card {
+  background:
+    linear-gradient(
+      145deg,
+      rgba(23,26,46,.83),
+      rgba(12,15,29,.74)
+    ) !important;
+
+  border-color:
+    var(--hero-line) !important;
+
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.035),
+    0 18px 60px rgba(0,0,0,.24) !important;
+
+  backdrop-filter:
+    blur(18px) saturate(120%);
+}
+
+
+/* statistic cards */
+
+.stea-vpn-dark-hero
+.glass-card:hover {
+  border-color:
+    rgba(232,138,30,.24) !important;
+
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.045),
+    0 22px 70px rgba(0,0,0,.34),
+    0 0 34px rgba(232,138,30,.055) !important;
+}
+
+
+/* hero image frame */
+
+.stea-vpn-dark-hero
+.aspect-video {
+  background:
+    linear-gradient(
+      145deg,
+      rgba(18,21,38,.94),
+      rgba(7,9,20,.96)
+    ) !important;
+
+  border-color:
+    rgba(255,255,255,.09) !important;
+
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.045),
+    0 34px 100px rgba(0,0,0,.44),
+    0 0 70px rgba(232,138,30,.055) !important;
+}
+
+
+/* remove old white image wash */
+
+.stea-vpn-dark-hero
+.aspect-video > .pointer-events-none.absolute.inset-0 {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(5,7,17,.05) 0%,
+      transparent 26%,
+      transparent 72%,
+      rgba(5,7,17,.22) 100%
+    ) !important;
+}
+
+
+/* slideshow status chip */
+
+.stea-vpn-dark-hero
+.aspect-video .bg-white\/92 {
+  background:
+    rgba(10,13,27,.84) !important;
+
+  border-color:
+    rgba(255,255,255,.10) !important;
+
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.045),
+    0 8px 30px rgba(0,0,0,.24) !important;
+}
+
+
+/* slideshow pagination */
+
+.stea-vpn-dark-hero
+.bg-white\/80 {
+  background:
+    rgba(11,14,28,.78) !important;
+
+  border-color:
+    rgba(255,255,255,.09) !important;
+}
+
+
+/* secondary CTA */
+
+.stea-vpn-dark-hero
+a.bg-white {
+  background:
+    rgba(255,255,255,.055) !important;
+
+  color:
+    #f6f7fb !important;
+
+  border-color:
+    rgba(255,255,255,.12) !important;
+
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.045),
+    0 10px 30px rgba(0,0,0,.18) !important;
+}
+
+.stea-vpn-dark-hero
+a.bg-white:hover {
+  background:
+    rgba(255,255,255,.09) !important;
+
+  border-color:
+    rgba(232,138,30,.30) !important;
+}
+
+
+/* trust chips */
+
+.stea-vpn-dark-hero
+.bg-white\/70 {
+  background:
+    rgba(13,16,31,.68) !important;
+
+  color:
+    var(--hero-muted) !important;
+
+  border-color:
+    rgba(255,255,255,.075) !important;
+}
+
+
+/* connection card */
+
+.stea-vpn-dark-hero
+.border-stea-border-subtle {
+  border-color:
+    rgba(255,255,255,.085) !important;
+}
+
+.stea-vpn-dark-hero
+.border-stea-border {
+  border-color:
+    rgba(255,255,255,.085) !important;
+}
+
+
+/* network lines */
+
+.stea-vpn-dark-hero svg line {
+  stroke:
+    rgba(232,138,30,.14);
+}
+
+
+/* bottom handoff */
+
+.stea-vpn-dark-hero
+> .bg-gradient-to-b {
+  background:
+    linear-gradient(
+      to bottom,
+      transparent,
+      #060816
+    ) !important;
+}
+
+
+@media (max-width: 760px) {
+
+  .stea-vpn-dark-hero::before {
+    background-size:
+      30px 30px;
+  }
+
+}
+
+
+/* ==========================================================================
+   END STEA VPN — CINEMATIC DARK HERO
+   ========================================================================== */
+
+/* ==========================================================================
+   STEA VPN — DARK PUBLIC HEADER
+   ========================================================================== */
+
+header {
+  --stea-header-dark-bg: #090b17;
+}
+
+header .brand-mark,
+header nav,
+header .language-switcher {
+  position: relative;
+  z-index: 2;
+}
+
+header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(232, 138, 30, 0.045),
+      transparent 28%,
+      transparent 72%,
+      rgba(59, 130, 246, 0.035)
+    );
+}
+
+header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      90deg,
+      transparent,
+      rgba(232, 138, 30, 0.32),
+      rgba(255,255,255,0.08),
+      transparent
+    );
+}
+
+/* ==========================================================================
+   END STEA VPN — DARK PUBLIC HEADER
+   ========================================================================== */
+
+
+/* ==========================================================================
+   STEA VPN — PUBLIC DARK SYSTEM V1
+   Public marketing/auth/guide surfaces only.
+   Dashboard/Admin logic and internal application shells remain untouched.
+   ========================================================================== */
+
+:root {
+  --stea-public-bg: #070816;
+  --stea-public-bg-2: #0b0d1d;
+  --stea-public-panel: rgba(20, 22, 39, 0.86);
+  --stea-public-panel-strong: #121525;
+  --stea-public-panel-soft: rgba(255,255,255,0.045);
+  --stea-public-border: rgba(255,255,255,0.105);
+  --stea-public-border-soft: rgba(255,255,255,0.07);
+  --stea-public-text: #f7f8fc;
+  --stea-public-text-secondary: #a7adbd;
+  --stea-public-text-muted: #72798b;
+}
+
+/* Public route backgrounds */
+body:not(:has(.admin-shell)):not(:has(.customer-portal-shell)) {
+  background:
+    radial-gradient(900px 580px at 92% 2%, rgba(232,138,30,.10), transparent 62%),
+    radial-gradient(760px 520px at 12% 30%, rgba(59,130,246,.055), transparent 65%),
+    linear-gradient(180deg, #070816 0%, #090a18 100%);
+  color: var(--stea-public-text);
+}
+
+/* faint network grid */
+body:not(:has(.admin-shell)):not(:has(.customer-portal-shell))::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  opacity: .42;
+  background-image:
+    linear-gradient(rgba(255,255,255,.026) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.026) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* Public semantic Tailwind utility overrides */
+body:not(:has(.admin-shell)):not(:has(.customer-portal-shell)) .bg-stea-bg-primary {
+  background-color: transparent !important;
+}
+
+body:not(:has(.admin-shell)):not(:has(.customer-portal-shell)) .bg-stea-bg-secondary {
+  background-color: rgba(255,255,255,.045) !important;
+}
+
+body:not(:has(.admin-shell)):not(:has(.customer-portal-shell)) .bg-white {
+  background-color: var(--stea-public-panel) !important;
+}
+
+body:not(:has(.admin-shell)):not(:has(.customer-portal-shell)) .text-stea-text-primary {
+  color: var(--stea-public-text) !important;
+}
+
+body:not(:has(.admin-shell)):not(:has(.customer-portal-shell)) .text-stea-text-secondary {
+  color: var(--stea-public-text-secondary) !important;
+}
+
+body:not(:has(.admin-shell)):not(:has(.customer-portal-shell)) .text-stea-text-light,
+body:not(:has(.admin-shell)):not(:has(.customer-portal-shell)) .text-stea-text-muted {
+  color: var(--stea-public-text-muted) !important;
+}
+
+body:not(:has(.admin-shell)):not(:has(.customer-portal-shell)) .border-stea-border {
+  border-color: var(--stea-public-border) !important;
+}
+
+body:not(:has(.admin-shell)):not(:has(.customer-portal-shell)) .border-stea-border-subtle {
+  border-color: var(--stea-public-border-soft) !important;
+}
+
+/* Public cards */
+body:not(:has(.admin-shell)):not(:has(.customer-portal-shell)) .stea-card,
+body:not(:has(.admin-shell)):not(:has(.customer-portal-shell)) .glass-card {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.025)) !important;
+  border-color: var(--stea-public-border) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.035),
+    0 16px 50px rgba(0,0,0,.18) !important;
+  backdrop-filter: blur(16px);
+}
+
+/* Inputs */
+body:not(:has(.admin-shell)):not(:has(.customer-portal-shell))
+input,
+body:not(:has(.admin-shell)):not(:has(.customer-portal-shell))
+textarea,
+body:not(:has(.admin-shell)):not(:has(.customer-portal-shell))
+select {
+  background: rgba(255,255,255,.045) !important;
+  color: var(--stea-public-text) !important;
+  border-color: var(--stea-public-border) !important;
+}
+
+body:not(:has(.admin-shell)):not(:has(.customer-portal-shell))
+input::placeholder,
+body:not(:has(.admin-shell)):not(:has(.customer-portal-shell))
+textarea::placeholder {
+  color: #747b8d !important;
+}
+
+/* public white buttons become dark glass unless they are brand CTAs */
+body:not(:has(.admin-shell)):not(:has(.customer-portal-shell))
+a.bg-white,
+body:not(:has(.admin-shell)):not(:has(.customer-portal-shell))
+button.bg-white {
+  background: rgba(255,255,255,.055) !important;
+  color: var(--stea-public-text) !important;
+  border-color: var(--stea-public-border) !important;
+}
+
+/* Header */
+body:not(:has(.admin-shell)):not(:has(.customer-portal-shell)) header {
+  background: rgba(7,8,22,.82) !important;
+  border-color: rgba(255,255,255,.08) !important;
+  backdrop-filter: blur(18px);
+}
+
+body:not(:has(.admin-shell)):not(:has(.customer-portal-shell))
+header .text-stea-text-primary,
+body:not(:has(.admin-shell)):not(:has(.customer-portal-shell))
+header .text-stea-text-secondary {
+  color: #e9ebf3 !important;
+}
+
+/* mobile navigation */
+body:not(:has(.admin-shell)):not(:has(.customer-portal-shell))
+#stea-mobile-navigation,
+body:not(:has(.admin-shell)):not(:has(.customer-portal-shell))
+.fixed.inset-y-0.left-0 {
+  background: #0b0d1b !important;
+  border-color: var(--stea-public-border) !important;
+}
+
+/* Footer */
+body:not(:has(.admin-shell)):not(:has(.customer-portal-shell)) footer {
+  background: #080917 !important;
+  border-color: rgba(255,255,255,.08) !important;
+}
+
+/* PageHero */
+body:not(:has(.admin-shell)):not(:has(.customer-portal-shell))
+section.border-b.bg-stea-bg-primary {
+  background:
+    radial-gradient(700px 320px at 50% 0%, rgba(232,138,30,.085), transparent 70%) !important;
+}
+
+/* Generic public card treatment */
+body:not(:has(.admin-shell)):not(:has(.customer-portal-shell))
+.rounded-2xl.bg-white,
+body:not(:has(.admin-shell)):not(:has(.customer-portal-shell))
+.rounded-3xl.bg-white,
+body:not(:has(.admin-shell)):not(:has(.customer-portal-shell))
+.rounded-\[28px\].bg-white {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.028)) !important;
+  border-color: var(--stea-public-border) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.03),
+    0 18px 60px rgba(0,0,0,.16) !important;
+}
+
+/* FAQ open state */
+body:not(:has(.admin-shell)):not(:has(.customer-portal-shell))
+details,
+body:not(:has(.admin-shell)):not(:has(.customer-portal-shell))
+.group.rounded-xl,
+body:not(:has(.admin-shell)):not(:has(.customer-portal-shell))
+.group.rounded-2xl {
+  border-color: var(--stea-public-border) !important;
+}
+
+/* Login/Register language switch */
+body:not(:has(.admin-shell)):not(:has(.customer-portal-shell))
+[aria-label="Language"] {
+  background: rgba(255,255,255,.045) !important;
+  border-color: var(--stea-public-border) !important;
+}
+
+/* Support hard-coded legacy whites */
+body:not(:has(.admin-shell)):not(:has(.customer-portal-shell))
+.bg-\[\#fff\],
+body:not(:has(.admin-shell)):not(:has(.customer-portal-shell))
+.bg-\[\#FFFFFF\] {
+  background: var(--stea-public-panel) !important;
+}
+
+/* Download phone mockup remains visually readable */
+body:not(:has(.admin-shell)):not(:has(.customer-portal-shell))
+.bg-stea-bg-white {
+  background-color: #f8f8fb !important;
+}
+
+/* preserve logo image appearance */
+body:not(:has(.admin-shell)):not(:has(.customer-portal-shell))
+img {
+  color-scheme: normal;
+}
+
+/* scrollbar */
+body:not(:has(.admin-shell)):not(:has(.customer-portal-shell)) {
+  scrollbar-color: rgba(232,138,30,.7) #090a16;
+}
+
+@media (max-width: 1023px) {
+  body:not(:has(.admin-shell)):not(:has(.customer-portal-shell))
+  header button.lg\:hidden {
+    background: rgba(255,255,255,.055) !important;
+    color: #fff !important;
+    border-color: var(--stea-public-border) !important;
+  }
+}
+
+/* ==========================================================================
+   END STEA VPN — PUBLIC DARK SYSTEM V1
+   ========================================================================== */
+
+
+/* ==========================================================================
+   STEA VPN — PUBLIC DARK SYSTEM PASS 06
+   Features / Servers / Pricing / Guide / Support only.
+   Dashboard + Admin intentionally excluded.
+   ========================================================================== */
+
+.stea-dark-features,
+.stea-dark-servers,
+.stea-dark-pricing,
+.stea-dark-guide,
+.stea-dark-support {
+  background:
+    radial-gradient(
+      900px 520px at 88% 0%,
+      rgba(232, 138, 30, 0.11),
+      transparent 58%
+    ),
+    radial-gradient(
+      760px 540px at 0% 55%,
+      rgba(37, 99, 235, 0.08),
+      transparent 62%
+    ),
+    #070817 !important;
+
+  color: #f7f8fc;
+}
+
+
+/* subtle technical grid */
+.stea-dark-features::before,
+.stea-dark-servers::before,
+.stea-dark-pricing::before,
+.stea-dark-support::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.26;
+  background-image:
+    linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+  background-size: 42px 42px;
+  mask-image: linear-gradient(to bottom, black, transparent 92%);
+}
+
+
+/* ----------------------------------------------------------
+   Shared typography
+   ---------------------------------------------------------- */
+
+.stea-dark-features .text-stea-text-primary,
+.stea-dark-servers .text-stea-text-primary,
+.stea-dark-pricing .text-stea-text-primary,
+.stea-dark-guide .text-stea-text-primary {
+  color: #f7f8fc !important;
+}
+
+.stea-dark-features .text-stea-text-secondary,
+.stea-dark-servers .text-stea-text-secondary,
+.stea-dark-pricing .text-stea-text-secondary,
+.stea-dark-guide .text-stea-text-secondary {
+  color: #a8adbd !important;
+}
+
+.stea-dark-features .text-stea-text-light,
+.stea-dark-servers .text-stea-text-light,
+.stea-dark-pricing .text-stea-text-light,
+.stea-dark-guide .text-stea-text-light {
+  color: #747b90 !important;
+}
+
+
+/* ----------------------------------------------------------
+   Shared glass surfaces
+   ---------------------------------------------------------- */
+
+.stea-dark-features .bg-white,
+.stea-dark-servers .bg-white,
+.stea-dark-pricing .bg-white,
+.stea-dark-guide .bg-white {
+  background: rgba(255,255,255,.055) !important;
+}
+
+.stea-dark-features .bg-stea-bg-primary,
+.stea-dark-servers .bg-stea-bg-primary,
+.stea-dark-pricing .bg-stea-bg-primary,
+.stea-dark-guide .bg-stea-bg-primary {
+  background-color: transparent !important;
+}
+
+.stea-dark-features .bg-stea-bg-secondary,
+.stea-dark-servers .bg-stea-bg-secondary,
+.stea-dark-pricing .bg-stea-bg-secondary,
+.stea-dark-guide .bg-stea-bg-secondary {
+  background: rgba(255,255,255,.065) !important;
+}
+
+.stea-dark-features .border-stea-border,
+.stea-dark-servers .border-stea-border,
+.stea-dark-pricing .border-stea-border,
+.stea-dark-guide .border-stea-border,
+.stea-dark-features .border-stea-border-subtle,
+.stea-dark-servers .border-stea-border-subtle,
+.stea-dark-pricing .border-stea-border-subtle,
+.stea-dark-guide .border-stea-border-subtle {
+  border-color: rgba(255,255,255,.11) !important;
+}
+
+
+/* ----------------------------------------------------------
+   Feature cards
+   ---------------------------------------------------------- */
+
+.stea-dark-features article,
+.stea-dark-features .card-hover {
+  backdrop-filter: blur(18px);
+}
+
+.stea-dark-features article:hover,
+.stea-dark-features .card-hover:hover {
+  border-color: rgba(232,138,30,.35) !important;
+  box-shadow:
+    0 18px 50px rgba(0,0,0,.24),
+    0 0 0 1px rgba(232,138,30,.05);
+}
+
+
+/* ----------------------------------------------------------
+   Server cards
+   ---------------------------------------------------------- */
+
+.stea-dark-servers .bg-white {
+  box-shadow:
+    inset 0 1px rgba(255,255,255,.035),
+    0 12px 36px rgba(0,0,0,.18) !important;
+}
+
+.stea-dark-servers .bg-white:hover {
+  background: rgba(255,255,255,.075) !important;
+  border-color: rgba(232,138,30,.28) !important;
+}
+
+
+/* ----------------------------------------------------------
+   Pricing
+   ---------------------------------------------------------- */
+
+.stea-dark-pricing .rounded-2xl.bg-white {
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255,255,255,.075),
+      rgba(255,255,255,.035)
+    ) !important;
+
+  box-shadow:
+    inset 0 1px rgba(255,255,255,.04),
+    0 18px 48px rgba(0,0,0,.20) !important;
+}
+
+.stea-dark-pricing .rounded-2xl.bg-white:hover {
+  border-color: rgba(232,138,30,.35) !important;
+}
+
+
+/* ----------------------------------------------------------
+   Guide — keep its colorful client identities but normalize shell
+   ---------------------------------------------------------- */
+
+.stea-dark-guide {
+  position: relative;
+}
+
+.stea-dark-guide > section {
+  background: transparent !important;
+}
+
+.stea-dark-guide .bg-\[\#1A1A2E\] {
+  background: rgba(255,255,255,.065) !important;
+  border: 1px solid rgba(255,255,255,.10);
+}
+
+
+/* ----------------------------------------------------------
+   SUPPORT
+   It uses legacy hard-coded light colors, so it gets its own
+   explicit dark normalization.
+   ---------------------------------------------------------- */
+
+.stea-dark-support {
+  background:
+    radial-gradient(
+      850px 500px at 84% 0%,
+      rgba(232,138,30,.10),
+      transparent 60%
+    ),
+    radial-gradient(
+      720px 500px at 3% 62%,
+      rgba(37,99,235,.075),
+      transparent 62%
+    ),
+    #070817 !important;
+}
+
+
+/* Primary support typography */
+
+.stea-dark-support h1,
+.stea-dark-support h2,
+.stea-dark-support h3,
+.stea-dark-support h4,
+.stea-dark-support label {
+  color: #f7f8fc !important;
+}
+
+.stea-dark-support p {
+  color: #a8adbd !important;
+}
+
+
+/* Legacy white support cards */
+
+.stea-dark-support .bg-white {
+  background: rgba(255,255,255,.055) !important;
+  border-color: rgba(255,255,255,.11) !important;
+  box-shadow:
+    inset 0 1px rgba(255,255,255,.035),
+    0 18px 50px rgba(0,0,0,.20) !important;
+}
+
+
+/* hard-coded old dark text */
+
+.stea-dark-support .text-\[\#1A1A2E\] {
+  color: #f7f8fc !important;
+}
+
+.stea-dark-support .text-\[\#4A4A5A\] {
+  color: #a8adbd !important;
+}
+
+.stea-dark-support .text-\[\#8A8A9A\] {
+  color: #747b90 !important;
+}
+
+
+/* support form */
+
+.stea-dark-support input,
+.stea-dark-support textarea {
+  background: rgba(7,8,23,.72) !important;
+  color: #f7f8fc !important;
+  border-color: rgba(255,255,255,.12) !important;
+}
+
+.stea-dark-support input::placeholder,
+.stea-dark-support textarea::placeholder {
+  color: #747b90 !important;
+}
+
+.stea-dark-support input:focus,
+.stea-dark-support textarea:focus {
+  border-color: rgba(232,138,30,.72) !important;
+  box-shadow: 0 0 0 3px rgba(232,138,30,.12) !important;
+}
+
+
+/* Don't let generic white button rules make buttons unreadable */
+
+.stea-dark-support button.bg-white,
+.stea-dark-support a.bg-white {
+  background: rgba(255,255,255,.06) !important;
+  color: #f7f8fc !important;
+  border-color: rgba(255,255,255,.13) !important;
+}
+
+.stea-dark-support button.bg-white:hover,
+.stea-dark-support a.bg-white:hover {
+  background: rgba(255,255,255,.10) !important;
+  border-color: rgba(232,138,30,.38) !important;
+  color: #f59e0b !important;
+}
+
+
+/* responsive polish */
+
+@media (max-width: 768px) {
+  .stea-dark-features::before,
+  .stea-dark-servers::before,
+  .stea-dark-pricing::before,
+  .stea-dark-support::before {
+    background-size: 32px 32px;
+    opacity: .20;
+  }
+}
+
+
+/* ==========================================================================
+   END PUBLIC DARK SYSTEM PASS 06
+   ========================================================================== */
+
+
+/* =========================================================
+   STEA VPN — FINAL PREMIUM WIREGUARD PRESENTATION
+   ========================================================= */
+
+/* Exact artwork treatment */
+.wireguard-premium-art,
+img[src="/guide-assets/wireguard.png"] {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover !important;
+
+  /*
+   * Zoom enough to completely hide the faint transparent
+   * rectangular area baked around the artwork.
+   */
+  transform: scale(1.34) !important;
+  transform-origin: center !important;
+
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+
+  /*
+   * Circular crop guarantees only the red WireGuard disc
+   * can remain visible.
+   */
+  clip-path: circle(39% at 50% 50%) !important;
+  -webkit-clip-path: circle(39% at 50% 50%) !important;
+
+  filter:
+    drop-shadow(0 8px 14px rgba(0,0,0,.42))
+    drop-shadow(0 0 13px rgba(220,35,46,.20)) !important;
+}
+
+
+/* Holder around WireGuard artwork */
+div:has(> .wireguard-premium-art),
+div:has(> img[src="/guide-assets/wireguard.png"]),
+span:has(> .wireguard-premium-art),
+span:has(> img[src="/guide-assets/wireguard.png"]) {
+  position: relative !important;
+  isolation: isolate !important;
+  overflow: hidden !important;
+
+  border-radius: 24px !important;
+
+  border:
+    1px solid rgba(255,255,255,.13) !important;
+
+  background:
+    radial-gradient(
+      circle at 22% 14%,
+      rgba(255,255,255,.10),
+      transparent 34%
+    ),
+    radial-gradient(
+      circle at 50% 58%,
+      rgba(205,34,45,.16),
+      transparent 60%
+    ),
+    linear-gradient(
+      145deg,
+      rgba(18,21,30,.98),
+      rgba(6,8,14,.995)
+    ) !important;
+
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.09),
+    inset 0 -1px 0 rgba(255,255,255,.02),
+    0 12px 30px rgba(0,0,0,.36),
+    0 0 28px rgba(193,30,42,.07) !important;
+}
+
+
+/* Red atmospheric glow only — no rectangle */
+div:has(> .wireguard-premium-art)::before,
+div:has(> img[src="/guide-assets/wireguard.png"])::before,
+span:has(> .wireguard-premium-art)::before,
+span:has(> img[src="/guide-assets/wireguard.png"])::before {
+  content: "" !important;
+  position: absolute !important;
+  z-index: 0 !important;
+
+  left: 50% !important;
+  top: 50% !important;
+
+  width: 68% !important;
+  height: 68% !important;
+
+  transform: translate(-50%, -50%) !important;
+
+  border-radius: 50% !important;
+
+  background:
+    radial-gradient(
+      circle,
+      rgba(230,45,52,.28) 0%,
+      rgba(176,25,37,.13) 42%,
+      transparent 72%
+    ) !important;
+
+  filter: blur(10px) !important;
+  pointer-events: none !important;
+}
+
+
+/* Premium highlight on upper edge */
+div:has(> .wireguard-premium-art)::after,
+div:has(> img[src="/guide-assets/wireguard.png"])::after,
+span:has(> .wireguard-premium-art)::after,
+span:has(> img[src="/guide-assets/wireguard.png"])::after {
+  content: "" !important;
+  position: absolute !important;
+  z-index: 1 !important;
+
+  top: 0 !important;
+  left: 10% !important;
+  right: 10% !important;
+  height: 1px !important;
+
+  background:
+    linear-gradient(
+      90deg,
+      transparent,
+      rgba(255,255,255,.30),
+      transparent
+    ) !important;
+
+  pointer-events: none !important;
+}
+
+
+/* Download WireGuard card polish */
+div:has(.wireguard-premium-art) {
+  transition:
+    transform .18s ease,
+    box-shadow .18s ease,
+    border-color .18s ease !important;
+}
+
+@media (hover:hover) {
+  div:has(.wireguard-premium-art):hover {
+    transform: translateY(-2px) !important;
+
+    border-color:
+      rgba(231,70,77,.24) !important;
+
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.10),
+      0 16px 36px rgba(0,0,0,.40),
+      0 0 34px rgba(205,34,45,.10) !important;
+  }
+}
+
+
+/* Mobile tuning */
+@media (max-width:640px) {
+  .wireguard-premium-art,
+  img[src="/guide-assets/wireguard.png"] {
+    transform: scale(1.38) !important;
+    clip-path: circle(38% at 50% 50%) !important;
+    -webkit-clip-path: circle(38% at 50% 50%) !important;
+  }
+
+  div:has(> .wireguard-premium-art),
+  div:has(> img[src="/guide-assets/wireguard.png"]) {
+    border-radius: 20px !important;
+  }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  div:has(.wireguard-premium-art) {
+    transition: none !important;
+  }
+}
+
+/* === END FINAL PREMIUM WIREGUARD PRESENTATION === */
+
+
+/* =========================================================
+   STEA VPN — MEDIUM SCREEN HERO TUNE
+   Only affects awkward laptop / split-window widths.
+   Desktop and mobile remain unchanged.
+   ========================================================= */
+
+@media (min-width: 900px) and (max-width: 1180px) {
+
+  /* Keep the hero content inside the viewport */
+  .hero,
+  .hero-section,
+  [data-stea-hero] {
+    overflow-x: clip;
+  }
+
+  /* Slightly reduce title scale */
+  .hero h1,
+  .hero-section h1,
+  [data-stea-hero] h1 {
+    font-size: clamp(3.3rem, 5.6vw, 4.8rem) !important;
+    line-height: 0.96 !important;
+    max-width: 520px;
+  }
+
+  /* Make the globe a little smaller instead of clipping it */
+  .hero img[src*="earth"],
+  .hero-section img[src*="earth"],
+  [data-stea-hero] img[src*="earth"] {
+    max-width: 390px !important;
+    width: min(38vw, 390px) !important;
+    height: auto !important;
+    object-fit: contain !important;
+  }
+
+  /* Give the middle country selector more breathing room */
+  .hero [class*="country"],
+  .hero-section [class*="country"],
+  [data-stea-hero] [class*="country"] {
+    min-width: 145px;
+  }
+
+  /* Prevent CTA buttons from pushing the column wider */
+  .hero a,
+  .hero button,
+  .hero-section a,
+  .hero-section button,
+  [data-stea-hero] a,
+  [data-stea-hero] button {
+    max-width: 100%;
+  }
+}
+
+/* Narrow split-window case */
+@media (min-width: 900px) and (max-width: 1020px) {
+
+  .hero h1,
+  .hero-section h1,
+  [data-stea-hero] h1 {
+    font-size: clamp(3rem, 5.2vw, 4.2rem) !important;
+    max-width: 440px;
+  }
+
+  .hero img[src*="earth"],
+  .hero-section img[src*="earth"],
+  [data-stea-hero] img[src*="earth"] {
+    max-width: 340px !important;
+    width: min(34vw, 340px) !important;
+  }
+}
+
+/* =========================================================
+   END MEDIUM SCREEN HERO TUNE
+   ========================================================= */
+
+
+/* =========================================================
+   STEA VPN — HERO COMPOSITE SERVICES IMAGE FIX
+
+   social.png / social-optimized.png already contains
+   the entire service-logo composition.
+
+   Scale the whole composition instead of individual logos.
+   ========================================================= */
+
+img[src*="social.png"],
+img[src*="social-optimized.png"] {
+  display: block !important;
+
+  width: min(100%, 620px) !important;
+  max-width: 100% !important;
+  height: auto !important;
+
+  margin-inline: auto !important;
+
+  object-fit: contain !important;
+  object-position: center center !important;
+
+  transform: none !important;
+
+  box-sizing: border-box !important;
+}
+
+/* The immediate wrapper must never exceed its hero column. */
+div:has(> img[src*="social.png"]),
+div:has(> img[src*="social-optimized.png"]),
+picture:has(img[src*="social.png"]),
+picture:has(img[src*="social-optimized.png"]) {
+  width: 100% !important;
+  max-width: 100% !important;
+
+  min-width: 0 !important;
+
+  margin-inline: auto !important;
+
+  overflow: hidden !important;
+
+  box-sizing: border-box !important;
+}
+
+/* Medium laptop / split-window */
+@media (max-width: 1280px) {
+  img[src*="social.png"],
+  img[src*="social-optimized.png"] {
+    width: min(100%, 520px) !important;
+  }
+}
+
+/*
+ * This is the range from your screenshots.
+ * Reduce the whole composition enough that TikTok,
+ * Snapchat/SonaChat stay inside the visible column.
+ */
+@media (max-width: 1180px) {
+  img[src*="social.png"],
+  img[src*="social-optimized.png"] {
+    width: min(92%, 460px) !important;
+  }
+}
+
+@media (max-width: 1050px) {
+  img[src*="social.png"],
+  img[src*="social-optimized.png"] {
+    width: min(88%, 400px) !important;
+  }
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+  img[src*="social.png"],
+  img[src*="social-optimized.png"] {
+    width: min(100%, 520px) !important;
+  }
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+  img[src*="social.png"],
+  img[src*="social-optimized.png"] {
+    width: min(96vw, 420px) !important;
+  }
+}
+
+/* Final protection against accidental horizontal page overflow. */
+html,
+body {
+  overflow-x: clip;
+}
+
+/* =========================================================
+   END HERO COMPOSITE SERVICES IMAGE FIX
+   ========================================================= */
+
+/* =========================================================
+   STEA VPN — PRICING CARD PLAN ICON FIX
+   Rocket / Shield / Crown only.
+   ========================================================= */
+
+/*
+ * Normalize the icon containers.
+ * :has() targets only wrappers containing the three
+ * pricing-card header icons.
+ */
+#pricing div:has(> svg.lucide-rocket),
+#pricing div:has(> svg.lucide-shield),
+#pricing div:has(> svg.lucide-crown),
+#pricing div:has(> svg[data-lucide="rocket"]),
+#pricing div:has(> svg[data-lucide="shield"]),
+#pricing div:has(> svg[data-lucide="crown"]) {
+  width: 48px !important;
+  height: 48px !important;
+
+  min-width: 48px !important;
+  min-height: 48px !important;
+
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+
+  padding: 0 !important;
+
+  border-radius: 13px !important;
+
+  flex: 0 0 48px !important;
+
+  overflow: visible !important;
+
+  line-height: 1 !important;
+}
+
+/*
+ * Normalize the actual SVG.
+ */
+#pricing svg.lucide-rocket,
+#pricing svg.lucide-shield,
+#pricing svg.lucide-crown,
+#pricing svg[data-lucide="rocket"],
+#pricing svg[data-lucide="shield"],
+#pricing svg[data-lucide="crown"] {
+  width: 22px !important;
+  height: 22px !important;
+
+  min-width: 22px !important;
+  min-height: 22px !important;
+
+  display: block !important;
+
+  flex: none !important;
+
+  margin: 0 !important;
+
+  position: static !important;
+
+  transform: none !important;
+
+  stroke-width: 2 !important;
+}
+
+/*
+ * Slightly stronger visual size for the highlighted
+ * 500GB crown.
+ */
+#pricing svg.lucide-crown,
+#pricing svg[data-lucide="crown"] {
+  width: 23px !important;
+  height: 23px !important;
+}
+
+/*
+ * Mobile:
+ * preserve a premium compact appearance without
+ * shrinking the icon until it becomes difficult to see.
+ */
+@media (max-width: 640px) {
+
+  #pricing div:has(> svg.lucide-rocket),
+  #pricing div:has(> svg.lucide-shield),
+  #pricing div:has(> svg.lucide-crown),
+  #pricing div:has(> svg[data-lucide="rocket"]),
+  #pricing div:has(> svg[data-lucide="shield"]),
+  #pricing div:has(> svg[data-lucide="crown"]) {
+    width: 46px !important;
+    height: 46px !important;
+
+    min-width: 46px !important;
+    min-height: 46px !important;
+
+    flex-basis: 46px !important;
+
+    border-radius: 12px !important;
+  }
+
+  #pricing svg.lucide-rocket,
+  #pricing svg.lucide-shield,
+  #pricing svg.lucide-crown,
+  #pricing svg[data-lucide="rocket"],
+  #pricing svg[data-lucide="shield"],
+  #pricing svg[data-lucide="crown"] {
+    width: 21px !important;
+    height: 21px !important;
+
+    min-width: 21px !important;
+    min-height: 21px !important;
+  }
+}
+
+/* =========================================================
+   END PRICING CARD PLAN ICON FIX
+   ========================================================= */
+
+/* =========================================================
+   STEA VPN — PREMIUM 500GB FEATURED CARD
+   No badge. The card itself communicates importance.
+   ========================================================= */
+
+/*
+ * Target cards containing the 500GB heading.
+ */
+#pricing article:has(h3:is(:where(*))),
+#pricing [class*="card"]:has(h3) {
+  isolation: isolate;
+}
+
+/*
+ * 500GB card premium treatment.
+ *
+ * Covers likely card structures by locating visible
+ * 500GB content inside the pricing section.
+ */
+#pricing article:has(h3),
+#pricing article:has(h2),
+#pricing article:has([data-plan-code="500gb"]),
+#pricing [data-plan="500gb"],
+#pricing [data-plan-code="500gb"] {
+  position: relative;
+}
+
+/*
+ * Explicit data selectors when present.
+ */
+#pricing [data-plan="500gb"],
+#pricing [data-plan-code="500gb"] {
+  border-color: rgba(245, 154, 22, 0.55) !important;
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(245, 154, 22, 0.075),
+      rgba(255, 255, 255, 0.025) 42%,
+      rgba(16, 20, 34, 0.96)
+    ) !important;
+
+  box-shadow:
+    0 0 0 1px rgba(245, 154, 22, 0.12),
+    0 18px 48px rgba(0, 0, 0, 0.28),
+    0 0 34px rgba(245, 154, 22, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.055) !important;
+
+  transform: translateY(-2px);
+}
+
+/*
+ * Fallback selector for current markup:
+ * if the card contains visible 500GB plan content.
+ */
+#pricing article:has(*:not(script):not(style)) {
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease,
+    background 180ms ease;
+}
+
+/*
+ * Add a class through CSS targeting text isn't possible,
+ * so JS/React markup patch below adds:
+ * data-featured-plan="true"
+ */
+#pricing [data-featured-plan="true"] {
+  position: relative;
+
+  border-color:
+    rgba(245, 154, 22, 0.58) !important;
+
+  background:
+    radial-gradient(
+      circle at 18% 0%,
+      rgba(245, 154, 22, 0.11),
+      transparent 38%
+    ),
+    linear-gradient(
+      145deg,
+      rgba(245, 154, 22, 0.055),
+      rgba(16, 20, 34, 0.97) 48%
+    ) !important;
+
+  box-shadow:
+    0 0 0 1px rgba(245, 154, 22, 0.10),
+    0 22px 55px rgba(0, 0, 0, 0.30),
+    0 0 38px rgba(245, 154, 22, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+
+  transform: translateY(-3px);
+}
+
+/*
+ * Elegant glow layer.
+ */
+#pricing [data-featured-plan="true"]::before {
+  content: '';
+
+  position: absolute;
+  inset: -1px;
+
+  border-radius: inherit;
+
+  padding: 1px;
+
+  background:
+    linear-gradient(
+      135deg,
+      rgba(255, 177, 59, 0.72),
+      rgba(245, 154, 22, 0.18) 34%,
+      transparent 60%
+    );
+
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+
+  pointer-events: none;
+
+  opacity: 0.82;
+}
+
+/*
+ * Soft atmospheric glow behind the featured card.
+ */
+#pricing [data-featured-plan="true"]::after {
+  content: '';
+
+  position: absolute;
+
+  inset: 12% 10% -18%;
+
+  z-index: -1;
+
+  background:
+    radial-gradient(
+      ellipse,
+      rgba(245, 154, 22, 0.18),
+      transparent 68%
+    );
+
+  filter: blur(24px);
+
+  pointer-events: none;
+}
+
+/*
+ * Featured plan hover — subtle, not gimmicky.
+ */
+@media (hover: hover) {
+  #pricing [data-featured-plan="true"]:hover {
+    transform: translateY(-6px);
+
+    border-color:
+      rgba(255, 177, 59, 0.74) !important;
+
+    box-shadow:
+      0 0 0 1px rgba(245, 154, 22, 0.16),
+      0 28px 64px rgba(0, 0, 0, 0.34),
+      0 0 46px rgba(245, 154, 22, 0.21),
+      inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
+  }
+}
+
+/*
+ * Mobile: keep the card premium but avoid excessive glow.
+ */
+@media (max-width: 640px) {
+  #pricing [data-featured-plan="true"] {
+    transform: none;
+
+    box-shadow:
+      0 0 0 1px rgba(245, 154, 22, 0.10),
+      0 14px 34px rgba(0, 0, 0, 0.26),
+      0 0 24px rgba(245, 154, 22, 0.12),
+      inset 0 1px 0 rgba(255, 255, 255, 0.055) !important;
+  }
+}
+
+/* =========================================================
+   END PREMIUM 500GB FEATURED CARD
+   ========================================================= */
+
+/* =========================================================
+   STEA VPN — CLEAN PRICING VALUE
+   Remove unwanted rectangle around price
+   ========================================================= */
+
+#pricing [class*="price"],
+#pricing [class*="Price"] {
+  outline: none;
+}
+
+/*
+ * Price text itself must remain typography only.
+ * Do not visually box the amount.
+ */
+#pricing .stea-plan-price,
+#pricing .pricing-price,
+#pricing .plan-price,
+#pricing [data-plan-price] {
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+}
+
+/* Prevent focus/debug-like rectangle on price wrappers */
+#pricing .stea-plan-price:focus,
+#pricing .pricing-price:focus,
+#pricing .plan-price:focus,
+#pricing [data-plan-price]:focus {
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+}
+
+
+/* =========================================================
+   STEA VPN — HERO ABOVE-THE-FOLD LOCK
+   Keep next section hidden until user scrolls.
+   ========================================================= */
+
+:root {
+  --stea-header-height: 72px;
+}
+
+/*
+ * Main homepage hero:
+ * fill the available viewport under the fixed/sticky header.
+ */
+.hero,
+.hero-section,
+[data-stea-hero] {
+  min-height: calc(100svh - var(--stea-header-height));
+}
+
+/*
+ * If supported, use dynamic viewport height for better
+ * mobile browser chrome behavior.
+ */
+@supports (height: 100dvh) {
+  .hero,
+  .hero-section,
+  [data-stea-hero] {
+    min-height: calc(100dvh - var(--stea-header-height));
+  }
+}
+
+/*
+ * Keep hero content vertically centered instead of
+ * pushing the next section upward.
+ */
+.hero,
+.hero-section,
+[data-stea-hero] {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/*
+ * Prevent the following section from visually overlapping
+ * the hero fold.
+ */
+.hero + section,
+.hero-section + section,
+[data-stea-hero] + section {
+  margin-top: 0 !important;
+  position: relative;
+}
+
+/*
+ * Desktop / laptop header height.
+ */
+@media (min-width: 768px) {
+  :root {
+    --stea-header-height: 72px;
+  }
+}
+
+/*
+ * Mobile header is slightly shorter.
+ */
+@media (max-width: 767px) {
+  :root {
+    --stea-header-height: 64px;
+  }
+
+  .hero,
+  .hero-section,
+  [data-stea-hero] {
+    min-height: calc(100svh - var(--stea-header-height));
+  }
+}
+
+/* =========================================================
+   END HERO ABOVE-THE-FOLD LOCK
+   ========================================================= */
+
+/* =========================================================
+   STEA VPN — CUSTOMER PORTAL LAYOUT ISOLATION
+   Dashboard/application UI must NEVER inherit public hero
+   viewport sizing or homepage section behavior.
+   ========================================================= */
+
+.customer-portal-shell {
+  min-height: 100vh;
+  height: auto;
+  background: #070914;
+}
+
+/*
+ * Customer portal header must remain content-sized.
+ * This explicitly defeats any old/general hero section rule
+ * that could survive in cache or be introduced elsewhere.
+ */
+.customer-portal-shell > section:first-of-type,
+.customer-portal-shell > section,
+.customer-portal-shell main section {
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+}
+
+/* Portal navigation bar itself must stay compact. */
+.customer-portal-shell > section:first-of-type {
+  display: block !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+/*
+ * Dashboard content starts immediately after account navigation.
+ */
+.customer-portal-shell > main {
+  min-height: 0 !important;
+  height: auto !important;
+  margin-top: 0 !important;
+}
+
+/*
+ * Never treat dashboard application sections like homepage heroes.
+ */
+.customer-portal-shell .hero,
+.customer-portal-shell .hero-section,
+.customer-portal-shell [data-stea-hero] {
+  min-height: 0 !important;
+  height: auto !important;
+}
+
+/* =========================================================
+   END CUSTOMER PORTAL LAYOUT ISOLATION
+   ========================================================= */
+
+/* =========================================================
+   STEA VPN — CUSTOMER PORTAL DARK APPLICATION THEME
+   Scope ALL customer dashboard pages independently from
+   the public website/light semantic utilities.
+   ========================================================= */
+
+.customer-portal-shell {
+  color: #f5f7fb;
+  background: #070914;
+}
+
+/* ---------------------------------------------------------
+   Typography
+   --------------------------------------------------------- */
+
+.customer-portal-shell h1,
+.customer-portal-shell h2,
+.customer-portal-shell h3,
+.customer-portal-shell h4,
+.customer-portal-shell h5,
+.customer-portal-shell h6 {
+  color: #f7f8fb;
+}
+
+.customer-portal-shell .text-stea-text-primary {
+  color: #f5f7fb !important;
+}
+
+.customer-portal-shell .text-stea-text-secondary {
+  color: rgba(255, 255, 255, 0.62) !important;
+}
+
+.customer-portal-shell .text-stea-text-light,
+.customer-portal-shell .text-stea-text-muted {
+  color: rgba(255, 255, 255, 0.42) !important;
+}
+
+/* ---------------------------------------------------------
+   Application surfaces
+   --------------------------------------------------------- */
+
+.customer-portal-shell .bg-stea-bg-primary {
+  background-color: #070914 !important;
+}
+
+.customer-portal-shell .bg-stea-bg-secondary {
+  background-color: rgba(255, 255, 255, 0.035) !important;
+}
+
+.customer-portal-shell .bg-white {
+  background-color: #0d111c !important;
+}
+
+/* Rounded legacy white customer cards */
+.customer-portal-shell .rounded-2xl.bg-white,
+.customer-portal-shell .rounded-3xl.bg-white,
+.customer-portal-shell .rounded-\[28px\].bg-white {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.055),
+      rgba(255, 255, 255, 0.028)
+    ) !important;
+
+  border-color: rgba(255, 255, 255, 0.10) !important;
+  box-shadow:
+    0 18px 48px rgba(0, 0, 0, 0.20),
+    inset 0 1px 0 rgba(255, 255, 255, 0.025) !important;
+}
+
+/* ---------------------------------------------------------
+   Borders
+   --------------------------------------------------------- */
+
+.customer-portal-shell .border-stea-border,
+.customer-portal-shell .border-stea-border-subtle {
+  border-color: rgba(255, 255, 255, 0.10) !important;
+}
+
+/* ---------------------------------------------------------
+   Forms / Account page
+   --------------------------------------------------------- */
+
+.customer-portal-shell input,
+.customer-portal-shell textarea,
+.customer-portal-shell select {
+  background: rgba(255, 255, 255, 0.045) !important;
+  border-color: rgba(255, 255, 255, 0.11) !important;
+  color: #f5f7fb !important;
+}
+
+.customer-portal-shell input::placeholder,
+.customer-portal-shell textarea::placeholder {
+  color: rgba(255, 255, 255, 0.32) !important;
+}
+
+.customer-portal-shell input:disabled,
+.customer-portal-shell textarea:disabled,
+.customer-portal-shell select:disabled {
+  background: rgba(255, 255, 255, 0.025) !important;
+  color: rgba(255, 255, 255, 0.50) !important;
+  opacity: 1;
+}
+
+.customer-portal-shell label {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+/* ---------------------------------------------------------
+   Keep semantic status surfaces readable.
+   Do NOT turn success/warning/error cards into dark blobs.
+   --------------------------------------------------------- */
+
+.customer-portal-shell .bg-green-50 {
+  background-color: rgba(34, 197, 94, 0.10) !important;
+}
+
+.customer-portal-shell .bg-amber-50 {
+  background-color: rgba(245, 158, 11, 0.10) !important;
+}
+
+.customer-portal-shell .bg-red-50 {
+  background-color: rgba(239, 68, 68, 0.10) !important;
+}
+
+.customer-portal-shell .bg-blue-50 {
+  background-color: rgba(59, 130, 246, 0.10) !important;
+}
+
+/* ---------------------------------------------------------
+   Customer-only section sizing safety.
+   Never inherit homepage hero sizing.
+   --------------------------------------------------------- */
+
+.customer-portal-shell section {
+  min-height: 0 !important;
+  height: auto;
+}
+
+/* ---------------------------------------------------------
+   Customer navigation remains compact and independent.
+   --------------------------------------------------------- */
+
+.customer-portal-shell > section:first-child {
+  min-height: 0 !important;
+  height: auto !important;
+}
+
+/* =========================================================
+   END CUSTOMER PORTAL DARK APPLICATION THEME
+   ========================================================= */
+
+/* =========================================================
+   STEA VPN — CUSTOMER PORTAL FINAL DARK SURFACE OVERRIDE
+   Remove all remaining legacy white/light application cards.
+   Scoped ONLY to authenticated customer portal.
+   ========================================================= */
+
+.customer-portal-shell {
+  --customer-bg: #070914;
+  --customer-surface: #0d111c;
+  --customer-surface-soft: #111621;
+  --customer-surface-raised: #151b27;
+  --customer-border: rgba(255, 255, 255, 0.10);
+  --customer-border-soft: rgba(255, 255, 255, 0.07);
+  --customer-text: #f5f7fb;
+  --customer-text-secondary: rgba(255, 255, 255, 0.64);
+  --customer-text-muted: rgba(255, 255, 255, 0.42);
+}
+
+/* ---------------------------------------------------------
+   White / pale cards -> dark application surfaces
+   --------------------------------------------------------- */
+
+.customer-portal-shell .bg-white,
+.customer-portal-shell .bg-gray-50,
+.customer-portal-shell .bg-gray-100,
+.customer-portal-shell .bg-slate-50,
+.customer-portal-shell .bg-slate-100,
+.customer-portal-shell .bg-\[\#fff\],
+.customer-portal-shell .bg-\[\#ffffff\],
+.customer-portal-shell .bg-\[\#FFFFFF\],
+.customer-portal-shell .bg-\[\#FAFAFA\],
+.customer-portal-shell .bg-\[\#F8F8FB\] {
+  background: var(--customer-surface) !important;
+  color: var(--customer-text) !important;
+  border-color: var(--customer-border) !important;
+}
+
+/* Premium dark treatment for the large legacy cards visible
+   on Orders / Referrals / Account / Devices. */
+.customer-portal-shell .rounded-xl.bg-white,
+.customer-portal-shell .rounded-2xl.bg-white,
+.customer-portal-shell .rounded-3xl.bg-white,
+.customer-portal-shell .rounded-\[20px\].bg-white,
+.customer-portal-shell .rounded-\[24px\].bg-white,
+.customer-portal-shell .rounded-\[28px\].bg-white {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.055) 0%,
+      rgba(255, 255, 255, 0.026) 100%
+    ),
+    var(--customer-surface) !important;
+
+  border-color: var(--customer-border) !important;
+
+  box-shadow:
+    0 18px 48px rgba(0, 0, 0, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.035) !important;
+}
+
+/* ---------------------------------------------------------
+   Text that previously assumed a white background
+   --------------------------------------------------------- */
+
+.customer-portal-shell .text-gray-900,
+.customer-portal-shell .text-gray-800,
+.customer-portal-shell .text-slate-900,
+.customer-portal-shell .text-slate-800,
+.customer-portal-shell .text-\[\#1A1A2E\] {
+  color: var(--customer-text) !important;
+}
+
+.customer-portal-shell .text-gray-700,
+.customer-portal-shell .text-gray-600,
+.customer-portal-shell .text-slate-700,
+.customer-portal-shell .text-slate-600 {
+  color: var(--customer-text-secondary) !important;
+}
+
+.customer-portal-shell .text-gray-500,
+.customer-portal-shell .text-gray-400,
+.customer-portal-shell .text-slate-500,
+.customer-portal-shell .text-slate-400 {
+  color: var(--customer-text-muted) !important;
+}
+
+/* ---------------------------------------------------------
+   Borders
+   --------------------------------------------------------- */
+
+.customer-portal-shell .border-gray-100,
+.customer-portal-shell .border-gray-200,
+.customer-portal-shell .border-gray-300,
+.customer-portal-shell .border-slate-100,
+.customer-portal-shell .border-slate-200,
+.customer-portal-shell .border-slate-300 {
+  border-color: var(--customer-border) !important;
+}
+
+/* ---------------------------------------------------------
+   Account/Profile form
+   --------------------------------------------------------- */
+
+.customer-portal-shell input,
+.customer-portal-shell textarea,
+.customer-portal-shell select {
+  background-color: var(--customer-surface-soft) !important;
+  color: var(--customer-text) !important;
+  border-color: var(--customer-border) !important;
+}
+
+.customer-portal-shell input:disabled,
+.customer-portal-shell textarea:disabled,
+.customer-portal-shell select:disabled,
+.customer-portal-shell input[readonly] {
+  background-color: rgba(255, 255, 255, 0.035) !important;
+  color: rgba(255, 255, 255, 0.58) !important;
+  border-color: var(--customer-border-soft) !important;
+  opacity: 1 !important;
+}
+
+.customer-portal-shell input::placeholder,
+.customer-portal-shell textarea::placeholder {
+  color: rgba(255, 255, 255, 0.30) !important;
+}
+
+/* Large Personal Information panel */
+.customer-portal-shell form,
+.customer-portal-shell form > div {
+  color: var(--customer-text);
+}
+
+/* ---------------------------------------------------------
+   Orders page
+   --------------------------------------------------------- */
+
+.customer-portal-shell a.bg-white,
+.customer-portal-shell button.bg-white {
+  background: var(--customer-surface-raised) !important;
+  color: var(--customer-text) !important;
+  border-color: var(--customer-border) !important;
+}
+
+.customer-portal-shell a.bg-white:hover,
+.customer-portal-shell button.bg-white:hover {
+  background: rgba(232, 138, 30, 0.10) !important;
+  border-color: rgba(232, 138, 30, 0.32) !important;
+  color: #f59e0b !important;
+}
+
+/* ---------------------------------------------------------
+   Referral cards
+   --------------------------------------------------------- */
+
+.customer-portal-shell .shadow-stea-sm.bg-white,
+.customer-portal-shell .shadow-sm.bg-white,
+.customer-portal-shell .shadow-md.bg-white {
+  background: var(--customer-surface) !important;
+  border-color: var(--customer-border) !important;
+}
+
+/* ---------------------------------------------------------
+   Keep semantic colored states intentionally colored
+   --------------------------------------------------------- */
+
+.customer-portal-shell .bg-green-50 {
+  background: rgba(34, 197, 94, 0.10) !important;
+}
+
+.customer-portal-shell .bg-amber-50 {
+  background: rgba(245, 158, 11, 0.10) !important;
+}
+
+.customer-portal-shell .bg-red-50 {
+  background: rgba(239, 68, 68, 0.10) !important;
+}
+
+.customer-portal-shell .bg-blue-50 {
+  background: rgba(59, 130, 246, 0.10) !important;
+}
+
+/* Never affect public website or admin. */
+.customer-portal-shell section {
+  height: auto;
+  min-height: 0;
+}
+
+/* =========================================================
+   END CUSTOMER PORTAL FINAL DARK SURFACE OVERRIDE
+   ========================================================= */
+
+/* =========================================================
+   STEA VPN — CUSTOMER ACCOUNT PAGE DARK LOCK
+   Account/Profile page must never fall back to light UI.
+   ========================================================= */
+
+.customer-portal-shell input,
+.customer-portal-shell textarea,
+.customer-portal-shell select {
+  background: #111621 !important;
+  color: #f5f7fb !important;
+  border-color: rgba(255,255,255,.11) !important;
+}
+
+.customer-portal-shell input:hover,
+.customer-portal-shell textarea:hover,
+.customer-portal-shell select:hover {
+  border-color: rgba(232,138,30,.28) !important;
+}
+
+.customer-portal-shell input:focus,
+.customer-portal-shell textarea:focus,
+.customer-portal-shell select:focus {
+  background: #121824 !important;
+  border-color: rgba(232,138,30,.60) !important;
+  box-shadow: 0 0 0 3px rgba(232,138,30,.10) !important;
+  outline: none !important;
+}
+
+.customer-portal-shell input:disabled,
+.customer-portal-shell input[readonly],
+.customer-portal-shell textarea:disabled,
+.customer-portal-shell select:disabled {
+  background: rgba(255,255,255,.025) !important;
+  color: rgba(255,255,255,.52) !important;
+  border-color: rgba(255,255,255,.08) !important;
+  opacity: 1 !important;
+}
+
+.customer-portal-shell input::placeholder,
+.customer-portal-shell textarea::placeholder {
+  color: rgba(255,255,255,.30) !important;
+}
+
+.customer-portal-shell option {
+  background: #111621;
+  color: #f5f7fb;
+}
+
+/* Account-page legacy white panels */
+.customer-portal-shell .bg-\[\#0d111c\] {
+  border-color: rgba(255,255,255,.10);
+}
+
+/* =========================================================
+   END CUSTOMER ACCOUNT PAGE DARK LOCK
+   ========================================================= */
+
+/* =========================================================
+   STEA VPN — REFERRALS HARD DARK SURFACE LOCK
+   ========================================================= */
+
+.customer-portal-shell .referrals-dark-page {
+  color: #f5f7fb !important;
+}
+
+/* Primary referral panels */
+.customer-portal-shell .referrals-dark-page .bg-white,
+.customer-portal-shell .referrals-dark-page [class*="bg-white"],
+.customer-portal-shell .referrals-dark-page .bg-gray-50,
+.customer-portal-shell .referrals-dark-page .bg-gray-100,
+.customer-portal-shell .referrals-dark-page .bg-slate-50,
+.customer-portal-shell .referrals-dark-page .bg-slate-100 {
+  background: #0d111c !important;
+  background-color: #0d111c !important;
+  border-color: rgba(255,255,255,.10) !important;
+  color: #f5f7fb !important;
+}
+
+/* Referral card containers */
+.customer-portal-shell .referrals-dark-page .rounded-2xl,
+.customer-portal-shell .referrals-dark-page .rounded-3xl {
+  border-color: rgba(255,255,255,.10);
+}
+
+/* Inputs / referral URL area */
+.customer-portal-shell .referrals-dark-page input,
+.customer-portal-shell .referrals-dark-page textarea,
+.customer-portal-shell .referrals-dark-page [class*="bg-gray"],
+.customer-portal-shell .referrals-dark-page [class*="bg-slate"] {
+  background: rgba(255,255,255,.035) !important;
+  color: #f5f7fb !important;
+  border-color: rgba(255,255,255,.10) !important;
+}
+
+/* Main text */
+.customer-portal-shell .referrals-dark-page h1,
+.customer-portal-shell .referrals-dark-page h2,
+.customer-portal-shell .referrals-dark-page h3,
+.customer-portal-shell .referrals-dark-page p,
+.customer-portal-shell .referrals-dark-page span {
+  border-color: inherit;
+}
+
+/* Override legacy dark text */
+.customer-portal-shell .referrals-dark-page .text-gray-900,
+.customer-portal-shell .referrals-dark-page .text-gray-800,
+.customer-portal-shell .referrals-dark-page .text-slate-900,
+.customer-portal-shell .referrals-dark-page .text-stea-text-primary {
+  color: #f5f7fb !important;
+}
+
+.customer-portal-shell .referrals-dark-page .text-gray-700,
+.customer-portal-shell .referrals-dark-page .text-gray-600,
+.customer-portal-shell .referrals-dark-page .text-stea-text-secondary {
+  color: rgba(255,255,255,.62) !important;
+}
+
+.customer-portal-shell .referrals-dark-page .text-gray-500,
+.customer-portal-shell .referrals-dark-page .text-gray-400,
+.customer-portal-shell .referrals-dark-page .text-stea-text-light {
+  color: rgba(255,255,255,.42) !important;
+}
+
+/* Preserve semantic earnings colors */
+.customer-portal-shell .referrals-dark-page .text-green-600,
+.customer-portal-shell .referrals-dark-page .text-green-700,
+.customer-portal-shell .referrals-dark-page .text-emerald-600,
+.customer-portal-shell .referrals-dark-page .text-emerald-700 {
+  color: #4ade80 !important;
+}
+
+.customer-portal-shell .referrals-dark-page .text-orange-500,
+.customer-portal-shell .referrals-dark-page .text-orange-600,
+.customer-portal-shell .referrals-dark-page .text-amber-600,
+.customer-portal-shell .referrals-dark-page .text-amber-700 {
+  color: #f59e0b !important;
+}
+
+/* Empty history panel */
+.customer-portal-shell .referrals-dark-page [class*="border-gray"],
+.customer-portal-shell .referrals-dark-page [class*="border-slate"],
+.customer-portal-shell .referrals-dark-page .border-stea-border {
+  border-color: rgba(255,255,255,.10) !important;
+}
+
+/* =========================================================
+   END REFERRALS HARD DARK SURFACE LOCK
+   ========================================================= */
+
+/* STEA_CUSTOMER_ACCOUNT_LOADING_SPLASH */
+@keyframes stea-account-loading {
+  0% {
+    transform: translateX(-100%);
+    width: 35%;
+  }
+
+  50% {
+    width: 65%;
+  }
+
+  100% {
+    transform: translateX(285%);
+    width: 35%;
+  }
+}
+
+.stea-account-loading-bar {
+  animation: stea-account-loading 1.35s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stea-account-loading-bar {
+    animation: none;
+    width: 70%;
+    transform: none;
+  }
+}
+
+
+/* STEA_CHECKOUT_INDEPENDENT_SCROLL */
+.stea-checkout-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.stea-checkout-scroll::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+@media (min-width: 1024px) {
+  .stea-checkout-scroll {
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+
+/* STEA_CHECKOUT_DESKTOP_PAGE_LOCK */
+@media (min-width: 768px) {
+  html.stea-checkout-page-active,
+  body.stea-checkout-page-active {
+    height: 100%;
+    overflow: hidden !important;
+    overscroll-behavior: none;
+  }
+
+  body.stea-checkout-page-active {
+    touch-action: pan-x pan-y;
+  }
+
+  .stea-checkout-scroll {
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    overscroll-behavior-x: none;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .stea-checkout-scroll::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+}

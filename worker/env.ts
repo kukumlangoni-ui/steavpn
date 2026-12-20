@@ -1,0 +1,44 @@
+// Minimal D1 typings so the worker compiles under the Next.js tsconfig
+// without pulling @cloudflare/workers-types into the app program.
+
+export interface D1ResultMeta {
+  changes?: number;
+}
+
+export interface D1Result {
+  success: boolean;
+  meta?: D1ResultMeta;
+}
+
+export interface D1PreparedStatement {
+  bind(...values: unknown[]): D1PreparedStatement;
+  first<T = Record<string, unknown>>(): Promise<T | null>;
+  all<T = Record<string, unknown>>(): Promise<{ results: T[]; success: boolean }>;
+  run(): Promise<D1Result>;
+}
+
+export interface D1DatabaseLike {
+  prepare(query: string): D1PreparedStatement;
+}
+
+export interface AssetsFetcher {
+  fetch(input: Request | string): Promise<Response>;
+}
+
+export interface Env {
+  DB: D1DatabaseLike;
+  ASSETS: AssetsFetcher;
+  AUTH_SECRET: string;
+  DODO_PAYMENTS_API_KEY?: string;
+  DODO_PAYMENTS_ENVIRONMENT?: string;
+  DODO_PAYMENTS_WEBHOOK_KEY?: string;
+  RESEND_API_KEY?: string;
+  RESEND_FROM?: string;
+  ADMIN_API_TOKEN?: string;
+  SITE_URL?: string;
+}
+
+export interface SessionUser {
+  id: string;
+  email: string;
+}

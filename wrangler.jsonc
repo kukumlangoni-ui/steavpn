@@ -1,0 +1,29 @@
+{
+  // Full-stack Cloudflare Worker: static Next.js export + D1 + API routes.
+  // Public pages are served straight from ./out; the Worker runs for /api/* and /dashboard*.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "steavpn",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-05",
+  "assets": {
+    "directory": "./out",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*", "/dashboard", "/dashboard/*", "/admin", "/admin/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "steavpn-db",
+      // Existing production database (created 2026-10-04). Reused instead of a new one.
+      "database_id": "2d07880c-69a4-4fe6-9ebe-aa10f99d6916",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "SITE_URL": "https://steavpn.stea.africa",
+    "DODO_PAYMENTS_ENVIRONMENT": "live_mode",
+    "RESEND_FROM": "SteaVPN <no-reply@steavpn.stea.africa>"
+  }
+}
