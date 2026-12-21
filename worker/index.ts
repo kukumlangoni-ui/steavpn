@@ -400,7 +400,7 @@ async function handleOrders(request: Request, env: Env): Promise<Response> {
   const session = await getSession(env, request);
   if (!session) return json({ error: 'Not authenticated.' }, 401);
   const { results } = await env.DB.prepare(
-    `SELECT o.id, o.plan_name, o.plan_code, o.vpn_link, o.status, o.created_at,
+    `SELECT o.id, o.plan_name, o.plan_code, o.vpn_link, o.supplier_id, o.access_method, o.status, o.created_at,
             o.amount_cents, o.currency,
             (SELECT c.due_date FROM customers c
               WHERE lower(c.email) = lower(o.email)
@@ -425,7 +425,7 @@ async function handleMyPlan(request: Request, env: Env): Promise<Response> {
   const email = session.email.toLowerCase();
 
   const customer = await env.DB.prepare(
-    `SELECT id, email, name, phone, plan_name, start_date, due_date, status, vpn_link
+    `SELECT id, email, name, phone, plan_name, start_date, due_date, status, vpn_link, supplier_id, access_method
        FROM customers
       WHERE lower(email) = lower(?)
       ORDER BY created_at DESC

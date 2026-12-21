@@ -8,6 +8,8 @@ export interface AdminCustomer {
   due_date: string | null;
   status: string;
   vpn_link: string | null;
+  supplier_id?: string | null;
+  access_method?: 'link' | 'app';
   last_reminder_sent: string | null;
   notes: string | null;
   created_at: string;
@@ -19,6 +21,8 @@ export interface AdminOrder {
   plan_name: string;
   plan_code: string | null;
   vpn_link: string | null;
+  supplier_id?: string | null;
+  access_method?: 'link' | 'app';
   status: string;
   amount_cents: number | null;
   currency: string | null;

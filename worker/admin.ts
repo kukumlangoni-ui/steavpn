@@ -3,6 +3,7 @@ import { SignJWT, jwtVerify } from 'jose';
 import type { Env } from './env';
 import { parseCookies, timingSafeEqualStrings } from './auth';
 import { sendReminderEmail } from './email';
+import { validSupplierMethod } from '../lib/vpn-suppliers';
 
 export const ADMIN_COOKIE = 'stea_admin_session';
 const ADMIN_TTL_SECONDS = 60 * 60 * 12;
@@ -124,6 +125,8 @@ interface CustomerRow {
   due_date: string | null;
   status: string;
   vpn_link: string | null;
+  supplier_id?: string | null;
+  access_method?: 'link' | 'app';
   last_reminder_sent: string | null;
   notes: string | null;
   created_at: string;
@@ -135,6 +138,8 @@ interface OrderRow {
   plan_name: string;
   plan_code: string | null;
   vpn_link: string | null;
+  supplier_id?: string | null;
+  access_method?: 'link' | 'app';
   status: string;
   amount_cents: number | null;
   currency: string | null;
@@ -263,6 +268,22 @@ function readCustomerFields(body: Record<string, unknown>): {
   if ('phone' in body) fields.phone = str(body.phone) || null;
   if ('vpn_link' in body) fields.vpn_link = str(body.vpn_link) || null;
   if ('notes' in body) fields.notes = str(body.notes) || null;
+  if ('supplier_id' in body || 'access_method' in body) {
+    const supplier = str(body.supplier_id) || null;
+    const method = str(body.access_method) || 'link';
+    if ((method !== 'link' && method !== 'app') || !validSupplierMethod(supplier, method)) {
+      return { fields, error: 'Select a valid supplier and delivery method.' };
+    }
+    if (method === 'app') {
+      if (fields.vpn_link) return { fields, error: 'Do not place app credentials or links in the VPN link field.' };
+      if (fields.status === 'Active' && body.manual_handoff_confirmed !== true) {
+        return { fields, error: 'Confirm that the tested, authorized app account was delivered separately.' };
+      }
+      fields.vpn_link = null;
+    }
+    fields.supplier_id = supplier;
+    fields.access_method = method;
+  }
   return { fields };
 }
 
@@ -272,11 +293,16 @@ async function handleCreateCustomer(request: Request, env: Env): Promise<Respons
   const { fields, error } = readCustomerFields(body);
   if (error) return json({ error }, 400);
   if (!fields.email) return json({ error: 'A valid customer email is required.' }, 400);
+  if (fields.access_method === 'app' && (fields.status ?? 'Active') === 'Active') {
+    if (body.manual_handoff_confirmed !== true || !fields.start_date || !fields.due_date || fields.due_date < fields.start_date) {
+      return json({ error: 'Confirm manual delivery and the actual start and expiry dates.' }, 400);
+    }
+  }
 
   const id = crypto.randomUUID();
   await env.DB.prepare(
-    `INSERT INTO customers (id, email, name, phone, plan_name, start_date, due_date, status, vpn_link, notes)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO customers (id, email, name, phone, plan_name, start_date, due_date, status, vpn_link, notes, supplier_id, access_method)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   )
     .bind(
       id,
@@ -289,6 +315,8 @@ async function handleCreateCustomer(request: Request, env: Env): Promise<Respons
       fields.status ?? 'Active',
       fields.vpn_link ?? null,
       fields.notes ?? null,
+      fields.supplier_id ?? null,
+      fields.access_method ?? 'link',
     )
     .run();
 
@@ -303,6 +331,25 @@ async function handleUpdateCustomer(request: Request, env: Env, customerId: stri
   if (!body) return json({ error: 'Invalid request body.' }, 400);
   const { fields, error } = readCustomerFields(body);
   if (error) return json({ error }, 400);
+  const previous = await env.DB.prepare('SELECT * FROM customers WHERE id = ?').bind(customerId).first<CustomerRow>();
+  if (!previous) return json({ error: 'Customer not found.' }, 404);
+  const nextMethod = fields.access_method ?? previous.access_method ?? 'link';
+  const nextSupplier = 'supplier_id' in fields ? fields.supplier_id : previous.supplier_id ?? null;
+  if ((nextMethod !== 'link' && nextMethod !== 'app') || !validSupplierMethod(nextSupplier, nextMethod)) {
+    return json({ error: 'Select a valid supplier and delivery method.' }, 400);
+  }
+  if (nextMethod === 'app') {
+    if (fields.vpn_link) return json({ error: 'App credentials cannot be stored in the VPN link field.' }, 400);
+    const nextStatus = fields.status ?? previous.status;
+    const nextStart = 'start_date' in fields ? fields.start_date : previous.start_date;
+    const nextDue = 'due_date' in fields ? fields.due_date : previous.due_date;
+    const changesDelivery = previous.access_method !== 'app' || previous.supplier_id !== nextSupplier ||
+      previous.status !== 'Active' || nextStart !== previous.start_date || nextDue !== previous.due_date;
+    if (nextStatus === 'Active' && ((!nextStart || !nextDue || nextDue < nextStart) ||
+      (changesDelivery && body.manual_handoff_confirmed !== true))) {
+      return json({ error: 'Confirm manual delivery and the actual start and expiry dates.' }, 400);
+    }
+  }
   const keys = Object.keys(fields);
   if (keys.length === 0) return json({ error: 'No fields to update.' }, 400);
 
@@ -323,7 +370,7 @@ async function handleUpdateCustomer(request: Request, env: Env, customerId: stri
 
 async function handleListOrders(env: Env): Promise<Response> {
   const { results } = await env.DB.prepare(
-    `SELECT id, email, plan_name, plan_code, vpn_link, status, amount_cents, currency, dodo_payment_id, created_at
+    `SELECT id, email, plan_name, plan_code, vpn_link, supplier_id, access_method, status, amount_cents, currency, dodo_payment_id, created_at
        FROM orders
       ORDER BY created_at DESC
       LIMIT 200`,
@@ -392,21 +439,34 @@ async function handleFulfillOrder(
 ): Promise<Response> {
   const body = await readJson(request);
   if (!body) return json({ error: 'Invalid request body.' }, 400);
-  const vpnLink = str(body.vpn_link);
+  const supplierId = str(body.supplier_id) || null;
+  const method = str(body.access_method) || 'link';
+  if ((method !== 'link' && method !== 'app') || !validSupplierMethod(supplierId, method)) {
+    return json({ error: 'Select a valid supplier and delivery method.' }, 400);
+  }
+  const vpnLink = str(body.vpn_link) || null;
+  if (method === 'app' && (vpnLink || body.manual_handoff_confirmed !== true)) {
+    return json({ error: 'Confirm the tested, authorized app login was delivered separately. Do not put credentials in the link.' }, 400);
+  }
   const startDate = str(body.start_date);
   const dueDate = str(body.due_date);
-  if (!vpnLink) return json({ error: 'A VPN link is required to fulfill this order.' }, 400);
+  if (method === 'link' && !vpnLink) return json({ error: 'A VPN link is required to fulfill this order.' }, 400);
   if (startDate && !DATE_RE.test(startDate)) return json({ error: 'start_date must use YYYY-MM-DD.' }, 400);
   if (dueDate && !DATE_RE.test(dueDate)) return json({ error: 'due_date must use YYYY-MM-DD.' }, 400);
+  if (method === 'app' && (!startDate || !dueDate || dueDate < startDate)) {
+    return json({ error: 'App access requires the confirmed start and expiry dates.' }, 400);
+  }
 
   const order = await env.DB.prepare('SELECT * FROM orders WHERE id = ?')
     .bind(orderId)
     .first<OrderRow>();
   if (!order) return json({ error: 'Order not found.' }, 404);
+  if (!['paid', 'delivered', 'fulfilled'].includes(order.status.toLowerCase())) {
+    return json({ error: 'Only paid or previously fulfilled orders can be delivered.' }, 409);
+  }
 
-  await env.DB.prepare("UPDATE orders SET vpn_link = ?, status = 'delivered' WHERE id = ?")
-    .bind(vpnLink, orderId)
-    .run();
+  const orderUpdate = env.DB.prepare("UPDATE orders SET vpn_link = ?, supplier_id = ?, access_method = ?, status = 'delivered' WHERE id = ?")
+    .bind(vpnLink, supplierId, method, orderId);
 
   const email = order.email.toLowerCase();
   const existing = await env.DB.prepare(
@@ -418,9 +478,9 @@ async function handleFulfillOrder(
   let customerId: string;
   if (existing) {
     customerId = existing.id;
-    await env.DB.prepare(
+    const customerUpdate = env.DB.prepare(
       `UPDATE customers
-          SET plan_name = ?, vpn_link = ?, start_date = ?, due_date = ?, status = 'Active'
+          SET plan_name = ?, vpn_link = ?, start_date = ?, due_date = ?, status = 'Active', supplier_id = ?, access_method = ?
         WHERE id = ?`,
     )
       .bind(
@@ -428,17 +488,17 @@ async function handleFulfillOrder(
         vpnLink,
         startDate || existing.start_date,
         dueDate || existing.due_date,
-        customerId,
-      )
-      .run();
+        supplierId, method, customerId,
+      );
+    await env.DB.batch([orderUpdate, customerUpdate]);
   } else {
     customerId = crypto.randomUUID();
-    await env.DB.prepare(
-      `INSERT INTO customers (id, email, name, plan_name, start_date, due_date, status, vpn_link)
-       VALUES (?, ?, NULL, ?, ?, ?, 'Active', ?)`,
+    const customerInsert = env.DB.prepare(
+      `INSERT INTO customers (id, email, name, plan_name, start_date, due_date, status, vpn_link, supplier_id, access_method)
+       VALUES (?, ?, NULL, ?, ?, ?, 'Active', ?, ?, ?)`,
     )
-      .bind(customerId, email, order.plan_name, startDate || null, dueDate || null, vpnLink)
-      .run();
+      .bind(customerId, email, order.plan_name, startDate || null, dueDate || null, vpnLink, supplierId, method);
+    await env.DB.batch([orderUpdate, customerInsert]);
   }
 
   const [updatedOrder, customer] = await Promise.all([

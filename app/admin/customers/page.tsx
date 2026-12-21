@@ -14,6 +14,8 @@ import {
   Users,
 } from 'lucide-react';
 import AdminShell from '@/components/admin/AdminShell';
+import SupplierPicker from '@/components/admin/SupplierPicker';
+import { findSupplier, type AccessMethod } from '@/lib/vpn-suppliers';
 import {
   ErrorNote,
   Field,
@@ -39,6 +41,8 @@ interface CustomerFormState {
   start_date: string;
   due_date: string;
   vpn_link: string;
+  supplier_id: string;
+  access_method: AccessMethod;
   status: string;
   notes: string;
 }
@@ -53,6 +57,8 @@ function emptyForm(): CustomerFormState {
     start_date: start,
     due_date: addDaysISO(start, 30),
     vpn_link: '',
+    supplier_id: '',
+    access_method: 'link',
     status: 'Active',
     notes: '',
   };
@@ -75,6 +81,7 @@ export default function AdminCustomersPage() {
   const [form, setForm] = useState<CustomerFormState>(emptyForm());
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [handoffConfirmed, setHandoffConfirmed] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [revokingId, setRevokingId] = useState<string | null>(null);
 
@@ -112,7 +119,7 @@ export default function AdminCustomersPage() {
     const query = search.trim().toLowerCase();
     if (!query) return customers;
     return customers.filter((customer) =>
-      [customer.name, customer.email, customer.plan_name, customer.vpn_link].some((value) =>
+      [customer.name, customer.email, customer.plan_name, customer.vpn_link, findSupplier(customer.supplier_id)?.name].some((value) =>
         (value || '').toLowerCase().includes(query),
       ),
     );
@@ -120,6 +127,7 @@ export default function AdminCustomersPage() {
 
   function openCreate() {
     setEditing(null);
+    setHandoffConfirmed(false);
     setForm(emptyForm());
     setFormError(null);
     setModalOpen(true);
@@ -127,6 +135,7 @@ export default function AdminCustomersPage() {
 
   function openEdit(customer: AdminCustomer) {
     setEditing(customer);
+    setHandoffConfirmed(false);
     setForm({
       name: customer.name ?? '',
       email: customer.email,
@@ -135,6 +144,8 @@ export default function AdminCustomersPage() {
       start_date: customer.start_date ?? '',
       due_date: customer.due_date ?? '',
       vpn_link: customer.vpn_link ?? '',
+      supplier_id: customer.supplier_id ?? '',
+      access_method: customer.access_method ?? 'link',
       status: customer.status || 'Active',
       notes: customer.notes ?? '',
     });
@@ -172,6 +183,9 @@ export default function AdminCustomersPage() {
       setFormError('Email is required.');
       return;
     }
+    if (form.access_method === 'app' && form.status === 'Active' && !handoffConfirmed) {
+      setFormError('Confirm the authorized app login was delivered separately.'); return;
+    }
     setSaving(true);
     try {
       const response = await fetch(
@@ -180,7 +194,7 @@ export default function AdminCustomersPage() {
           method: editing ? 'PATCH' : 'POST',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'same-origin',
-          body: JSON.stringify(form),
+          body: JSON.stringify({ ...form, vpn_link: form.access_method === 'app' ? '' : form.vpn_link, manual_handoff_confirmed: handoffConfirmed }),
         },
       );
       if (response.status === 401) {
@@ -354,6 +368,7 @@ export default function AdminCustomersPage() {
                       </td>
                       <td className="px-4 py-3.5 text-[12.5px] text-white/70">
                         {customer.plan_name || '—'}
+                        {findSupplier(customer.supplier_id) && <p className="mt-1 text-xs text-orange-300">{findSupplier(customer.supplier_id)?.name}</p>}
                       </td>
                       <td className="px-4 py-3.5 text-[12.5px] text-white/55">
                         {formatDate(customer.start_date)}
@@ -365,7 +380,7 @@ export default function AdminCustomersPage() {
                         <Pill tone={state.tone}>{state.label}</Pill>
                       </td>
                       <td className="px-4 py-3.5">
-                        {customer.vpn_link ? (
+                        {customer.access_method === 'app' ? <span className="text-xs text-amber-300">App · {customer.status === 'Active' ? 'manual handoff' : customer.status}</span> : customer.vpn_link ? (
                           <button
                             type="button"
                             onClick={() => void copyLink(customer)}
@@ -515,7 +530,14 @@ export default function AdminCustomersPage() {
               />
             </Field>
           </div>
-          <Field label="VPN link">
+          <SupplierPicker supplierId={form.supplier_id} method={form.access_method} onChange={(id, method) => {
+            setForm(prev => ({ ...prev, supplier_id: id, access_method: method }));
+            setHandoffConfirmed(false);
+          }}/>
+          {form.access_method === 'app' ? <div className="rounded-xl border border-amber-400/20 p-3 text-xs leading-5 text-white/70">
+            Deliver the individual app login securely outside STEA. Do not store passwords or activation PINs in notes. Changing this customer to app access removes the prior link.
+            {form.status === 'Active' && <label className="mt-3 flex items-start gap-2"><input type="checkbox" checked={handoffConfirmed} onChange={e => setHandoffConfirmed(e.target.checked)}/>I verified resale permission, tested this individual account and delivered its login separately.</label>}
+          </div> : <Field label="VPN link">
             <textarea
               value={form.vpn_link}
               onChange={(event) => update('vpn_link', event.target.value)}
@@ -523,8 +545,8 @@ export default function AdminCustomersPage() {
               rows={2}
               className={`${inputClass} resize-y font-mono text-[12px]`}
             />
-          </Field>
-          <Field label="Notes">
+          </Field>}
+          <Field label="Notes" hint="Nonsecret operational notes only. Never paste credentials or PINs.">
             <textarea
               value={form.notes}
               onChange={(event) => update('notes', event.target.value)}

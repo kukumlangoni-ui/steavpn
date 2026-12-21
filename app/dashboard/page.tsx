@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { supplierApp } from '@/lib/vpn-app-downloads';
 import {
   AlertCircle,
   ArrowUpRight,
@@ -30,6 +31,8 @@ interface ApiOrder {
   plan_name: string;
   plan_code: string | null;
   vpn_link: string | null;
+  supplier_id?: string | null;
+  access_method?: 'link' | 'app';
   status: string;
   created_at: string;
   due_date: string | null;
@@ -101,6 +104,7 @@ type PlanStatus = 'Active' | 'Expiring Soon' | 'Expired';
 
 /** Admin reminder policy: within 3 days = expiring soon, past = expired. */
 function planStatusOf(order: ApiOrder): PlanStatus {
+  if (order.status.toLowerCase() === 'expired') return 'Expired';
   const days = daysUntilDue(order);
   if (days === null) return 'Active';
   if (days < 0) return 'Expired';
@@ -243,6 +247,8 @@ export default function DashboardPage() {
               start_date: string | null;
               due_date: string | null;
               vpn_link: string | null;
+              supplier_id?: string | null;
+              access_method?: 'link' | 'app';
             } | null;
           }
         | null;
@@ -257,6 +263,8 @@ export default function DashboardPage() {
         plan_name: c.plan_name,
         plan_code: null,
         vpn_link: c.vpn_link ?? null,
+        supplier_id: c.supplier_id ?? null,
+        access_method: c.access_method ?? 'link',
         status: c.status || 'Active',
         created_at: c.start_date || '',
         due_date: c.due_date ?? null,
@@ -341,11 +349,20 @@ export default function DashboardPage() {
     );
   }
 
-  const activePlan = orders.find((order) => Boolean(order.vpn_link)) ?? customerPlan;
+  const hasDeliveredAccess = (order: ApiOrder) => Boolean(order.vpn_link) ||
+    (order.access_method === 'app' && ['active', 'delivered', 'fulfilled'].includes(order.status.toLowerCase()));
+  // The admin-managed plan is authoritative when it uses the new manual app flow.
+  const activePlan = customerPlan?.supplier_id || customerPlan?.access_method === 'app' ? customerPlan :
+    orders.find(hasDeliveredAccess) ?? customerPlan;
+  const manualApp = activePlan?.access_method === 'app';
+  const activeApp = manualApp ? supplierApp(activePlan?.supplier_id) : undefined;
   const activeDetails = activePlan ? planDetails(activePlan) : null;
   const activeStatus = activePlan ? planStatusOf(activePlan) : null;
+  const pendingHandoff = Boolean(manualApp && activePlan && !hasDeliveredAccess(activePlan) && activeStatus !== 'Expired');
   const activeExpiry = activePlan ? expiryInfo(activePlan) : null;
-  const activeAccess = orders.filter((order) => Boolean(order.vpn_link)).length;
+  const activeAccess = customerPlan?.supplier_id || customerPlan?.access_method === 'app'
+    ? (hasDeliveredAccess(customerPlan) && planStatusOf(customerPlan) !== 'Expired' ? 1 : 0)
+    : orders.filter(o => hasDeliveredAccess(o) && planStatusOf(o) !== 'Expired').length;
 
   return (
     <main className="customer-portal-shell min-h-screen bg-[#0A0A0C] pt-14 text-white md:pt-16">
@@ -417,7 +434,7 @@ export default function DashboardPage() {
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden />
                     Active
                   </span>
-                ) : activeStatus === 'Expiring Soon' ? (
+                ) : pendingHandoff || activeStatus === 'Expiring Soon' ? (
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/25 bg-amber-400/10 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-amber-300">
                     <span className="h-1.5 w-1.5 rounded-full bg-amber-400" aria-hidden />
                     Expiring Soon
@@ -458,7 +475,7 @@ export default function DashboardPage() {
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="min-w-0">
                     <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-white/40">
-                      Active plan
+                      {pendingHandoff ? 'Pending plan' : 'Active plan'}
                     </p>
                     <h2 className="mt-1.5 truncate text-[26px] font-extrabold tracking-tight text-white sm:text-[30px]">
                       {activePlan.plan_name}
@@ -471,7 +488,7 @@ export default function DashboardPage() {
                     className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-extrabold uppercase tracking-wide ${
                       activeStatus === 'Expired'
                         ? 'border-red-400/25 bg-red-400/10 text-red-300'
-                        : activeStatus === 'Expiring Soon'
+                        : pendingHandoff || activeStatus === 'Expiring Soon'
                           ? 'border-amber-400/25 bg-amber-400/10 text-amber-300'
                           : 'border-emerald-400/25 bg-emerald-400/10 text-emerald-300'
                     }`}
@@ -480,13 +497,13 @@ export default function DashboardPage() {
                       className={`h-1.5 w-1.5 rounded-full ${
                         activeStatus === 'Expired'
                           ? 'bg-red-400'
-                          : activeStatus === 'Expiring Soon'
+                          : pendingHandoff || activeStatus === 'Expiring Soon'
                             ? 'bg-amber-400'
                             : 'bg-emerald-400'
                       }`}
                       aria-hidden
                     />
-                    {activeStatus}
+                    {pendingHandoff ? 'Pending handoff' : activeStatus}
                   </span>
                 </div>
 
@@ -499,7 +516,7 @@ export default function DashboardPage() {
                       </span>
                     </div>
                     <p className="mt-1.5 text-[17px] font-extrabold text-white">
-                      {activeDetails.dataLimit}
+                      {manualApp ? 'As confirmed with your plan' : activeDetails.dataLimit}
                     </p>
                   </div>
                   <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4">
@@ -518,7 +535,13 @@ export default function DashboardPage() {
                   </div>
                 </div>
 
-                <div className="mt-6">
+                {manualApp ? <div className="mt-6 rounded-2xl border border-white/10 bg-black/30 p-4">
+                  <p className="font-bold text-white">VPN app access</p>
+                  {activeStatus === 'Expired' || activePlan.status.toLowerCase() === 'expired' ? <p className="mt-2 text-sm text-white/60">Renew your plan before reconnecting.</p> : !hasDeliveredAccess(activePlan) ? <p className="mt-2 text-sm text-white/60">Your app login has not been delivered yet. Contact STEA VPN support for an update.</p> : <>
+                    <p className="mt-2 text-sm leading-6 text-white/65">Download the assigned VPN app and use the individual login or PIN supplied separately by STEA VPN. Do not share your login with anyone.</p>
+                    {activeApp && <a href={activeApp.url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-2 rounded-xl bg-[#E88A1E] px-4 py-3 text-sm font-bold text-white">Download {activeApp.name} <ExternalLink size={14}/></a>}
+                  </>}
+                </div> : activePlan.vpn_link ? <div className="mt-6">
                   <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-white/40">
                     VPN access link
                   </p>
@@ -556,7 +579,7 @@ export default function DashboardPage() {
                       <ExternalLink size={14} aria-hidden />
                     </a>
                   </div>
-                </div>
+                </div> : <p className="mt-6 text-sm text-white/60">Your VPN access link has not been delivered yet.</p>}
               </article>
             ) : (
               <article className="rounded-3xl border border-white/10 bg-[#151518]/80 p-10 text-center backdrop-blur-xl">
