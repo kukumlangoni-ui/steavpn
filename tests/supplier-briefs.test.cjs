@@ -16,3 +16,11 @@ test('monthly margin uses source basis and precise arithmetic; pending rates nev
  for(const v of [0,-1,NaN,Infinity]) assert.equal(estimateGrossMargin('worldvpn',v),null);
  assert.ok(Object.keys(MONTHLY_COSTS).every(id=>SUPPLIER_BRIEFS[id]));
 });
+const {SUPPLIER_COMPARISON,matchesDelivery,priceOrder}=require('../lib/vpn-supplier-filters.ts');
+test('comparison categories include all suppliers without permitting research-only sales',()=>{
+ assert.deepEqual(Object.keys(SUPPLIER_COMPARISON).sort(),VPN_SUPPLIERS.map(s=>s.id).sort());
+ const sonnet=VPN_SUPPLIERS.find(s=>s.id==='sonnet');assert.deepEqual(sonnet.methods,[]);assert.ok(matchesDelivery(SUPPLIER_COMPARISON.sonnet.delivery,'link'));assert.equal(SUPPLIER_COMPARISON.sonnet.funding,'retail');
+ assert.ok(matchesDelivery('both','link')&&matchesDelivery('both','app'));assert.ok(!matchesDelivery('app','link'));
+ assert.equal(priceOrder('enova','monthly',undefined),Infinity);assert.equal(priceOrder('sanmao','monthly',undefined),Infinity);
+ assert.equal(priceOrder('sanmao','equivalent'),12.99/12);assert.equal(priceOrder('enova','startup'),0);assert.equal(priceOrder('sonnet','startup'),Infinity);
+});
