@@ -15,6 +15,10 @@ export interface VpnSupplier {
 }
 
 export const VPN_SUPPLIERS: readonly VpnSupplier[] = [
+  { id: 'sanmao', name: 'Sanmao (current provider)', platforms: ['Compatible subscription clients'], methods: [], status: 'awaiting-quote',
+    cost: 'Current portal: actual paid plan price and wholesale rights to confirm', bandwidth: 'Check the selected plan allowance',
+    notes: 'Founder identified this existing provider. Track as a reference; do not assume consumer plans permit resale.',
+    portal: 'https://gw-2.smjc2.com/#/login' },
   { id: 'climax', name: 'Climax VPN', platforms: ['Android'], methods: ['app'], status: 'test-only',
     cost: '30 free test accounts; $15 / 30 monthly accounts thereafter (quoted public pack)',
     bandwidth: 'Retail unlimited; partner allowance to confirm',
@@ -79,6 +83,13 @@ export const VPN_SUPPLIERS: readonly VpnSupplier[] = [
   { id: 'vpnsuper', name: 'VPN Super', platforms: ['Partner devices pending'], methods: [], status: 'awaiting-quote',
     cost: 'Quote pending', bandwidth: 'Partner terms pending', notes: 'Ad-supported collaboration inquiry sent; no authorized STEA access yet.',
     portal: 'https://www.superunlimited.com/' },
+  { id: 'vargo', name: 'VARGO Partners', platforms: ['Compatible subscription clients'], methods: [], status: 'awaiting-quote', cost: '150 RUB / month; no deposit advertised', bandwidth: 'Confirm exact data limits', notes: 'Provider collects payment and credits markup; investigate settlement and markets.', portal: 'https://vargopartners.com/' },
+  { id: 'satzone', name: 'Satzone UK', platforms: ['Android','Android TV','Fire TV'], methods: [], status: 'on-hold', cost: '£6/year BASIC; minimum 10 accounts', bandwidth: 'Not confirmed', notes: 'Annual prepayment; one active connection. Hold.', portal: 'https://www.satzone.uk/resellers/' },
+  { id: 'wlvpn', name: 'WL-VPN', platforms: ['Android','Windows','Android TV','Fire TV'], methods: [], status: 'awaiting-quote', cost: '£2/month; minimum top-up pending', bandwidth: 'Not confirmed', notes: '24-hour trial needs positive credit. App and API terms to confirm.', portal: 'https://wl-vpn.com/pricing/' },
+  { id: 'symlex', name: 'Symlex VPN', platforms: ['Android','iOS','Windows','macOS','Linux'], methods: [], status: 'awaiting-quote', cost: 'Quote pending', bandwidth: 'Unlimited advertised', notes: 'Reseller program; exact price, app and partner limits pending.', portal: 'https://symlexvpn.com/vpn-reseller/' },
+  { id: 'colitu', name: 'Colitu Business', platforms: ['Colitu native apps'], methods: [], status: 'on-hold', cost: '£1.60/month, minimum 10 accounts', bandwidth: 'Partner allowance unconfirmed', notes: 'Prepaid minimum; brand and API limitations need review.', portal: 'https://business.colitu.com/en/white-label/pricing' },
+  { id: 'vpnshop', name: 'VpnShop', platforms: ['Android','iOS','Windows','macOS','Linux','Android TV'], methods: [], status: 'on-hold', cost: '£60 minimum credit; per-month quote pending', bandwidth: 'Unlimited advertised; 6 devices', notes: 'Prepaid minimum high; verify app and trial access.', portal: 'https://vpnshop.co.uk/vpn-reseller-program.html' },
+  { id: 'xacy', name: 'Xacy', platforms: ['Managed API infrastructure'], methods: [], status: 'on-hold', cost: '$0.01/GB egress; pay-as-you-go', bandwidth: 'Metered; not flat unlimited', notes: 'Infrastructure API, not ready-made reseller consumer app.', portal: 'https://xacy.io/' },
   { id: 'manual', name: 'Other authorized supplier', platforms: ['Confirm with supplier'], methods: ['link', 'app'], status: 'awaiting-quote',
     cost: 'Confirm before purchase', bandwidth: 'Confirm', notes: 'Existing manually sourced access; no retail account sharing.',
     portal: '' },
