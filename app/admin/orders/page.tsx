@@ -4,6 +4,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Loader2, RefreshCw, ShoppingBag } from 'lucide-react';
 import AdminShell from '@/components/admin/AdminShell';
+import SupplierPicker from '@/components/admin/SupplierPicker';
+import { findSupplier, type AccessMethod } from '@/lib/vpn-suppliers';
 import {
   ErrorNote,
   Field,
@@ -39,6 +41,9 @@ export default function AdminOrdersPage() {
   const [notice, setNotice] = useState<string | null>(null);
   const [activeOrder, setActiveOrder] = useState<AdminOrder | null>(null);
   const [vpnLink, setVpnLink] = useState('');
+  const [supplierId, setSupplierId] = useState('');
+  const [accessMethod, setAccessMethod] = useState<AccessMethod>('link');
+  const [handoffConfirmed, setHandoffConfirmed] = useState(false);
   const [startDate, setStartDate] = useState(todayISO());
   const [dueDate, setDueDate] = useState(addDaysISO(todayISO(), 30));
   const [formError, setFormError] = useState<string | null>(null);
@@ -78,6 +83,9 @@ export default function AdminOrdersPage() {
     const start = todayISO();
     setActiveOrder(order);
     setVpnLink(order.vpn_link ?? '');
+    setSupplierId(order.supplier_id ?? '');
+    setAccessMethod(order.access_method ?? 'link');
+    setHandoffConfirmed(false);
     setStartDate(start);
     setDueDate(addDaysISO(start, planDurationDays(order.plan_name)));
     setFormError(null);
@@ -94,7 +102,10 @@ export default function AdminOrdersPage() {
     event.preventDefault();
     if (!activeOrder || saving) return;
     setFormError(null);
-    if (!vpnLink.trim()) {
+    if (accessMethod === 'app' && !handoffConfirmed) {
+      setFormError('Confirm the tested, authorized app login was delivered separately.'); return;
+    }
+    if (accessMethod === 'link' && !vpnLink.trim()) {
       setFormError('Paste the VPN link you will send to the customer.');
       return;
     }
@@ -104,7 +115,7 @@ export default function AdminOrdersPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'same-origin',
-        body: JSON.stringify({ vpn_link: vpnLink, start_date: startDate, due_date: dueDate }),
+        body: JSON.stringify({ vpn_link: accessMethod === 'app' ? '' : vpnLink, supplier_id: supplierId, access_method: accessMethod, manual_handoff_confirmed: handoffConfirmed, start_date: startDate, due_date: dueDate }),
       });
       if (response.status === 401) {
         router.replace('/admin/login/');
@@ -195,6 +206,7 @@ export default function AdminOrdersPage() {
                         <p className="text-[13px] font-semibold text-white">{order.plan_name}</p>
                         <p className="text-[11.5px] text-white/35">
                           {order.plan_code || order.id.slice(0, 8)}
+                          {findSupplier(order.supplier_id) && <span className="block text-orange-300">{findSupplier(order.supplier_id)?.name}</span>}
                         </p>
                       </td>
                       <td className="px-4 py-3.5 text-[12.5px] text-white/70">{order.email}</td>
@@ -253,7 +265,11 @@ export default function AdminOrdersPage() {
               <p className="text-[13px] font-semibold text-white">{activeOrder.plan_name}</p>
               <p className="text-[11.5px] text-white/40">{activeOrder.email}</p>
             </div>
-            <Field label="VPN link" hint="The access link you send to the customer.">
+            <SupplierPicker supplierId={supplierId} method={accessMethod} onChange={(id, method) => {setSupplierId(id); setAccessMethod(method); setHandoffConfirmed(false);}}/>
+            {accessMethod === 'app' ? <div className="rounded-xl border border-amber-400/20 p-3 text-xs leading-5 text-white/70">
+              Deliver the individual app credentials securely outside STEA. No passwords or PINs are stored by this form.
+              <label className="mt-3 flex items-start gap-2"><input type="checkbox" checked={handoffConfirmed} onChange={e => setHandoffConfirmed(e.target.checked)}/>I verified resale permission, tested the account and delivered the login separately. Marking fulfilled will remove any old link from this order.</label>
+            </div> : <Field label="VPN link" hint="The access link you send to the customer.">
               <textarea
                 value={vpnLink}
                 onChange={(event) => setVpnLink(event.target.value)}
@@ -262,7 +278,7 @@ export default function AdminOrdersPage() {
                 required
                 className={`${inputClass} resize-y font-mono text-[12px]`}
               />
-            </Field>
+            </Field>}
             <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
               <Field label="Start date">
                 <input

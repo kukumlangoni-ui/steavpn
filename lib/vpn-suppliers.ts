@@ -1,0 +1,95 @@
+// Public supplier information only. No login credentials, PINs or access URLs.
+export type AccessMethod = 'link' | 'app';
+export type SupplierStatus = 'test-only' | 'awaiting-quote' | 'on-hold';
+export interface VpnSupplier {
+  id: string;
+  name: string;
+  platforms: readonly string[];
+  methods: readonly AccessMethod[];
+  status: SupplierStatus;
+  cost: string;
+  bandwidth: string;
+  notes: string;
+  portal: string;
+  download?: string;
+}
+
+export const VPN_SUPPLIERS: readonly VpnSupplier[] = [
+  { id: 'climax', name: 'Climax VPN', platforms: ['Android'], methods: ['app'], status: 'test-only',
+    cost: '30 free test accounts; $15 / 30 monthly accounts thereafter (quoted public pack)',
+    bandwidth: 'Retail unlimited; partner allowance to confirm',
+    notes: 'Test the individual account and obtain resale confirmation before delivering. iOS, macOS and Windows are not confirmed released.',
+    portal: 'https://partner.climaxvpn.com/', download: 'https://climaxvpn.com/' },
+  { id: 'enova', name: 'EnovaVPN', platforms: ['Android', 'iOS', 'Windows', 'macOS', 'Android TV'], methods: ['app'], status: 'awaiting-quote',
+    cost: 'Quote pending; provider advertises pay-after-sale',
+    bandwidth: 'Unlimited paid plans advertised; reseller limits to confirm',
+    notes: '10 simultaneous connections advertised; other page claims unlimited. Confirm PIN terms, device limits, API and permitted markets.',
+    portal: 'https://www.enovavpn.com/vpn-reseller', download: 'https://www.enovavpn.com/download' },
+  { id: 'artemida', name: 'Artemida VPN', platforms: ['Android', 'iOS', 'Windows', 'macOS', 'Linux'], methods: ['link'], status: 'awaiting-quote',
+    cost: '120 RUB / 30 days (2 devices); 110 RUB for 1 device', bandwidth: 'Unlimited key option in public API',
+    notes: 'API balance minimum and permitted regions not confirmed. Retail accounts cannot be resold; use authorized partner keys.',
+    portal: 'https://artemida.cc/own-vpn' },
+  { id: 'hiddifysales', name: 'HiddifySales', platforms: ['Compatible subscription clients'], methods: ['link'], status: 'awaiting-quote',
+    cost: 'Partner quote pending', bandwidth: 'Unlimited not confirmed', notes: 'Individual subscription URLs; API renewal supports same link.',
+    portal: 'https://hiddifysales.com/en/partners' },
+  { id: 'royalnetwork', name: 'RoyalNetwork', platforms: ['Compatible subscription clients'], methods: ['link'], status: 'awaiting-quote',
+    cost: 'Partner rate and minimum pending', bandwidth: 'Unlimited plans advertised', notes: 'Trial signup failed; official support inquiry sent.',
+    portal: 'https://royalnet.work/plans' },
+  { id: 'lumeraya', name: 'Lumeraya', platforms: ['Compatible subscription clients'], methods: ['link'], status: 'awaiting-quote',
+    cost: 'Wholesale pack quote pending', bandwidth: 'Unlimited paid tier advertised', notes: 'Free trial not activated; confirm on-demand resale.',
+    portal: 'https://lumeraya.com/partners' },
+  { id: 'lumsub', name: 'LumSub', platforms: ['Clash / Mihomo', 'Hiddify', 'Shadowrocket'], methods: ['link'], status: 'on-hold',
+    cost: '$50 opening balance; quote pending', bandwidth: 'Allowance or usage-based', notes: 'Individual links available, but capped data and deposit do not meet current requirements.',
+    portal: 'https://lumsub.com/partners.html' },
+  { id: 'worldvpn', name: 'WorldVPN', platforms: ['Android', 'iOS', 'Windows', 'macOS', 'Linux'], methods: ['app'], status: 'on-hold',
+    cost: '$1/month per customer; $100 for 100 PINs', bandwidth: 'Unlimited paid reseller plan; 3 simultaneous connections',
+    notes: 'Founder tested free Mac app successfully. Hold until affordable bulk purchase; REST API later.',
+    portal: 'https://worldvpn.net/become-a-vpn-reseller', download: 'https://worldvpn.net/download-vpn-application' },
+  { id: 'vox', name: 'Vox VPN', platforms: ['Compatible VPN clients'], methods: ['link'], status: 'awaiting-quote',
+    cost: '$1.49/month; $25 opening credit', bandwidth: 'Unlimited advertised; 5 devices',
+    notes: 'API configs; ready-made app/branding and exact supported clients must be confirmed.',
+    portal: 'https://vox-vpn.com/white-label-vpn' },
+  { id: 'vpnresellers', name: 'VPNresellers', platforms: ['Android', 'Windows', 'macOS', 'Android TV'], methods: ['app', 'link'], status: 'on-hold',
+    cost: '$1.99/month; $25 opening credit', bandwidth: 'Unlimited advertised',
+    notes: 'No free demo; iOS partner access and link compatibility need confirmation.',
+    portal: 'https://www.vpnresellers.com/', download: 'https://www.vpnresellers.com/' },
+  { id: 'resellvpn', name: 'Resell VPN', platforms: ['Android', 'Windows', 'macOS', 'Android TV'], methods: ['app', 'link'], status: 'on-hold',
+    cost: '$1.75/month; $20 opening credit', bandwidth: 'Unlimited advertised; up to 10 devices',
+    notes: 'iOS native app pending; verify live trial before any purchase.',
+    portal: 'https://resellvpn.com/', download: 'https://resellvpn.com/' },
+  { id: 'vpnhood', name: 'VpnHood!', platforms: ['Android', 'iOS', 'Windows', 'macOS', 'Android TV'], methods: ['app'], status: 'on-hold',
+    cost: '$2/month; $200 opening credit', bandwidth: 'Partner allowance to confirm',
+    notes: 'No current deposit budget; app code delivery, WHMCS optional.',
+    portal: 'https://www.vpnhood.com/reseller/partner/', download: 'https://www.vpnhood.com/' },
+  { id: 'vitamindata', name: 'VitaminDATA', platforms: ['Compatible subscription clients'], methods: ['link'], status: 'on-hold',
+    cost: 'From $1.50 / 100 GB', bandwidth: 'Capped', notes: 'Free trial activated; founder rejected bandwidth-limited paid plans.',
+    portal: 'https://vitamindata.net/reseller' },
+  { id: 'purevpn', name: 'PureVPN', platforms: ['Partner devices pending'], methods: [], status: 'awaiting-quote',
+    cost: 'Quote pending', bandwidth: 'Partner terms pending', notes: 'Private-label inquiry sent. Do not allocate until partner access and price are confirmed.',
+    portal: 'https://www.purevpn.com/' },
+  { id: 'keepsolid', name: 'KeepSolid', platforms: ['Partner devices pending'], methods: [], status: 'awaiting-quote',
+    cost: 'Quote pending', bandwidth: 'Partner terms pending', notes: 'OEM SDK and commercial arrangement inquiry sent.',
+    portal: 'https://www.keepsolid.com/' },
+  { id: 'adguard', name: 'AdGuard VPN', platforms: ['Partner devices pending'], methods: [], status: 'awaiting-quote',
+    cost: 'Quote pending', bandwidth: 'Partner terms pending', notes: 'SDK and reseller inquiry sent; free-tier sponsorship not confirmed.',
+    portal: 'https://adguard-vpn.com/' },
+  { id: 'octohide', name: 'Octohide', platforms: ['Partner devices pending'], methods: [], status: 'awaiting-quote',
+    cost: 'Quote pending', bandwidth: 'Partner terms pending', notes: 'Ad-funded partnership inquiry sent; no authorized STEA access yet.',
+    portal: 'https://octohide.com/' },
+  { id: 'vpnsuper', name: 'VPN Super', platforms: ['Partner devices pending'], methods: [], status: 'awaiting-quote',
+    cost: 'Quote pending', bandwidth: 'Partner terms pending', notes: 'Ad-supported collaboration inquiry sent; no authorized STEA access yet.',
+    portal: 'https://www.superunlimited.com/' },
+  { id: 'manual', name: 'Other authorized supplier', platforms: ['Confirm with supplier'], methods: ['link', 'app'], status: 'awaiting-quote',
+    cost: 'Confirm before purchase', bandwidth: 'Confirm', notes: 'Existing manually sourced access; no retail account sharing.',
+    portal: '' },
+];
+
+export function findSupplier(id: string | null | undefined): VpnSupplier | undefined {
+  return VPN_SUPPLIERS.find((supplier) => supplier.id === id);
+}
+export function validSupplierMethod(id: string | null, method: AccessMethod): boolean {
+  return (method === 'link' && !id) || Boolean(findSupplier(id)?.methods.includes(method));
+}
+export function accessLabel(method: AccessMethod | null | undefined): string {
+  return method === 'app' ? 'App login (manual handoff)' : 'Subscription link';
+}

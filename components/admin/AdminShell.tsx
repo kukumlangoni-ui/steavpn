@@ -11,6 +11,7 @@ import {
   LogOut,
   Settings,
   ShoppingBag,
+  Network,
   Users,
 } from 'lucide-react';
 import { CardsSkeleton, TableSkeleton } from '@/components/admin/ui';
@@ -27,6 +28,7 @@ const NAV = [
   { href: '/admin/dashboard/', label: 'Overview', icon: LayoutDashboard },
   { href: '/admin/customers/', label: 'Customers', icon: Users },
   { href: '/admin/orders/', label: 'Orders', icon: ShoppingBag },
+  { href: '/admin/suppliers/', label: 'Suppliers', icon: Network },
   { href: '/admin/reminders/', label: 'Reminders', icon: Bell },
   { href: '/admin/settings/', label: 'Settings', icon: Settings },
 ];
