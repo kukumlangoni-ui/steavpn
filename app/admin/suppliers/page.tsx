@@ -22,7 +22,7 @@ export default function SuppliersPage() {
     </div>
     <div className="grid gap-4 lg:grid-cols-2">
       {filtered.map(s => <article key={s.id} className="rounded-2xl border border-white/10 bg-[#121214] p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg font-bold">{s.name}</h2><span className="rounded-full border border-white/10 px-2 py-1 text-xs text-amber-300">{s.status}</span></div>
+        <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg font-bold text-white">{s.name}</h2><span className="rounded-full border border-white/10 px-2 py-1 text-xs text-amber-300">{s.status}</span></div>
         <p className="mt-3 text-sm text-white/75">{s.cost}</p>
         <p className="mt-2 text-xs text-white/55">{s.platforms.join(' · ')}</p>
         <p className="mt-2 text-xs text-white/55">{s.methods.length ? s.methods.map(accessLabel).join(' · ') : 'Research only — not selectable'}</p>
