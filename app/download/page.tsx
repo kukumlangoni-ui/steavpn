@@ -1,20 +1,21 @@
 'use client';
 
+import LocalizedText from '@/components/i18n/LocalizedText';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { Smartphone, Laptop, Monitor, Download, ArrowRight } from 'lucide-react';
 import { useTranslation } from '@/lib/i18n/I18nProvider';
 
 export default function DownloadPage() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
 
   const setupPortal = 'https://sites.stea.africa/';
   const platforms = [
     { icon: Smartphone, name: 'iOS', desc: 'iPhone & iPad', href: setupPortal },
-    { icon: Smartphone, name: 'Android', desc: 'All Android devices', href: setupPortal },
-    { icon: Laptop, name: 'macOS', desc: 'Apple Silicon Macs', href: setupPortal },
+    { icon: Smartphone, name: 'Android', desc: locale==='zh-CN'?'全部 Android 设备':'All Android devices', href: setupPortal },
+    { icon: Laptop, name: 'macOS', desc: locale==='zh-CN'?'Apple 芯片 Mac':'Apple Silicon Macs', href: setupPortal },
     { icon: Monitor, name: 'Windows', desc: 'Windows 10/11', href: setupPortal },
-    { icon: Monitor, name: 'Linux', desc: 'All distributions', href: setupPortal },
+    { icon: Monitor, name: 'Linux', desc: locale==='zh-CN'?'全部发行版':'All distributions', href: setupPortal },
   ];
 
   return (
@@ -37,10 +38,10 @@ export default function DownloadPage() {
             {t.nav.download}
           </div>
           <h1 className="text-[30px] sm:text-[36px] md:text-[44px] font-bold tracking-tight text-stea-text-primary mb-3">
-            Choose your device
+            <LocalizedText en={"Choose your device"} zh={"选择您的设备"} />
           </h1>
           <p className="text-[15px] md:text-[17px] text-stea-text-secondary max-w-2xl mx-auto">
-            Download the recommended client and follow the step-by-step setup guide.
+            <LocalizedText en={"Download the recommended client and follow the step-by-step setup guide."} zh={"下载推荐的客户端，按照步骤完成设置。"} />
           </p>
         </motion.div>
 
@@ -89,7 +90,7 @@ export default function DownloadPage() {
             href="/pricing"
             className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-stea-primary text-white text-[14px] font-semibold shadow-stea-sm hover:bg-stea-primary-hover transition-all"
           >
-            View Plans
+            <LocalizedText en={"View Plans"} zh={"查看套餐"} />
             <ArrowRight size={15} />
           </Link>
         </motion.div>

@@ -24,9 +24,9 @@ export const PLANS:readonly PublicPlan[]=[
  manual({id:'enterprise-yearly',title:'1 Year Enterprise',zhTitle:'年度企业版',group:'yearly',allowance:'capped',dataGb:1000,dataPeriod:'monthly',days:365,priceCny:149.99,productId:'pdt_0NtRkOEXa96GfUQjuzSlu'}),
  // Current one-time checkout is preserved; expiry is not independently verified.
  manual({id:'data-saver',title:'Data Saver',zhTitle:'一次性流量包',group:'one-time',allowance:'one-time',dataGb:1000,dataPeriod:'total',priceCny:69.99,productId:'pdt_0NtRkVcaScqUss5ZVHNXm'}),
- ...([[7,7.99],[30,17.99],[60,31.99],[90,44.99]] as const).map(([days,priceCny])=>coming({id:`unlimited-link-${days}`,title:`Unlimited Link · ${days} days`,zhTitle:`不限量订阅 · ${days}天`,group:'unlimited-link',allowance:'unlimited',connection:'link',days,priceCny,estimate:true,devices:2,platforms:['android','ios','windows','mac','linux']})),
- ...([[30,19.99],[90,54.99],[180,99.99],[365,179.99]] as const).map(([days,priceCny])=>coming({id:`unlimited-app-${days}`,title:`Unlimited App · ${days} days`,zhTitle:`不限量应用 · ${days}天`,group:'unlimited-app',allowance:'unlimited',connection:'app',days,priceCny,estimate:true,devices:10,platforms:['android','windows','mac','tv']})),
- coming({id:'flex-data',title:'No-expiry data packs',zhTitle:'无到期日流量包',group:'flex-data',allowance:'one-time',connection:'unconfirmed'}),
+ ...([[7,7.99],[30,17.99],[60,31.99],[90,44.99]] as const).map(([days,priceCny])=>coming({id:`unlimited-link-${days}`,title:`${days}-day VPN · Setup link`,zhTitle:`${days} 天 VPN · 设置链接`,group:'unlimited-link',allowance:'unlimited',connection:'link',days,priceCny,estimate:true,devices:2,platforms:['android','ios','windows','mac','linux']})),
+ ...([[30,19.99],[90,54.99],[180,99.99],[365,179.99]] as const).map(([days,priceCny])=>coming({id:`unlimited-app-${days}`,title:`${days}-day VPN · App login`,zhTitle:`${days} 天 VPN · 应用登录`,group:'unlimited-app',allowance:'unlimited',connection:'app',days,priceCny,estimate:true,devices:10,platforms:['android','windows','mac','tv']})),
+ coming({id:'flex-data',title:'No-expiry data (coming soon)',zhTitle:'无到期日流量（即将推出）',group:'flex-data',allowance:'one-time',connection:'unconfirmed'}),
 ];
 export const DEVICES:readonly Device[]=['android','ios','windows','mac','linux','tv','other'];
 export const CONNECTIONS:readonly Connection[]=['app','link','either'];

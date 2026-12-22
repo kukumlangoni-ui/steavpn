@@ -1,5 +1,8 @@
 'use client';
 
+import {useTranslation} from '@/lib/i18n/I18nProvider';
+import {localizeMessage} from '@/lib/i18n/uiMessages';
+import LocalizedText from '@/components/i18n/LocalizedText';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -53,9 +56,10 @@ function parseDate(value: string): Date | null {
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-function formatDate(value: string): string {
+function formatDate(value: string, locale = "en"): string {
   const date = parseDate(value);
   if (!date) return '—';
+  if (locale === "zh-CN") return `${date.getUTCFullYear()}年${date.getUTCMonth()+1}月${date.getUTCDate()}日`;
   return `${MONTHS[date.getUTCMonth()]} ${date.getUTCDate()}, ${date.getUTCFullYear()}`;
 }
 
@@ -125,7 +129,7 @@ function planDetails(order: ApiOrder): PlanDetail {
   return { dataLimit: '—', days: 30 };
 }
 
-function expiryInfo(order: ApiOrder): { label: string; detail: string } {
+function expiryInfo(order: ApiOrder, locale: string): { label: string; detail: string } {
   if (order.due_date) {
     const due = parseDate(order.due_date);
     if (due) {
@@ -133,17 +137,17 @@ function expiryInfo(order: ApiOrder): { label: string; detail: string } {
       return {
         label:
           daysLeft > 0
-            ? `Expires on ${formatDate(order.due_date)}`
-            : `Expired on ${formatDate(order.due_date)}`,
+            ? locale === "zh-CN" ? `${formatDate(order.due_date, locale)}到期` : `Expires on ${formatDate(order.due_date)}`
+            : locale === "zh-CN" ? `已于${formatDate(order.due_date, locale)}到期` : `Expired on ${formatDate(order.due_date)}`,
         detail:
           daysLeft > 0
-            ? `${daysLeft} day${daysLeft === 1 ? '' : 's'} remaining`
-            : 'Renew to restore access',
+            ? locale === "zh-CN" ? `剩余 ${daysLeft} 天` : `${daysLeft} day${daysLeft === 1 ? '' : 's'} remaining`
+            : locale === 'zh-CN' ? '续订以恢复访问' : 'Renew to restore access',
       };
     }
   }
   const { days } = planDetails(order);
-  if (days === null) return { label: 'Validity to confirm', detail: 'One-time data pack; check delivery terms' };
+  if (days === null) return { label: locale === 'zh-CN' ? '有效期待确认' : 'Validity to confirm', detail: locale === 'zh-CN' ? '一次性流量包，请查看交付条款' : 'One-time data pack; check delivery terms' };
   const start = parseDate(order.created_at);
   if (!start) return { label: '—', detail: '' };
   const expiry = new Date(start.getTime() + days * 86400000);
@@ -151,14 +155,16 @@ function expiryInfo(order: ApiOrder): { label: string; detail: string } {
   return {
     label:
       daysLeft > 0
-        ? `Expires on ${formatDate(expiry.toISOString())}`
-        : 'Expired',
+        ? locale === "zh-CN" ? `${formatDate(expiry.toISOString(), locale)}到期` : `Expires on ${formatDate(expiry.toISOString())}`
+        : locale === 'zh-CN' ? '已到期' : 'Expired',
     detail:
-      daysLeft > 0 ? `${daysLeft} day${daysLeft === 1 ? '' : 's'} remaining` : 'Renew to restore access',
+      daysLeft > 0 ? locale === "zh-CN" ? `剩余 ${daysLeft} 天` : `${daysLeft} day${daysLeft === 1 ? '' : 's'} remaining` : locale === 'zh-CN' ? '续订以恢复访问' : 'Renew to restore access',
   };
 }
 
 export default function DashboardPage() {
+  const {locale} = useTranslation();
+  const dataLabel = (value: string) => locale === "zh-CN" ? value.replace("/month", "/月").replace("One-Time", "一次性") : value;
   const router = useRouter();
   const [booted, setBooted] = useState(false);
   const [user, setUser] = useState<SessionUser | null>(null);
@@ -359,7 +365,7 @@ export default function DashboardPage() {
   const activeDetails = activePlan ? planDetails(activePlan) : null;
   const activeStatus = activePlan ? planStatusOf(activePlan) : null;
   const pendingHandoff = Boolean(manualApp && activePlan && !hasDeliveredAccess(activePlan) && activeStatus !== 'Expired');
-  const activeExpiry = activePlan ? expiryInfo(activePlan) : null;
+  const activeExpiry = activePlan ? expiryInfo(activePlan, locale) : null;
   const activeAccess = customerPlan?.supplier_id || customerPlan?.access_method === 'app'
     ? (hasDeliveredAccess(customerPlan) && planStatusOf(customerPlan) !== 'Expired' ? 1 : 0)
     : orders.filter(o => hasDeliveredAccess(o) && planStatusOf(o) !== 'Expired').length;
@@ -370,7 +376,7 @@ export default function DashboardPage() {
         <div className="relative">
           <header>
             <h1 className="text-[26px] font-extrabold tracking-tight text-white sm:text-[30px]">
-              Dashboard
+              <LocalizedText en={"Dashboard"} zh={"控制面板"} />
             </h1>
             <p className="mt-1 flex items-center gap-1.5 text-[12.5px] text-white/45">
               <UserCircle size={13} aria-hidden />
@@ -394,21 +400,21 @@ export default function DashboardPage() {
               <div className="flex items-center gap-2 text-white/40">
                 <ShieldCheck size={14} aria-hidden />
                 <span className="text-[10.5px] font-bold uppercase tracking-[0.12em]">
-                  Active Plans
+                  <LocalizedText en={"Active Plans"} zh={"有效套餐"} />
                 </span>
               </div>
               <p className="mt-2 text-[26px] font-extrabold leading-none text-white">
                 {activeAccess}
               </p>
               <p className="mt-1.5 text-[11.5px] leading-4 text-white/40">
-                {activeAccess > 0 ? 'Currently active' : 'Buy a plan to activate service'}
+                {activeAccess > 0 ? <LocalizedText en={"Currently active"} zh={"当前有效"} /> : <LocalizedText en={"Buy a plan to activate service"} zh={"购买套餐以激活服务"} />}
               </p>
             </div>
             <div className="rounded-2xl border border-white/[0.08] bg-[#151518] p-4 sm:p-5">
               <div className="flex items-center gap-2 text-white/40">
                 <Gauge size={14} aria-hidden />
                 <span className="text-[10.5px] font-bold uppercase tracking-[0.12em]">
-                  Data Limit
+                  <LocalizedText en={"Data Limit"} zh={"流量额度"} />
                 </span>
               </div>
               <p
@@ -418,35 +424,35 @@ export default function DashboardPage() {
                     : 'text-[13px] font-semibold text-white/45'
                 }`}
               >
-                {activeDetails ? activeDetails.dataLimit : 'No data allowance'}
+                {activeDetails ? dataLabel(activeDetails.dataLimit) : <LocalizedText en={"No data allowance"} zh={"暂无流量额度"} />}
               </p>
             </div>
             <div className="rounded-2xl border border-white/[0.08] bg-[#151518] p-4 sm:p-5">
               <div className="flex items-center gap-2 text-white/40">
                 <CalendarClock size={14} aria-hidden />
                 <span className="text-[10.5px] font-bold uppercase tracking-[0.12em]">
-                  Account Status
+                  <LocalizedText en={"Account Status"} zh={"账户状态"} />
                 </span>
               </div>
               <p className="mt-2.5">
                 {activeStatus === 'Active' ? (
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-emerald-300">
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden />
-                    Active
+                    <LocalizedText en={"Active"} zh={"有效"} />
                   </span>
                 ) : pendingHandoff || activeStatus === 'Expiring Soon' ? (
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/25 bg-amber-400/10 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-amber-300">
                     <span className="h-1.5 w-1.5 rounded-full bg-amber-400" aria-hidden />
-                    Expiring Soon
+                    <LocalizedText en={"Expiring Soon"} zh={"即将到期"} />
                   </span>
                 ) : activeStatus === 'Expired' ? (
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-red-400/25 bg-red-400/10 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-red-300">
                     <span className="h-1.5 w-1.5 rounded-full bg-red-400" aria-hidden />
-                    Expired
+                    <LocalizedText en={"Expired"} zh={"已到期"} />
                   </span>
                 ) : (
                   <span className="inline-flex items-center rounded-full border border-white/12 bg-white/[0.045] px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-white/55">
-                    Inactive
+                    <LocalizedText en={"Inactive"} zh={"未激活"} />
                   </span>
                 )}
               </p>
@@ -464,7 +470,7 @@ export default function DashboardPage() {
                 className="flex items-start gap-2 rounded-2xl border border-red-400/25 bg-red-400/10 p-4 text-[13px] text-red-300"
               >
                 <AlertCircle size={15} className="mt-0.5 shrink-0" aria-hidden />
-                {ordersError}
+                {localizeMessage(ordersError, locale)}
               </div>
             ) : activePlan && activeDetails && activeExpiry ? (
               <article className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#151518]/80 p-6 backdrop-blur-xl sm:p-8">
@@ -475,13 +481,13 @@ export default function DashboardPage() {
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="min-w-0">
                     <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-white/40">
-                      {pendingHandoff ? 'Pending plan' : 'Active plan'}
+                      {pendingHandoff ? <LocalizedText en={"Pending plan"} zh={"待激活套餐"} /> : <LocalizedText en={"Active plan"} zh={"有效套餐"} />}
                     </p>
                     <h2 className="mt-1.5 truncate text-[26px] font-extrabold tracking-tight text-white sm:text-[30px]">
                       {activePlan.plan_name}
                     </h2>
                     <p className="mt-1 text-[12.5px] text-white/40">
-                      Started {formatDate(activePlan.created_at)}
+                      <LocalizedText en={"Started"} zh={"开始日期"} /> {formatDate(activePlan.created_at, locale)}
                     </p>
                   </div>
                   <span
@@ -503,7 +509,7 @@ export default function DashboardPage() {
                       }`}
                       aria-hidden
                     />
-                    {pendingHandoff ? 'Pending handoff' : activeStatus}
+                    {pendingHandoff ? <LocalizedText en={"Pending handoff"} zh={"待交付"} /> : localizeMessage(activeStatus || "", locale)}
                   </span>
                 </div>
 
@@ -512,18 +518,18 @@ export default function DashboardPage() {
                     <div className="flex items-center gap-2 text-white/40">
                       <Gauge size={14} aria-hidden />
                       <span className="text-[11px] font-bold uppercase tracking-[0.12em]">
-                        Data limit
+                        <LocalizedText en={"Data limit"} zh={"流量额度"} />
                       </span>
                     </div>
                     <p className="mt-1.5 text-[17px] font-extrabold text-white">
-                      {manualApp ? 'As confirmed with your plan' : activeDetails.dataLimit}
+                      {manualApp ? <LocalizedText en={"As confirmed with your plan"} zh={"以确认的套餐为准"} /> : dataLabel(activeDetails.dataLimit)}
                     </p>
                   </div>
                   <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4">
                     <div className="flex items-center gap-2 text-white/40">
                       <CalendarClock size={14} aria-hidden />
                       <span className="text-[11px] font-bold uppercase tracking-[0.12em]">
-                        Expiry
+                        <LocalizedText en={"Expiry"} zh={"有效期"} />
                       </span>
                     </div>
                     <p className="mt-1.5 text-[17px] font-extrabold text-white">
@@ -536,14 +542,14 @@ export default function DashboardPage() {
                 </div>
 
                 {manualApp ? <div className="mt-6 rounded-2xl border border-white/10 bg-black/30 p-4">
-                  <p className="font-bold text-white">VPN app access</p>
-                  {activeStatus === 'Expired' || activePlan.status.toLowerCase() === 'expired' ? <p className="mt-2 text-sm text-white/60">Renew your plan before reconnecting.</p> : !hasDeliveredAccess(activePlan) ? <p className="mt-2 text-sm text-white/60">Your app login has not been delivered yet. Contact STEA VPN support for an update.</p> : <>
-                    <p className="mt-2 text-sm leading-6 text-white/65">Download the assigned VPN app and use the individual login or PIN supplied separately by STEA VPN. Do not share your login with anyone.</p>
-                    {activeApp && <a href={activeApp.url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-2 rounded-xl bg-[#E88A1E] px-4 py-3 text-sm font-bold text-white">Download {activeApp.name} <ExternalLink size={14}/></a>}
+                  <p className="font-bold text-white"><LocalizedText en={"VPN app access"} zh={"VPN 应用访问"} /></p>
+                  {activeStatus === 'Expired' || activePlan.status.toLowerCase() === 'expired' ? <p className="mt-2 text-sm text-white/60"><LocalizedText en={"Renew your plan before reconnecting."} zh={"请续订套餐后重新连接。"} /></p> : !hasDeliveredAccess(activePlan) ? <p className="mt-2 text-sm text-white/60"><LocalizedText en={"Your app login has not been delivered yet. Contact STEA VPN support for an update."} zh={"您的应用登录信息尚未交付，请联系 STEA VPN 客服查询进度。"} /></p> : <>
+                    <p className="mt-2 text-sm leading-6 text-white/65"><LocalizedText en={"Download the assigned VPN app and use the individual login or PIN supplied separately by STEA VPN. Do not share your login with anyone."} zh={"下载指定的 VPN 应用，使用 STEA VPN 单独提供的登录信息或 PIN 码。请勿与他人共享登录信息。"} /></p>
+                    {activeApp && <a href={activeApp.url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-2 rounded-xl bg-[#E88A1E] px-4 py-3 text-sm font-bold text-white"><LocalizedText en={"Download"} zh={"下载"} /> {activeApp.name} <ExternalLink size={14}/></a>}
                   </>}
                 </div> : activePlan.vpn_link ? <div className="mt-6">
                   <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-white/40">
-                    VPN access link
+                    <LocalizedText en={"VPN access link"} zh={"VPN 访问链接"} />
                   </p>
                   <div className="mt-2 flex items-center gap-2 rounded-2xl border border-white/10 bg-black/30 px-3.5 py-2.5">
                     <code className="min-w-0 flex-1 truncate font-mono text-[12.5px] text-white/65">
@@ -552,18 +558,18 @@ export default function DashboardPage() {
                     <button
                       type="button"
                       onClick={() => void copyVpnLink(activePlan)}
-                      aria-label="Copy VPN access link"
+                      aria-label={locale === "zh-CN" ? "复制 VPN 访问链接" : "Copy VPN access link"}
                       className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.05] px-3 text-[12.5px] font-bold text-white/75 transition-colors hover:border-[#E88A1E]/40 hover:text-[#E88A1E]"
                     >
                       {copiedId === activePlan.id ? (
                         <>
                           <Check size={13} className="text-emerald-400" aria-hidden />
-                          Copied
+                          <LocalizedText en={"Copied"} zh={"已复制"} />
                         </>
                       ) : (
                         <>
                           <Copy size={13} aria-hidden />
-                          Copy link
+                          <LocalizedText en={"Copy link"} zh={"复制链接"} />
                         </>
                       )}
                     </button>
@@ -575,28 +581,27 @@ export default function DashboardPage() {
                       rel="noopener noreferrer"
                       className="inline-flex h-11 items-center gap-1.5 rounded-xl bg-[#E88A1E] px-5 text-[13.5px] font-bold text-white transition-all hover:bg-[#D07A16]"
                     >
-                      Open VPN Access
+                      <LocalizedText en={"Open VPN Access"} zh={"打开 VPN 访问"} />
                       <ExternalLink size={14} aria-hidden />
                     </a>
                   </div>
-                </div> : <p className="mt-6 text-sm text-white/60">Your VPN access link has not been delivered yet.</p>}
+                </div> : <p className="mt-6 text-sm text-white/60"><LocalizedText en={"Your VPN access link has not been delivered yet."} zh={"您的 VPN 访问链接尚未交付。"} /></p>}
               </article>
             ) : (
               <article className="rounded-3xl border border-white/10 bg-[#151518]/80 p-10 text-center backdrop-blur-xl">
                 <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-white/45">
                   <Package size={22} aria-hidden />
                 </div>
-                <h2 className="mt-4 text-[18px] font-bold text-white">No active plan found</h2>
+                <h2 className="mt-4 text-[18px] font-bold text-white"><LocalizedText en={"No active plan found"} zh={"未找到有效套餐"} /></h2>
                 <p className="mx-auto mt-1.5 max-w-md text-[13px] leading-5 text-white/50">
-                  No active plan found for this account. Please contact support so we can set up
-                  your VPN access.
+                  <LocalizedText en={"No active plan found for this account. Please contact support so we can set up your VPN access."} zh={"此账户暂无有效套餐，请联系客服开通 VPN 服务。"} />
                 </p>
                 <Link
                   href="/pricing"
                   className="mt-6 inline-flex h-11 items-center justify-center gap-1.5 rounded-xl bg-[#E88A1E] px-6 text-[13.5px] font-bold text-white transition-all hover:bg-[#D07A16]"
                 >
                   <ShoppingBag size={14} aria-hidden />
-                  Visit the Shop
+                  <LocalizedText en={"Visit the Shop"} zh={"查看套餐"} />
                   <ArrowUpRight size={14} aria-hidden />
                 </Link>
               </article>
@@ -606,14 +611,14 @@ export default function DashboardPage() {
           {orders.length > 0 ? (
             <section className="mt-10">
               <div className="flex items-center justify-between gap-3">
-                <h2 className="text-[18px] font-bold tracking-tight text-white">Order History</h2>
+                <h2 className="text-[18px] font-bold tracking-tight text-white"><LocalizedText en={"Order History"} zh={"订单记录"} /></h2>
                 <button
                   type="button"
                   onClick={() => void loadOrders()}
                   className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-3 text-[12.5px] font-bold text-white/75 transition-colors hover:border-white/25 hover:text-white"
                 >
                   <RefreshCw size={13} className={ordersLoading ? 'animate-spin' : ''} aria-hidden />
-                  Refresh
+                  <LocalizedText en={"Refresh"} zh={"刷新"} />
                 </button>
               </div>
 
@@ -621,12 +626,12 @@ export default function DashboardPage() {
                 <table className="w-full min-w-[520px] border-collapse text-left">
                   <thead>
                     <tr className="border-b border-white/[0.07] text-[10px] font-bold uppercase tracking-[0.12em] text-white/35">
-                      <th scope="col" className="px-4 py-3 font-bold sm:px-5">Date</th>
-                      <th scope="col" className="px-4 py-3 font-bold sm:px-5">Plan</th>
+                      <th scope="col" className="px-4 py-3 font-bold sm:px-5"><LocalizedText en={"Date"} zh={"日期"} /></th>
+                      <th scope="col" className="px-4 py-3 font-bold sm:px-5"><LocalizedText en={"Plan"} zh={"套餐"} /></th>
                       <th scope="col" className="hidden px-4 py-3 text-right font-bold sm:table-cell sm:px-5">
-                        Amount
+                        <LocalizedText en={"Amount"} zh={"金额"} />
                       </th>
-                      <th scope="col" className="px-4 py-3 text-right font-bold sm:px-5">Status</th>
+                      <th scope="col" className="px-4 py-3 text-right font-bold sm:px-5"><LocalizedText en={"Status"} zh={"状态"} /></th>
                     </tr>
                   </thead>
                   <tbody>
@@ -638,7 +643,7 @@ export default function DashboardPage() {
                           className="border-b border-white/[0.05] transition-colors last:border-0 hover:bg-white/[0.03]"
                         >
                           <td className="whitespace-nowrap px-4 py-3.5 text-[12.5px] text-white/55 sm:px-5">
-                            {formatDate(order.created_at)}
+                            {formatDate(order.created_at, locale)}
                           </td>
                           <td className="px-4 py-3.5 sm:px-5">
                             <p className="text-[13px] font-semibold text-white/85">
@@ -655,7 +660,7 @@ export default function DashboardPage() {
                             <span
                               className={`inline-block whitespace-nowrap rounded-full border px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide ${badge.className}`}
                             >
-                              {badge.label}
+                              {localizeMessage(badge.label, locale)}
                             </span>
                           </td>
                         </tr>

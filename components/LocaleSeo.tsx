@@ -104,7 +104,12 @@ const PAGES: Record<string, SeoRecord> = {
       'zh-CN': 'STEA VPN 在 Windows、macOS、Android、iPhone/iPad、Linux 上的设置指南。',
     },
   },
-  // Device-specific guides have their own static metadata.
+  // Preserve unique static canonicals while translating browser metadata.
+  '/guide/ios': {title:{en:'How to Set Up STEA VPN on iPhone & iPad','zh-CN':'iPhone 与 iPad VPN 设置指南'},description:{en:'Install Clash Lite from the App Store, add your STEA VPN subscription link, and connect on iPhone or iPad.','zh-CN':'在 App Store 安装 Clash Lite，添加 STEA VPN 设置链接，在 iPhone 或 iPad 上连接。'}},
+  '/guide/android': {title:{en:'How to Set Up STEA VPN on Android','zh-CN':'安卓 VPN 设置指南'},description:{en:'Download FlClash, import your STEA VPN subscription link, and connect securely from your Android phone.','zh-CN':'下载 FlClash，导入 STEA VPN 设置链接，并按照安卓设备指南连接。'}},
+  '/guide/windows': {title:{en:'How to Set Up STEA VPN on Windows','zh-CN':'Windows VPN 设置指南'},description:{en:'Install Clash Verge Rev on Windows, import your STEA VPN subscription link, and connect with Tun Mode.','zh-CN':'在 Windows 安装 Clash Verge Rev，导入 STEA VPN 设置链接，打开 Tun 模式并连接。'}},
+  '/guide/macos': {title:{en:'How to Set Up STEA VPN on macOS','zh-CN':'Mac VPN 设置指南'},description:{en:'Install Clash Verge Rev on macOS, import your STEA VPN subscription link, and turn on Tun Mode.','zh-CN':'在 Mac 安装 Clash Verge Rev，导入 STEA VPN 设置链接，并打开 Tun 模式。'}},
+  '/guide/linux': {title:{en:'How to Set Up STEA VPN on Linux','zh-CN':'Linux VPN 设置指南'},description:{en:'Install Clash Verge Rev on Linux from the deb, rpm, or AppImage package, import your STEA subscription, and connect.','zh-CN':'使用 deb、rpm 或 AppImage 安装 Clash Verge Rev，导入 STEA VPN 设置链接并连接。'}},
   '/faq': {
     title: {
       en: 'FAQ',
@@ -225,8 +230,14 @@ export default function LocaleSeo() {
     // 2. Page-specific SEO
     const meta = getPageMeta(pathname || '/');
     document.querySelectorAll('script[id^="stea-seo-ld-"]').forEach(x=>x.remove());
-    // Private and device-specific routes keep their own static metadata.
-    if (!meta) return;
+    // Private routes retain their static noindex directives and canonical.
+    if (!meta) {
+      const clean=(pathname||'/').replace(/\/+$/,'')||'/';
+      const titles:Record<string,[string,string]>={'/login':['Sign In','登录'],'/register':['Create Account','创建账户'],'/reset-password':['Reset password','重置密码'],'/change-password':['Change password','修改密码'],'/dashboard':['Dashboard','客户控制面板'],'/admin':['Admin','管理后台'],'/success':['Payment status','付款状态'],'/checkout':['Checkout','结账'],'/trial':['Free Trial','免费试用']};
+      const key=Object.keys(titles).find(k=>clean===k||clean.startsWith(k+'/'));
+      if(key)document.title=titles[key][l==='zh-CN'?1:0]+' · '+BRAND;
+      return;
+    }
     const [matchedPath, seo] = meta;
     const url = canonicalUrl(matchedPath);
 

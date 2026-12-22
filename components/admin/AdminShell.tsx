@@ -1,4 +1,6 @@
 'use client';
+import LanguageToggle from '@/components/admin/LanguageToggle';
+import {useAdminT} from '@/lib/admin/i18n';
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -42,6 +44,7 @@ export default function AdminShell({
   description?: string;
   children: React.ReactNode;
 }) {
+  const tr=useAdminT();
   const router = useRouter();
   const pathname = usePathname() ?? '';
   const [ready, setReady] = useState(adminVerifiedThisSession);
@@ -114,7 +117,7 @@ export default function AdminShell({
             }
           >
             <Icon size={mobile ? 13 : 16} aria-hidden />
-            {item.label}
+            {tr(item.label)}
           </Link>
         );
       })}
@@ -137,11 +140,12 @@ export default function AdminShell({
               STEA <span className="text-[#E88A1E]">VPN</span>
             </p>
             <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/35">
-              Admin Panel
+              {tr("Admin Panel")}
             </p>
           </div>
         </div>
 
+        <div className="px-5 pb-2"><LanguageToggle/></div>
         {navContent(false)}
 
         <div className="space-y-1.5 border-t border-white/[0.07] p-3">
@@ -150,7 +154,7 @@ export default function AdminShell({
             className="flex items-center gap-2 rounded-xl px-3 py-2 text-[12.5px] font-semibold text-white/45 transition-colors hover:bg-white/[0.04] hover:text-white"
           >
             <ArrowLeft size={14} aria-hidden />
-            Back to site
+            {tr("Back to site")}
           </Link>
           <button
             type="button"
@@ -163,7 +167,7 @@ export default function AdminShell({
             ) : (
               <LogOut size={14} aria-hidden />
             )}
-            Log Out
+            {tr("Log Out")}
           </button>
         </div>
       </aside>
@@ -182,14 +186,14 @@ export default function AdminShell({
               STEA <span className="text-[#E88A1E]">VPN</span>
             </span>
             <span className="rounded-full border border-[#F97316]/30 bg-[#F97316]/10 px-2 py-0.5 text-[9.5px] font-extrabold uppercase tracking-[0.12em] text-[#FB923C]">
-              Admin
+              {tr("Admin")}
             </span>
           </Link>
           <button
             type="button"
             onClick={() => void logout()}
             disabled={loggingOut}
-            aria-label="Log out"
+            aria-label={tr("Log out")}
             className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-white/60 transition-colors hover:border-red-400/30 hover:text-red-300 disabled:opacity-60"
           >
             {loggingOut ? (
@@ -199,17 +203,17 @@ export default function AdminShell({
             )}
           </button>
         </div>
-        <div className="px-4 pb-3">{navContent(true)}</div>
+        <div className="flex items-center justify-between gap-2 px-4 pb-2"><LanguageToggle/></div><div className="px-4 pb-3">{navContent(true)}</div>
       </div>
 
       <div className="lg:pl-[260px]">
         <div className="mx-auto w-full max-w-[1200px] px-4 pb-20 pt-6 sm:px-6 lg:px-8 lg:pt-10">
           <header className="mb-8">
             <h1 className="text-[26px] font-extrabold tracking-tight text-white sm:text-[32px]">
-              {title}
+              {tr(title)}
             </h1>
             {description ? (
-              <p className="mt-1.5 max-w-2xl text-[13.5px] leading-6 text-white/45">{description}</p>
+              <p className="mt-1.5 max-w-2xl text-[13.5px] leading-6 text-white/45">{tr(description)}</p>
             ) : null}
           </header>
           {ready ? (

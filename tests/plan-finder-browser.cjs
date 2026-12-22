@@ -38,11 +38,11 @@ const server=http.createServer(async(req,res)=>{
   if(process.env.SCREENSHOT_DIR){await page.locator('#plan-finder').scrollIntoViewIfNeeded();await page.screenshot({path:path.join(process.env.SCREENSHOT_DIR,'finder-home-'+width+'.png')});}
   await finder.getByRole('button',{name:'Continue',exact:true}).click();
   await finder.getByRole('button',{name:'Fine-tune my plan (optional)',exact:true}).click();
-  await finder.getByRole('button',{name:'Subscription link',exact:true}).click();
-  await finder.getByRole('button',{name:'Unlimited data',exact:true}).click();
+  await finder.getByRole('button',{name:'Setup link',exact:true}).click();
+  await finder.getByRole('button',{name:'No data limit',exact:true}).click();
   await finder.getByRole('button',{name:'7 days',exact:true}).click();
   await finder.getByRole('button',{name:'Show my matches',exact:true}).click();
-  await page.waitForURL('**/pricing/?match=1');await page.getByRole('heading',{name:'Unlimited Link · 7 days',exact:true}).waitFor();
+  await page.waitForURL('**/pricing/?match=1');await page.getByRole('heading',{name:'7-day VPN · Setup link',exact:true}).waitFor();
   assert.equal(await page.locator('article[data-plan]').count(),1);
   assert.equal(await page.getByRole('button',{name:'Continue to checkout',exact:true}).count(),0);
   assert.equal(checkoutRequests.length,0);
@@ -50,7 +50,7 @@ const server=http.createServer(async(req,res)=>{
   if(process.env.SCREENSHOT_DIR){await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:path.join(process.env.SCREENSHOT_DIR,'finder-match-'+width+'.png')});}
   await page.getByRole('button',{name:'Browse all plans',exact:true}).click();
   await page.locator('[data-plan="lite-monthly"]').waitFor();
-  await page.getByRole('button',{name:'Yearly',exact:true}).click();
+  await page.getByRole('button',{name:'Yearly plans',exact:true}).click();
   assert.equal(await page.locator('article[data-plan]').count(),3);
   await page.getByRole('button',{name:'All',exact:true}).click();
   assert.equal(await page.locator('article[data-plan]').count(),17);

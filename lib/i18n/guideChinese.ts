@@ -9,6 +9,78 @@ import type { Locale } from './config';
  * URLs, icons, commands or layout.
  */
 
+const currentClientCopy: Record<string, string> = {
+  "Clash Lite is the recommended client for iPhone and iPad. It is available on the App Store and supports subscription links directly.": "Clash Lite 是 iPhone 和 iPad 推荐的客户端，可在 App Store 下载，支持直接导入订阅链接。",
+  "Open the App Store": "打开 App Store",
+  "Open the App Store on your iPhone or iPad. Tap the search icon at the bottom and type \"Clash Lite\".": "在 iPhone 或 iPad 上打开 App Store，点击底部搜索图标，输入“Clash Lite”。",
+  "Install Clash Lite": "安装 Clash Lite",
+  "Tap \"Get\" next to Clash Lite to download and install it. Wait for the install to finish.": "点击 Clash Lite 旁的“获取”进行下载并安装，等待安装完成。",
+  "Open Clash Lite": "打开 Clash Lite",
+  "Find Clash Lite on your home screen and tap to open it. You will see an empty profile list.": "在主屏幕找到 Clash Lite 并打开，您将看到空白的配置列表。",
+  "Add your subscription": "添加订阅",
+  "Tap the \"+\" icon at the top right of the screen. Choose \"Add from URL\". Paste the subscription link we sent you and tap \"Save\".": "点击屏幕右上角“+”，选择“Add from URL”，粘贴我们发送的订阅链接并点击“Save”。",
+  "Activate the profile": "激活配置",
+  "Your subscription now appears in the list. Tap it once to select it. The toggle at the top turns green when connected.": "订阅将出现在列表中，点击选中；连接后顶部开关会变为绿色。",
+  "Allow the VPN connection": "允许 VPN 连接",
+  "iOS will ask permission to add a VPN configuration. Tap \"Allow\" and enter your passcode if prompted. A VPN icon appears at the top of your screen.": "iOS 将请求添加 VPN 配置的权限。点击“允许”，如有提示请输入密码。屏幕顶部会出现 VPN 图标。",
+  "You are connected": "连接成功",
+  "Open Safari or any app. Your traffic is now going through STEA VPN. To disconnect, open Clash Lite and tap the toggle again.": "打开 Safari 或任意应用。网络流量将通过 STEA VPN。如需断开，打开 Clash Lite 再次点击开关。",
+  "FlClash is a modern Clash client for Android. Download the APK directly and install it on your phone.": "FlClash 是 Android 的现代 Clash 客户端，请直接下载 APK 并在手机上安装。",
+  "Download the APK": "下载 APK",
+  "Open the download link on your Android phone in any browser. Tap \"Local Download\" and make sure Android is selected at the top.": "在 Android 手机浏览器打开下载链接，点击“Local Download”，确认顶部选择 Android。",
+  "Open your downloads": "打开下载列表",
+  "Tap the popup details message, or open your browser downloads list, to see the APK that is downloading.": "点击弹出的下载详情，或打开浏览器下载列表，查看正在下载的 APK。",
+  "Wait for the download": "等待下载完成",
+  "Wait until the download finishes completely before you open the file.": "请等待下载完全结束后再打开文件。",
+  "Allow the installation": "允许安装",
+  "When prompted, allow your browser to install unknown apps, then confirm the installation.": "出现提示时，允许浏览器安装未知来源应用，再确认安装。",
+  "Open FlClash": "打开 FlClash",
+  "Open the app and tap \"+\" to add a profile.": "打开应用并点击“+”添加配置。",
+  "Copy your subscription link": "复制订阅链接",
+  "Before this step, copy the subscription link from your STEA dashboard. Then tap the \"URL\" button here.": "先从 STEA 控制面板复制订阅链接，然后点击此处的“URL”按钮。",
+  "Paste the link": "粘贴链接",
+  "After tapping the URL button you will see an empty box. Paste the subscription link into it.": "点击 URL 按钮后会显示空白输入框，将订阅链接粘贴进去。",
+  "Import the profile": "导入配置",
+  "Save the profile. You are now connected to the VPN.": "保存配置，即可连接 VPN。",
+  "Choose a server": "选择服务器",
+  "Open the \"PROX\" menu to choose any server you want. You are already connected to the server you pick there.": "打开“PROX”菜单选择服务器，即可连接所选服务器。",
+  "Clash Verge Rev is the desktop client for Mac. Choose the Apple Silicon (M-series) build for modern Macs, or Intel for older Macs.": "Clash Verge Rev 是 Mac 桌面客户端。较新的 Mac 请选择 Apple Silicon（M 系列）版本，较旧的 Mac 请选择 Intel 版本。",
+  "Download Clash Verge Rev": "下载 Clash Verge Rev",
+  "Open the download page. Choose \"Apple Silicon\" if your Mac has an M-series chip, or \"Intel\" if it is an older Mac. Check About This Mac if unsure.": "打开下载页面。如果 Mac 使用 M 系列芯片，请选择“Apple Silicon”；旧款请选择“Intel”。不确定时请查看“关于本机”。",
+  "Install the app": "安装应用",
+  "Open the downloaded .dmg file and drag Clash Verge Rev into your Applications folder. Eject the disk image afterwards.": "打开下载的 .dmg 文件，将 Clash Verge Rev 拖入“应用程序”文件夹，然后推出磁盘映像。",
+  "Open Clash Verge Rev": "打开 Clash Verge Rev",
+  "Open Launchpad or Finder → Applications, and click Clash Verge Rev. If macOS warns that the app is from an unidentified developer, right-click the app and choose \"Open\".": "打开启动台或访达 → 应用程序，点击 Clash Verge Rev。如果 macOS 提示开发者身份不明，请右键点击应用并选择“打开”。",
+  "Go to Profiles": "进入配置",
+  "In the left sidebar, click \"Profiles\". This is where your subscription will appear.": "点击左侧栏的“Profiles”，您的订阅将在这里显示。",
+  "Click \"New\" at the top right. Choose \"Import from URL\". Paste the subscription link we sent you and click \"Import\".": "点击右上角“New”，选择“Import from URL”，粘贴我们提供的订阅链接并点击“Import”。",
+  "Click on your new profile in the list to activate it. The card highlights when active.": "点击列表中的新配置即可激活，激活后卡片会高亮显示。",
+  "Turn on the proxy": "开启代理",
+  "Go back to \"Home\" in the sidebar. Click the \"Tun Mode\" toggle to turn on system-wide VPN. macOS will ask for your password — enter it.": "返回侧栏的“Home”，点击“Tun Mode”开关启用系统级 VPN。macOS 将要求输入密码。",
+  "The toggle turns green and shows \"Connected\". All your Mac traffic is now going through STEA VPN.": "开关变绿并显示“Connected”，此时 Mac 网络流量将通过 STEA VPN。",
+  "Clash Verge Rev is the desktop client for Windows. Download the x64 installer for most PCs, or ARM64 if you have a Windows on ARM device.": "Clash Verge Rev 是 Windows 桌面客户端。大多数电脑请选择 x64 安装程序，Windows ARM 设备请选择 ARM64。",
+  "Open the download page. Choose the \"x64\" installer if you have a standard Windows PC, or \"ARM64\" if you are not sure check Settings → System → About → System type.": "打开下载页面。普通 Windows 电脑请选择“x64”，ARM 设备请选择“ARM64”。如不确定，请查看设置 → 系统 → 关于 → 系统类型。",
+  "Run the installer": "运行安装程序",
+  "Find the downloaded .exe file in your Downloads folder and double-click it. Windows may show a warning — click \"More info\", then \"Run anyway\".": "在下载文件夹中找到下载的 .exe 文件并双击。Windows 可能显示警告，点击“更多信息”后选择“仍要运行”。",
+  "Follow the installer prompts. Choose the default install location and click \"Install\". The app will launch when finished.": "按照安装提示操作，选择默认安装位置并点击“Install”，完成后应用将启动。",
+  "Go back to \"Home\" in the sidebar. Click the \"Tun Mode\" toggle to turn on system-wide VPN. Windows will ask for permission — click \"Yes\".": "返回侧栏“Home”，点击“Tun Mode”开关启用系统级 VPN。Windows 请求权限时点击“是”。",
+  "The toggle turns green and shows \"Connected\". All your PC traffic is now going through STEA VPN.": "开关变绿并显示“Connected”，此时电脑网络流量将通过 STEA VPN。",
+  "Clash Verge Rev is the desktop client for Linux. It is available as a .deb package for Debian and Ubuntu, an .rpm package for Fedora, and an AppImage for other distributions.": "Clash Verge Rev 是 Linux 桌面客户端。Debian 和 Ubuntu 使用 .deb 安装包，Fedora 使用 .rpm，其他发行版可使用 AppImage。",
+  "Open the download page and choose Linux. Pick the .deb package for Debian or Ubuntu, the .rpm package for Fedora, or the AppImage for other distributions.": "打开下载页面选择 Linux，Debian 或 Ubuntu 请选择 .deb，Fedora 请选择 .rpm，其他发行版请选择 AppImage。",
+  "Debian/Ubuntu: double-click the .deb file, or run sudo apt install ./clash-verge-rev_*.deb in a terminal. Fedora: run sudo dnf install ./clash-verge-rev-*.rpm. AppImage: right-click the file → Properties → Permissions → allow executing, then double-click it.": "Debian/Ubuntu：双击 .deb 文件，或在终端运行 sudo apt install ./clash-verge-rev_*.deb。Fedora：运行 sudo dnf install ./clash-verge-rev-*.rpm。AppImage：右键文件 → 属性 → 权限 → 允许执行，再双击打开。",
+  "Open Clash Verge Rev from your applications menu, or run the AppImage file.": "从应用菜单打开 Clash Verge Rev，或运行 AppImage 文件。",
+  "Go back to \"Home\" in the sidebar. Click the \"Tun Mode\" toggle to turn on system-wide VPN. Linux will ask for your administrator password — enter it.": "返回侧栏“Home”，点击“Tun Mode”开关启用系统级 VPN。Linux 会要求输入管理员密码。",
+  "The toggle turns green and shows \"Connected\". All your Linux traffic is now going through STEA VPN.": "开关变绿并显示“Connected”，此时 Linux 网络流量将通过 STEA VPN。",
+  "Your STEA VPN access is active": "您的 STEA VPN 访问权限已激活",
+  "Your subscription link is copied from the dashboard": "已从控制面板复制订阅链接",
+  "Install from the App Store and add your subscription.": "从 App Store 安装并添加订阅。",
+  "Download the APK and import your subscription link.": "下载 APK 并导入订阅链接。",
+  "Run the EXE installer and turn on Tun Mode.": "运行 EXE 安装程序并开启 Tun Mode。",
+  "Install the DMG and turn on Tun Mode.": "安装 DMG 并开启 Tun Mode。",
+  "Use the deb, rpm, or AppImage package.": "使用 deb、rpm 或 AppImage 安装包。",
+  "Your subscription link and app profile are private VPN credentials. Do not share them with anyone.": "订阅链接和应用配置属于私人 VPN 凭据，请勿与任何人共享。"
+};
+
 const ZH: Record<string, string> = {
   // ---------------------------------------------------------
   // Guide index
@@ -724,7 +796,7 @@ export function localizeGuideText(
   locale: Locale
 ): string {
   if (locale !== 'zh-CN') return value;
-  return ZH[value] || value;
+  return currentClientCopy[value] || ZH[value] || value;
 }
 
 function translateStep<T extends Record<string, any>>(

@@ -14,9 +14,9 @@ export default function HomePage() {
  const router=useRouter(),j=journeyCopy[locale];
  const go=(p:Preferences)=>{try{sessionStorage.setItem('stea-plan-finder',JSON.stringify(p));}catch{}router.push('/pricing/?match=1');};
  const categories=[
-  {Icon:Link2,title:locale==='zh-CN'?'订阅链接':'Subscription link',description:locale==='zh-CN'?'适合使用兼容 VPN 客户端的用户。现有套餐人工交付。':'For compatible VPN clients. Current plans are manually delivered.',current:true},
-  {Icon:Smartphone,title:locale==='zh-CN'?'应用登录':'App-based VPN',description:locale==='zh-CN'?'使用账户登录应用，连接更简单。上线前测试。':'Sign in to a compatible app. Test and validate before launch.',current:false},
-  {Icon:InfinityIcon,title:t.unlimited,description:locale==='zh-CN'?'适合需要更大流量的用户。计划推出不限量套餐。':'For larger data needs. Unlimited plans are planned, not yet on sale.',current:false},
+  {Icon:Link2,title:locale==='zh-CN'?'VPN 设置链接':'VPN with setup link',description:locale==='zh-CN'?'安装兼容 VPN 应用，粘贴私人设置链接后连接。现有套餐人工交付。':'Install a compatible VPN app, paste your private setup link and connect. Current plans are manually delivered.',current:true},
+  {Icon:Smartphone,title:locale==='zh-CN'?'VPN 应用登录':'VPN with app login',description:locale==='zh-CN'?'安装兼容应用，登录后点击连接。上线前测试。':'Install a compatible app, sign in, tap Connect. Test and validate before launch.',current:false},
+  {Icon:InfinityIcon,title:t.unlimited,description:locale==='zh-CN'?'计划在选定套餐有效期内不限流量，尚未出售。':'No data limit during the selected plan period. Planned, not yet on sale.',current:false},
   {Icon:Wallet,title:t.oneTime,description:locale==='zh-CN'?'一次性购买流量，有效期以确认的套餐为准。':'Buy data once, with validity confirmed for the selected plan.',current:true},
  ];
  return <div className="overflow-hidden bg-[#090b12] text-white">

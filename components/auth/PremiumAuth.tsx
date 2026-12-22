@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import {localizeMessage} from '@/lib/i18n/uiMessages';
 import {useTranslation} from '@/lib/i18n/I18nProvider';
 import { AlertCircle, ArrowLeft, Info, Loader2, RefreshCw } from 'lucide-react';
 
@@ -173,9 +174,8 @@ export default function PremiumAuth({ redirectTo = '/dashboard', notice, mode='l
           <p className="mt-2 text-center text-[13px] leading-5 text-white/50">
             {step === 2 ? (
               <>
-                We sent a code to{' '}
-                <span className="font-semibold text-white/80">{email}</span>. It expires in 10
-                minutes.
+                {tr("We sent a code to ", "验证码已发送至 ")}
+                <span className="font-semibold text-white/80">{email}</span>{tr(". It expires in 10 minutes.", "，10 分钟内有效。")}
               </>
             ) : (
               signup?tr('Create an account and verify your email before purchasing.','购买前请创建账户并验证邮箱。'):tr('Enter the email address you use with STEA VPN.','请输入你用于 STEA VPN 的邮箱。')
@@ -185,7 +185,7 @@ export default function PremiumAuth({ redirectTo = '/dashboard', notice, mode='l
           {notice && (
             <div className="mt-4 flex items-start gap-2 rounded-xl border border-[#E88A1E]/25 bg-[#E88A1E]/10 px-3.5 py-2.5 text-[12.5px] leading-5 text-[#F5A54A]">
               <Info size={14} className="mt-0.5 shrink-0" aria-hidden />
-              {notice}
+              {localizeMessage(notice, locale)}
             </div>
           )}
 
@@ -227,7 +227,7 @@ export default function PremiumAuth({ redirectTo = '/dashboard', notice, mode='l
                 {authError && (
                   <p role="alert" className="flex items-start gap-1.5 text-[12.5px] leading-5 text-red-400">
                     <AlertCircle size={14} className="mt-0.5 shrink-0" aria-hidden />
-                    {authError}
+                    {localizeMessage(authError, locale)}
                   </p>
                 )}
 
@@ -276,7 +276,7 @@ export default function PremiumAuth({ redirectTo = '/dashboard', notice, mode='l
               {authError && (
                 <p role="alert" className="flex items-start gap-1.5 text-[12.5px] leading-5 text-red-400">
                   <AlertCircle size={14} className="mt-0.5 shrink-0" aria-hidden />
-                  {authError}
+                  {localizeMessage(authError, locale)}
                 </p>
               )}
 
@@ -292,7 +292,7 @@ export default function PremiumAuth({ redirectTo = '/dashboard', notice, mode='l
               <div className="pt-1 text-center">
                 {resendIn > 0 ? (
                   <p className="text-[12.5px] text-white/45">
-                    Didn&apos;t receive a code? Resend in {resendIn}s
+                    {tr("Didn't receive a code? Resend in " + resendIn + "s", "未收到验证码？" + resendIn + " 秒后可重新发送")}
                   </p>
                 ) : (
                   <button
@@ -306,11 +306,11 @@ export default function PremiumAuth({ redirectTo = '/dashboard', notice, mode='l
                     ) : (
                       <RefreshCw size={13} aria-hidden />
                     )}
-                    {resending ? 'Resending…' : 'Resend Code'}
+                    {resending ? tr('Resending…', '正在重新发送…') : tr('Resend Code', '重新发送验证码')}
                   </button>
                 )}
                 {resendNote && (
-                  <p className="mt-2 text-[12px] font-medium text-emerald-400/90">{resendNote}</p>
+                  <p className="mt-2 text-[12px] font-medium text-emerald-400/90">{localizeMessage(resendNote, locale)}</p>
                 )}
               </div>
 
@@ -320,7 +320,7 @@ export default function PremiumAuth({ redirectTo = '/dashboard', notice, mode='l
                 className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] text-[13px] font-bold text-white/70 transition-colors hover:border-white/25 hover:text-white"
               >
                 <ArrowLeft size={13} aria-hidden />
-                Use a different email
+                {tr("Use a different email", "使用其他邮箱")}
               </button>
             </form>
           )}
@@ -329,7 +329,7 @@ export default function PremiumAuth({ redirectTo = '/dashboard', notice, mode='l
         <p className="mt-5 text-center text-[12.5px] text-white/40">
           <Link href="/" className="inline-flex items-center gap-1 transition-colors hover:text-white">
             <ArrowLeft size={12} aria-hidden />
-            Back to steavpn
+            {tr("Back to steavpn", "返回 STEA VPN")}
           </Link>
         </p>
       </div>

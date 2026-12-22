@@ -189,7 +189,7 @@ export default function ServersSection(_props: Props) {
                 </div>
                 <div
                   role="group"
-                  aria-label="Where are you located?"
+                  aria-label={isZh ? "您在哪里？" : "Where are you located?"}
                   className="flex flex-wrap gap-2"
                 >
                   {LOCATIONS.map((loc) => {
@@ -289,7 +289,7 @@ export default function ServersSection(_props: Props) {
 
                   {/* Location identifier. Live status/latency belongs to monitoring data. */}
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] text-stea-text-light">Availability to confirm</span>
+                    <span className="text-[11px] text-stea-text-light">{isZh ? "可用性待确认" : "Availability to confirm"}</span>
                     <span className="text-[10.5px] font-bold tracking-wider uppercase text-stea-text-light">
                       STEA-{s.code}
                     </span>
