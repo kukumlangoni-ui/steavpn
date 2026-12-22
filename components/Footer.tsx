@@ -26,7 +26,7 @@ export default function Footer() {
           <div className="mb-4 flex items-center gap-2">
             <span className="h-1.5 w-1.5 rounded-full bg-[#E88A1E] shadow-[0_0_12px_rgba(232,138,30,0.55)]" />
             <span className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-white/45">
-              Built by STEA
+              <LocalizedText en={"Built by STEA"} zh={"由 STEA 开发"} />
             </span>
           </div>
 
@@ -84,7 +84,7 @@ export default function Footer() {
               <LocalizedText en="Servers" zh="服务器" />
             </Link>
             <Link href="/vpn-for-china/" className="transition hover:text-white">
-              VPN for China
+              <LocalizedText en={"VPN for China"} zh={"适用于中国的 VPN"} />
             </Link>
             <Link href="/pricing" className="transition hover:text-white">
               <LocalizedText en="Pricing" zh="套餐价格" />

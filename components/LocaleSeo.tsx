@@ -1,10 +1,9 @@
 'use client';
 
-import Script from 'next/script';
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
 import { useTranslation } from '@/lib/i18n/I18nProvider';
-import { BRAND, canonicalUrl } from '@/lib/seo';
+import { BRAND, SITE,SOCIAL_IMAGE, canonicalUrl } from '@/lib/seo';
 
 /**
  * Localized SEO runtime overrides.
@@ -32,12 +31,12 @@ interface SeoRecord {
 
 const tHome: SeoRecord = {
   title: {
-    en: `${BRAND} — Fast, Private & Secure VPN`,
-    'zh-CN': `${BRAND} — 快速、私密、安全的 VPN`,
+    en: `${BRAND} — VPN Plans for Travel, Study & Everyday Use`,
+    'zh-CN': `${BRAND} — 旅行、留学与日常 VPN 套餐`,
   },
   description: {
-    en: 'Secure your internet connection with STEA VPN. Easy app setup, multi-device support, and VPN servers across multiple regions.',
-    'zh-CN': '使用 STEA VPN 保护您的互联网连接。支持多平台客户端简易设置，多设备连接，多区域 VPN 服务器。',
+    en: 'Secure your internet connection with STEA VPN. Compare plans by device, data, connection type and duration, with manual activation for current offers.',
+    'zh-CN': '使用 STEA VPN 按设备、流量、连接方式和期限选择套餐，现有套餐提供人工开通。',
   },
   ldjson: (locale, url) => [
     {
@@ -45,18 +44,12 @@ const tHome: SeoRecord = {
       '@type': 'WebApplication',
       name: BRAND,
       applicationCategory: 'SecurityApplication',
-      operatingSystem: ['Windows', 'macOS', 'Android', 'iOS', 'Linux'].join(','),
-      offers: {
-        '@type': 'Offer',
-        price: '0',
-        priceCurrency: 'USD',
-      },
       inLanguage: locale === 'zh-CN' ? 'zh-CN' : 'en',
       url,
       description:
         locale === 'zh-CN'
-          ? '使用 STEA VPN 保护您的互联网连接。支持多平台客户端简易设置，多设备连接，多区域 VPN 服务器。'
-          : 'Secure your internet connection with STEA VPN. Easy app setup, multi-device support, and VPN servers across multiple regions.',
+          ? '使用 STEA VPN 按设备、流量、连接方式和期限选择套餐，现有套餐提供人工开通。'
+          : 'Secure your internet connection with STEA VPN. Compare plans by device, data, connection type and duration, with manual activation for current offers.',
     },
   ],
 };
@@ -65,12 +58,12 @@ const PAGES: Record<string, SeoRecord> = {
   '/': tHome,
   '/pricing': {
     title: {
-      en: 'Pricing — Simple, Fast & Secure VPN Plans',
-      'zh-CN': '价格 — 简单、快速、安全的 VPN 套餐',
+      en: 'VPN Plans — Find the Right VPN for Your Device',
+      'zh-CN': 'VPN 套餐 — 根据设备选择合适的套餐',
     },
     description: {
-      en: 'Choose a SteaVPN plan — monthly, yearly, or a one-time Data Saver. Fast, secure, unlocked internet with prices in CNY, USD, AED, and TZS.',
-      'zh-CN': '选择 SteaVPN 套餐 — 月付、年付或一次性 Data Saver。快速、安全、畅享解锁网络，支持 CNY、USD、AED 和 TZS 价格显示。',
+      en: 'Compare STEA VPN plans by device, data allowance, connection type, duration and budget. Explore current manual plans and upcoming options.',
+      'zh-CN': '按设备、流量、连接方式、期限和预算选择 STEA VPN 套餐。查看现有人工套餐和即将推出的选项。',
     },
     keywords: {
       en: ['VPN pricing', 'cheap VPN plans', 'SteaVPN plans', 'monthly VPN', 'yearly VPN'],
@@ -83,8 +76,8 @@ const PAGES: Record<string, SeoRecord> = {
       'zh-CN': '服务器 — 全球网络节点',
     },
     description: {
-      en: 'Connect through STEA VPN servers across multiple regions. Find nearby locations for low-latency, reliable international connections.',
-      'zh-CN': '通过 STEA VPN 多区域服务器节点接入。选择就近位置以获得更低延迟和稳定的国际连接。',
+      en: 'Explore example VPN regions and check actual locations with STEA VPN before purchasing. Availability depends on the selected plan.',
+      'zh-CN': '查看 VPN 地区示例，购买前向 STEA VPN 确认所在地区与套餐可用性。',
     },
   },
   '/vpn-for-china': {
@@ -93,8 +86,8 @@ const PAGES: Record<string, SeoRecord> = {
       'zh-CN': 'STEA VPN 中国使用指南 — 设置与连接',
     },
     description: {
-      en: 'Set up STEA VPN to connect through regions nearby China using WireGuard. Includes setup guidance and recommended server regions for travel and study use cases.',
-      'zh-CN': '使用 STEA VPN 结合 WireGuard 连接中国附近区域的节点。包含适合留学、出差、旅行的设置指引和推荐区域。',
+      en: 'Compare VPN plans for travel or study in China, check device compatibility and local requirements, and follow the relevant client setup guide.',
+      'zh-CN': '比较适合在中国旅行或留学的 VPN 套餐，确认设备兼容性与当地规定，查看对应客户端指南。',
     },
     keywords: {
       en: ['VPN for China', 'China VPN setup', 'WireGuard China', 'VPN for study abroad'],
@@ -107,20 +100,24 @@ const PAGES: Record<string, SeoRecord> = {
       'zh-CN': '设置指南',
     },
     description: {
-      en: 'Step-by-step setup guides for STEA VPN with WireGuard on Windows, macOS, Android, iPhone/iPad, and Linux.',
-      'zh-CN': 'STEA VPN 配合 WireGuard 在 Windows、macOS、Android、iPhone/iPad、Linux 上的分步设置指南。',
+      en: 'Step-by-step setup guides for STEA VPN on iPhone, Android, Windows, Mac, and Linux.',
+      'zh-CN': 'STEA VPN 在 Windows、macOS、Android、iPhone/iPad、Linux 上的设置指南。',
     },
   },
-  // Device-specific guide routes no longer exist. /guide canonicals to this
-  // domain's redirect page; the actual setup docs live at sites.stea.africa.
+  // Preserve unique static canonicals while translating browser metadata.
+  '/guide/ios': {title:{en:'How to Set Up STEA VPN on iPhone & iPad','zh-CN':'iPhone 与 iPad VPN 设置指南'},description:{en:'Install Clash Lite from the App Store, add your STEA VPN subscription link, and connect on iPhone or iPad.','zh-CN':'在 App Store 安装 Clash Lite，添加 STEA VPN 设置链接，在 iPhone 或 iPad 上连接。'}},
+  '/guide/android': {title:{en:'How to Set Up STEA VPN on Android','zh-CN':'安卓 VPN 设置指南'},description:{en:'Download FlClash, import your STEA VPN subscription link, and connect securely from your Android phone.','zh-CN':'下载 FlClash，导入 STEA VPN 设置链接，并按照安卓设备指南连接。'}},
+  '/guide/windows': {title:{en:'How to Set Up STEA VPN on Windows','zh-CN':'Windows VPN 设置指南'},description:{en:'Install Clash Verge Rev on Windows, import your STEA VPN subscription link, and connect with Tun Mode.','zh-CN':'在 Windows 安装 Clash Verge Rev，导入 STEA VPN 设置链接，打开 Tun 模式并连接。'}},
+  '/guide/macos': {title:{en:'How to Set Up STEA VPN on macOS','zh-CN':'Mac VPN 设置指南'},description:{en:'Install Clash Verge Rev on macOS, import your STEA VPN subscription link, and turn on Tun Mode.','zh-CN':'在 Mac 安装 Clash Verge Rev，导入 STEA VPN 设置链接，并打开 Tun 模式。'}},
+  '/guide/linux': {title:{en:'How to Set Up STEA VPN on Linux','zh-CN':'Linux VPN 设置指南'},description:{en:'Install Clash Verge Rev on Linux from the deb, rpm, or AppImage package, import your STEA subscription, and connect.','zh-CN':'使用 deb、rpm 或 AppImage 安装 Clash Verge Rev，导入 STEA VPN 设置链接并连接。'}},
   '/faq': {
     title: {
       en: 'FAQ',
       'zh-CN': '常见问题',
     },
     description: {
-      en: 'Answers to common questions about STEA VPN plans, WireGuard setup, payment methods, devices, and support.',
-      'zh-CN': '关于 STEA VPN 套餐、WireGuard 设置、支付方式、设备与客服支持的常见问题解答。',
+      en: 'Answers to common questions about STEA VPN plans, app setup, payment methods, devices, and support.',
+      'zh-CN': '关于 STEA VPN 套餐、客户端设置、支付方式、设备与客服支持的常见问题解答。',
     },
   },
   '/support': {
@@ -149,8 +146,8 @@ const PAGES: Record<string, SeoRecord> = {
       'zh-CN': '下载与设置',
     },
     description: {
-      en: 'Download links and setup guides for STEA VPN with WireGuard on every device.',
-      'zh-CN': 'STEA VPN 在各设备上的下载和 WireGuard 设置指南。',
+      en: 'Download links and setup guides for STEA VPN on every device.',
+      'zh-CN': 'STEA VPN 在各设备上的下载和设置指南。',
     },
   },
   '/privacy': {
@@ -175,11 +172,11 @@ const PAGES: Record<string, SeoRecord> = {
   },
   '/websites': {
     title: {
-      en: 'STEA Sites — The useful side of the internet',
+      en: 'Useful Websites — Discover Online Tools',
       'zh-CN': 'STEA Sites — 发现互联网真正有用的一面',
     },
     description: {
-      en: 'Fast discovery of useful websites. Curated, searchable, one click away.',
+      en: 'Discover useful websites and online tools by category. Search and open curated resources through STEA VPN.',
       'zh-CN': '快速发现实用网站，精选整理、轻松搜索，一键直达。',
     },
     keywords: {
@@ -207,31 +204,12 @@ function getPageMeta(pathname: string): [string, SeoRecord] | null {
 }
 
 function setMeta(key: string, attrs: Record<string, string>) {
-  const sel = `meta[data-seo="${CSS.escape(key)}"]`;
-  let el = document.head.querySelector<HTMLMetaElement>(sel);
-  if (!el) {
-    el = document.createElement('meta');
-    el.setAttribute('data-seo', key);
-    document.head.appendChild(el);
-  }
-  for (const k of Object.keys(attrs)) {
-    const v = attrs[k];
-    if (v !== undefined && v !== null && v !== '') el.setAttribute(k, v);
-  }
-}
-
-function setLink(key: string, attrs: Record<string, string>) {
-  const sel = `link[data-seo="${CSS.escape(key)}"]`;
-  let el = document.head.querySelector<HTMLLinkElement>(sel);
-  if (!el) {
-    el = document.createElement('link');
-    el.setAttribute('data-seo', key);
-    document.head.appendChild(el);
-  }
-  for (const k of Object.keys(attrs)) {
-    const v = attrs[k];
-    if (v !== undefined && v !== null && v !== '') el.setAttribute(k, v);
-  }
+  const selector=attrs.name ? `meta[name="${CSS.escape(attrs.name)}"]` : `meta[property="${CSS.escape(attrs.property)}"]`;
+  const elements=Array.from(document.head.querySelectorAll<HTMLMetaElement>(selector));
+  let el=elements[0];
+  if(!el){el=document.createElement('meta');el.dataset.seo=key;document.head.appendChild(el);}
+  for(const [k,v] of Object.entries(attrs))if(v)el.setAttribute(k,v);
+  elements.slice(1).forEach(x=>x.remove());
 }
 
 function pageJsonLdId(path: string) {
@@ -251,10 +229,20 @@ export default function LocaleSeo() {
 
     // 2. Page-specific SEO
     const meta = getPageMeta(pathname || '/');
-    const [matchedPath, seo] = meta || ['/', PAGES['/']];
+    document.querySelectorAll('script[id^="stea-seo-ld-"]').forEach(x=>x.remove());
+    // Private routes retain their static noindex directives and canonical.
+    if (!meta) {
+      const clean=(pathname||'/').replace(/\/+$/,'')||'/';
+      const titles:Record<string,[string,string]>={'/login':['Sign In','登录'],'/register':['Create Account','创建账户'],'/reset-password':['Reset password','重置密码'],'/change-password':['Change password','修改密码'],'/dashboard':['Dashboard','客户控制面板'],'/admin':['Admin','管理后台'],'/success':['Payment status','付款状态'],'/checkout':['Checkout','结账'],'/trial':['Free Trial','免费试用']};
+      const key=Object.keys(titles).find(k=>clean===k||clean.startsWith(k+'/'));
+      if(key)document.title=titles[key][l==='zh-CN'?1:0]+' · '+BRAND;
+      return;
+    }
+    const [matchedPath, seo] = meta;
     const url = canonicalUrl(matchedPath);
 
-    document.title = seo.title[l];
+    // English keeps the authoritative static title (including brand suffix).
+    document.title=l==='en'&&matchedPath!=='/'&&!seo.title.en.includes(BRAND)?seo.title.en+' · '+BRAND:seo.title[l];
 
     setMeta('description', { name: 'description', content: seo.description[l] });
     setMeta('keywords', {
@@ -263,7 +251,7 @@ export default function LocaleSeo() {
     });
 
     // Canonical
-    setLink('canonical', { rel: 'canonical', href: url });
+    // Static Next metadata owns each canonical; never create a second canonical.
 
     // OG
     setMeta('og:locale', { property: 'og:locale', content: OG_LOCALE[l] });
@@ -272,13 +260,13 @@ export default function LocaleSeo() {
     setMeta('og:url', { property: 'og:url', content: url });
     setMeta('og:title', { property: 'og:title', content: seo.title[l] });
     setMeta('og:description', { property: 'og:description', content: seo.description[l] });
-    setMeta('og:image', { property: 'og:image', content: canonicalUrl('/social-optimized.png').slice(0, -1) });
+    setMeta('og:image', { property: 'og:image', content: SITE+SOCIAL_IMAGE });
 
     // Twitter
     setMeta('twitter:card', { name: 'twitter:card', content: 'summary_large_image' });
     setMeta('twitter:title', { name: 'twitter:title', content: seo.title[l] });
     setMeta('twitter:description', { name: 'twitter:description', content: seo.description[l] });
-    setMeta('twitter:image', { name: 'twitter:image', content: canonicalUrl('/social-optimized.png').slice(0, -1) });
+    setMeta('twitter:image', { name: 'twitter:image', content: SITE+SOCIAL_IMAGE });
 
     // hreflang warning: this site does not use locale-prefixed routes, so we
     // intentionally never emit hreflang tags for fake /en /zh URLs.

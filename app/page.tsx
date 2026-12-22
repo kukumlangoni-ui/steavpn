@@ -1,249 +1,52 @@
 'use client';
-
-import { useEffect, useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { ArrowRight, CheckCircle2, Database, Globe2, Infinity as InfinityIcon, Link2, MonitorSmartphone, ShieldCheck, Smartphone, Wallet, Clock3 } from 'lucide-react';
 import DownloadBanner from '@/components/DownloadBanner';
+import PremiumGlobeHero from '@/components/plan-finder/GlobeHero';
+import PlanFinder, {purposeIcons} from '@/components/plan-finder/PlanFinder';
+import { COPY,journeyCopy,purposeLabels } from '@/components/plan-finder/copy';
 import { useTranslation } from '@/lib/i18n/I18nProvider';
+import { PURPOSES,type Preferences } from '@/lib/plan-finder';
 
 export default function HomePage() {
-  return (
-    <>
-      {/* STEA_MINIMAL_PREMIUM_HOMEPAGE */}
-      <PremiumGlobeHero />
-      <DownloadBanner />
-    </>
-  );
-}
-
-function PremiumGlobeHero() {
-  const { t, locale } = useTranslation();
-  const countries = useMemo<Array<{ flag: string; name: string }>>(() => (t.hero?.countries && Array.isArray(t.hero.countries)
-    ? t.hero.countries
-    : [
-        { flag: '🇨🇳', name: 'China' },
-        { flag: '🇦🇪', name: 'Dubai' },
-        { flag: '🇯🇵', name: 'Japan' },
-        { flag: '🇪🇺', name: 'Europe' },
-        { flag: '🌍', name: 'Anywhere' },
-      ]), [t.hero?.countries]);
-  const [activeCountry, setActiveCountry] = useState(0);
-  const [hasHydrated, setHasHydrated] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
-  // Key locale change so rotating countries remount names without stale English.
-  const active = countries[activeCountry % countries.length] ?? countries[0] ?? { flag: '🌍', name: 'Anywhere' };
-  const longActiveName = (active?.name?.length ?? 0) >= 8;
-
-  useEffect(() => {
-    setHasHydrated(true);
-    setActiveCountry(0);
-
-    const rmQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setReducedMotion(rmQuery.matches);
-    if (rmQuery.matches) return;
-
-    let interval: number | undefined;
-    const firstTransition = window.setTimeout(() => {
-      setActiveCountry((index) => (index + 1) % countries.length);
-      interval = window.setInterval(() => {
-        setActiveCountry((index) => (index + 1) % countries.length);
-      }, 3000);
-    }, 1500);
-
-    return () => {
-      window.clearTimeout(firstTransition);
-      if (interval) window.clearInterval(interval);
-    };
-  }, [locale]);
-
-  // Animated globe transition props respecting prefers-reduced-motion.
-  const earthFloat = reducedMotion
-    ? {}
-    : {
-        y: [0, -10, 0],
-        scale: [1, 1.018, 1],
-      };
-
-  return (
-    <section
-      id="home"
-      className="STEA_PREMIUM_GLOBE_HERO relative isolate overflow-hidden bg-[#050713] text-white"
-      style={{ minHeight: 'calc(100svh - 56px)' }}
-    >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(760px 520px at 72% 46%, rgba(232,138,30,0.16), transparent 64%), radial-gradient(580px 420px at 10% 12%, rgba(239,68,68,0.09), transparent 62%), linear-gradient(180deg, #070916 0%, #050713 56%, #070914 100%)',
-        }}
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent"
-      />
-
-      {/* Globe gradient mask: fades decorative globe AWAY from hero copy
-          so it visually bleeds into the right/bottom, never INTO text. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 z-[5]"
-        style={{
-          background:
-            'linear-gradient(100deg, #050713 0%, #050713 28%, rgba(5,7,19,0.72) 50%, rgba(5,7,19,0.28) 72%, rgba(5,7,19,0.05) 100%)',
-          WebkitMaskImage:
-            'radial-gradient(80% 100% at 10% 30%, black 35%, rgba(0,0,0,0.45) 65%, transparent 85%)',
-          maskImage:
-            'radial-gradient(80% 100% at 10% 30%, black 35%, rgba(0,0,0,0.45) 65%, transparent 85%)',
-        }}
-      />
-
-      {/* STEA_HERO_LAYOUT_FINAL_FIX */}
-      {/* STEA_HERO_RELOAD_FIRST_PAINT_FIX */}
-      {/* STEA_MOBILE_HERO_FIRST_SCREEN */}
-      <div
-        className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-3 px-4 pb-4 pt-5 sm:gap-6 sm:px-6 sm:py-8 md:py-10 lg:grid-cols-[42%_14%_44%] lg:gap-4 lg:px-8 lg:py-14"
-        style={{ minHeight: 'calc(100svh - 56px)' }}
-      >
-        {/* Copy + primary CTA. Always the top layer. */}
-        <div className={`relative z-20 mx-auto w-full text-center lg:mx-0 lg:text-left ${locale === 'zh-CN' ? 'max-w-[min(920px,72vw)]' : 'max-w-[620px]'}`}>
-          <h1 className="font-extrabold tracking-normal text-white">
-            {/* STEA_MOBILE_HERO_HEADLINE_ONE_LINE */}
-            {/* Locale-aware sizing: zh uses tighter, smaller headline to avoid
-                overflowing into the country/globe column at xl/2xl widths. */}
-            {locale === 'zh-CN' ? (
-              <span className="block whitespace-nowrap text-[clamp(26px,7.2vw,34px)] leading-[0.92] sm:text-[56px] sm:leading-[0.90] lg:text-[68px] xl:text-[72px] 2xl:text-[80px]">
-                <span className="sm:block">{t.hero.builtForPrefix}</span>{' '}
-                <span className="sm:block">{t.hero.builtForSuffix}</span>
-              </span>
-            ) : (
-              <span className="block whitespace-nowrap text-[clamp(27px,8.1vw,36px)] leading-none sm:text-7xl sm:leading-[0.92] lg:text-[82px] xl:text-[88px]">
-                <span className="sm:block">{t.hero.builtForPrefix}</span>{' '}
-                <span className="sm:block">{t.hero.builtForSuffix}</span>
-              </span>
-            )}
-            <span className={`relative mt-2 inline-block w-full max-w-full overflow-visible align-top sm:mt-4 md:mt-5 md:min-w-full md:justify-start ${locale === 'zh-CN' ? 'h-[44px] sm:h-[52px] md:h-[64px] lg:h-[76px] xl:h-[84px]' : 'h-[48px] sm:h-[56px] md:h-[72px] md:w-[560px] lg:h-[88px] lg:w-[660px] xl:h-[96px] xl:w-[720px]'}`}>
-              <motion.span
-                key={active.name}
-                initial={hasHydrated && !reducedMotion ? { opacity: 0, y: 10 } : false}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: reducedMotion ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }}
-                className={locale === 'zh-CN'
-                  ? `inline-flex w-full min-w-0 items-center justify-center gap-2 overflow-visible whitespace-nowrap bg-gradient-to-r from-[#ff4d2e] via-[#ff7a1a] to-[#ffc247] bg-clip-text text-[clamp(28px,8vw,40px)] font-extrabold leading-none tracking-normal text-transparent sm:text-[42px] md:w-max md:min-w-full md:justify-start md:gap-3 md:text-[52px] lg:text-[64px] xl:text-[68px] 2xl:text-[74px] ${longActiveName ? 'text-[clamp(26px,7.2vw,38px)] sm:text-[38px] md:text-[48px] lg:text-[58px] xl:text-[62px] 2xl:text-[68px]' : ''}`
-                  : `inline-flex w-full min-w-0 items-center justify-center gap-2 overflow-visible whitespace-nowrap bg-gradient-to-r from-[#ff4d2e] via-[#ff7a1a] to-[#ffc247] bg-clip-text text-[clamp(34px,9.5vw,46px)] font-extrabold leading-none tracking-normal text-transparent sm:text-[48px] md:w-max md:min-w-full md:justify-start md:gap-3 md:text-[60px] lg:text-[74px] xl:text-[82px] 2xl:text-[88px] ${longActiveName ? 'text-[clamp(31px,8.7vw,42px)] sm:text-[44px] md:text-[56px] lg:text-[68px] xl:text-[76px] 2xl:text-[82px]' : ''}`}
-              >
-                <span className="shrink-0 text-[0.72em] text-white md:text-[0.62em]" aria-hidden>
-                  {active.flag}
-                </span>
-                <span className="shrink-0">{active.name}</span>
-              </motion.span>
-            </span>
-          </h1>
-
-          <p className="mt-2 text-sm font-semibold text-white sm:mt-6 sm:text-xl">
-            {t.hero.taglineLine1}
-          </p>
-          <p className="mt-1 text-xs leading-5 text-white/72 sm:mt-2 sm:text-base sm:leading-7">
-            {t.hero.taglineLine2}
-          </p>
-
-          <div className="mt-4 grid grid-cols-2 gap-3 min-[340px]:flex min-[340px]:justify-center sm:mt-8 lg:justify-start">
-            <Link
-              href="/vpn-for-china/"
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-stea-primary/30 bg-stea-primary/10 px-4 py-2.5 text-sm font-bold text-stea-primary transition hover:bg-stea-primary/15 sm:min-h-12 sm:px-5 sm:py-3"
-            >
-              {t.hero.ctaVpnForChina}
-            </Link>
-
-            <Link
-              href="/pricing"
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-stea-primary px-4 py-2.5 text-sm font-bold text-white shadow-[0_18px_40px_rgba(232,138,30,0.25)] transition hover:bg-stea-primary-hover sm:min-h-12 sm:px-6 sm:py-3"
-            >
-              {t.hero.ctaGetStartedPlain}
-              <ArrowRight size={16} />
-            </Link>
-
-            <Link
-              href="/pricing"
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-white/15 bg-white/[0.045] px-4 py-2.5 text-sm font-bold text-white transition hover:border-white/28 hover:bg-white/[0.08] sm:min-h-12 sm:px-6 sm:py-3"
-            >
-              {t.hero.ctaViewPlansPlain}
-            </Link>
-          </div>
-        </div>
-
-        {/* Location chips column */}
-        <div className="relative z-20 flex items-center justify-center lg:justify-self-center">
-          <div className="grid w-full max-w-[360px] grid-cols-3 gap-1.5 sm:max-w-none sm:grid-cols-5 sm:gap-2 lg:w-[142px] lg:grid-cols-1 lg:space-y-0">
-            {countries.map((location, index) => {
-              const isActive = activeCountry === index;
-              return (
-                <motion.div
-                  key={location.name}
-                  animate={{
-                    opacity: isActive ? 1 : 0.42,
-                    x: isActive ? 0 : -4,
-                  }}
-                  transition={{ duration: reducedMotion ? 0 : 0.35 }}
-                  className={`flex min-w-0 items-center gap-1.5 rounded-lg border-l px-2 py-1.5 text-[11px] font-semibold min-[375px]:gap-2 min-[375px]:px-2.5 min-[375px]:text-xs sm:rounded-none sm:px-3 sm:py-2 sm:text-sm ${
-                    isActive
-                      ? 'border-stea-primary bg-white/[0.055] text-white sm:bg-transparent'
-                      : 'border-white/10 text-white/55'
-                  }`}
-                >
-                  <span className="shrink-0" aria-hidden>{location.flag}</span>
-                  <span className="min-w-0 truncate lg:overflow-visible">{location.name}</span>
-                </motion.div>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Globe + services stack. Decorative → pointer events disabled. */}
-        <div className="relative z-0 mx-auto flex w-full max-w-[620px] flex-col items-center justify-center lg:max-w-none pointer-events-none select-none stea-earth-frame">
-          {/* STEA_MOBILE_HERO_EAGER_ASSETS */}
-          {/* Mobile: shrink globe aggressively so it sits BELOW copy & chips,
-              never overlapping the headline or CTA area. */}
-          <motion.img
-            src="/earth-optimized.png"
-            alt="STEA VPN global access globe"
-            loading="eager"
-            fetchPriority="high"
-            decoding="async"
-            aria-hidden="true"
-            className="pointer-events-none select-none relative h-auto max-w-none
-              w-[170px]
-              min-[340px]:w-[195px]
-              min-[375px]:w-[220px]
-              min-[390px]:w-[238px]
-              min-[430px]:w-[260px]
-              sm:w-[360px]
-              md:w-[440px]
-              lg:w-[520px]
-              xl:w-[560px]
-              object-contain
-              opacity-[0.92]
-              max-[430px]:mt-2
-              max-[430px]:opacity-[0.88] stea-earth-no-crop"
-            animate={earthFloat}
-            transition={{
-              duration: 7,
-              ease: 'easeInOut',
-              repeat: Infinity,
-            }}
-          />
-          <img
-            src="/social-optimized.png"
-            alt="Supported social and streaming services"
-            loading="eager"
-            fetchPriority="high"
-            decoding="async"
-            aria-hidden="true"
-            className="pointer-events-none select-none mt-0 h-auto w-[min(92vw,360px)] object-contain sm:mt-3 sm:w-[520px] sm:max-w-[520px] lg:mt-4 lg:w-[560px] lg:max-w-[600px] xl:w-[600px]"
-          />
-        </div>
-      </div>
-    </section>
-  );
+ const {locale}=useTranslation(); const t=COPY[locale];
+ const router=useRouter(),j=journeyCopy[locale];
+ const go=(p:Preferences)=>{try{sessionStorage.setItem('stea-plan-finder',JSON.stringify(p));}catch{}router.push('/pricing/?match=1');};
+ const categories=[
+  {Icon:Link2,title:locale==='zh-CN'?'VPN 设置链接':'VPN with setup link',description:locale==='zh-CN'?'安装兼容 VPN 应用，粘贴私人设置链接后连接。现有套餐人工交付。':'Install a compatible VPN app, paste your private setup link and connect. Current plans are manually delivered.',current:true},
+  {Icon:Smartphone,title:locale==='zh-CN'?'VPN 应用登录':'VPN with app login',description:locale==='zh-CN'?'安装兼容应用，登录后点击连接。上线前测试。':'Install a compatible app, sign in, tap Connect. Test and validate before launch.',current:false},
+  {Icon:InfinityIcon,title:t.unlimited,description:locale==='zh-CN'?'计划在选定套餐有效期内不限流量，尚未出售。':'No data limit during the selected plan period. Planned, not yet on sale.',current:false},
+  {Icon:Wallet,title:t.oneTime,description:locale==='zh-CN'?'一次性购买流量，有效期以确认的套餐为准。':'Buy data once, with validity confirmed for the selected plan.',current:true},
+ ];
+ return <div className="overflow-hidden bg-[#090b12] text-white">
+  <PremiumGlobeHero/>
+  <section className="relative isolate overflow-hidden border-b border-white/10">
+   <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_12%_30%,rgba(232,138,30,0.13),transparent_50%),radial-gradient(ellipse_at_90%_70%,rgba(34,65,122,0.22),transparent_50%)]"/>
+   <div className="relative mx-auto grid max-w-7xl items-center gap-8 px-4 pb-10 pt-10 sm:px-7 sm:pb-16 sm:pt-16 lg:grid-cols-[.95fr_1fr] lg:gap-14 lg:py-20">
+    <div className="relative min-w-0">
+     <div className="inline-flex items-center gap-2 rounded-full border border-orange-300/25 bg-orange-300/[0.07] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[.16em] text-orange-200"><Globe2 size={14}/>{t.kicker}</div>
+     <h2 className="mt-6 whitespace-pre-line text-[clamp(2rem,6.5vw,4.5rem)] font-black leading-[.98] tracking-[-.055em] text-white">{t.homeTitle.split('\n')[0]}<br/><span className="bg-gradient-to-r from-[#ffb74d] via-[#ff943d] to-[#e9792d] bg-clip-text text-transparent">{t.homeTitle.split('\n')[1]}</span></h2>
+     <p className="mt-4 max-w-xl text-sm leading-7 text-white/75 sm:text-lg">{t.homeText}</p>
+     <div className="mt-6 flex flex-wrap gap-3"><Link href="/pricing/" className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-white/20 bg-white/[0.045] px-5 py-3 text-sm font-semibold text-white hover:bg-white/10">{t.browse}</Link></div>
+     <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-white/65"><span className="inline-flex items-center gap-2"><CheckCircle2 size={15} className="text-emerald-300"/>{t.confirmed}</span><span className="inline-flex items-center gap-2"><ShieldCheck size={15} className="text-orange-300"/>{t.noHidden}</span></div>
+     <div aria-hidden className="pointer-events-none absolute -bottom-52 -left-36 -z-10 h-[360px] w-[360px] rounded-full opacity-15" style={{backgroundImage:'url(/earth-optimized.png)',backgroundSize:'contain',backgroundRepeat:'no-repeat',backgroundPosition:'center',maskImage:'radial-gradient(circle,black 35%,transparent 71%)'}}/>
+    </div>
+    <PlanFinder locale={locale} onComplete={go}/>
+   </div>
+  </section>
+  <section className="mx-auto max-w-7xl px-4 py-8 sm:px-7 sm:py-12">
+   <h2 className="text-xl font-bold text-white sm:text-3xl">{j.shortcuts}</h2><p className="mt-2 text-sm text-white/65">{j.shortcutDesc}</p>
+   <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">{PURPOSES.map(p=>{const I=purposeIcons[p];return <Link key={p} href={`/pricing/?use=${p}`} className="group flex min-w-0 flex-col rounded-2xl border border-white/10 bg-[#11141c] p-4 hover:border-orange-300/40 focus-visible:outline focus-visible:outline-orange-300"><I size={22} className="mb-3 text-orange-300"/><strong className="text-sm text-white">{purposeLabels[p][locale].title}</strong><span className="mt-1 text-xs leading-5 text-white/65">{purposeLabels[p][locale].desc}</span><span className="mt-3 flex items-center gap-1 text-xs font-semibold text-orange-200">{j.open}<ArrowRight size={13}/></span></Link>})}</div>
+  </section>
+  <section className="mx-auto max-w-7xl px-4 pb-14 pt-6 sm:px-7 sm:pb-20">
+   <div className="max-w-2xl"><p className="text-xs font-bold uppercase tracking-[.18em] text-orange-300">{t.explore}</p><h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl text-white">{t.newIntro}</h2><p className="mt-3 text-sm leading-6 text-white/65 sm:text-base">{t.newDesc}</p></div>
+   <div className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">{categories.map(({Icon,title,description,current})=><article key={title} className="rounded-2xl border border-white/10 bg-[#11141c] p-5"><div className="flex items-center justify-between gap-2"><span className="grid h-11 w-11 place-items-center rounded-xl border border-orange-300/20 bg-orange-300/[.08] text-orange-200"><Icon size={22}/></span><span className={`rounded-full border px-2.5 py-1 text-[10px] font-semibold ${current?'border-emerald-300/20 text-emerald-200':'border-white/15 text-white/70'}`}>{current?t.manual:t.coming}</span></div><h3 className="mt-4 text-lg font-bold text-white">{title}</h3><p className="mt-2 text-sm leading-6 text-white/65">{description}</p><Link href="/pricing/" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-orange-200 hover:text-white">{t.detailsLink}<ArrowRight size={14}/></Link></article>)}</div>
+   <div className="mt-6 grid gap-4 rounded-2xl border border-white/10 bg-[#10131b] p-5 sm:grid-cols-3 sm:p-6">
+    {[[MonitorSmartphone,t.allDevices,t.deviceNote],[Clock3,t.duration,t.durationNote],[Database,t.allowance,t.dataNote]].map(([Icon,title,desc])=>{const I=Icon as typeof MonitorSmartphone;return <div className="flex gap-3" key={String(title)}><I size={22} className="mt-0.5 shrink-0 text-orange-300"/><div><h3 className="text-sm font-bold text-white">{String(title)}</h3><p className="mt-1 text-xs leading-5 text-white/65">{String(desc)}</p></div></div>;})}
+   </div>
+  </section>
+  <section className="border-t border-white/10 bg-[#10131a]"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-5 px-4 py-10 sm:px-7"><div><h2 className="text-xl font-bold text-white">{t.help}</h2><p className="mt-2 max-w-xl text-sm leading-6 text-white/70">{t.helpText}</p></div><Link href="/support/" className="inline-flex items-center gap-2 rounded-xl border border-orange-300/30 px-5 py-3 font-semibold text-orange-200 hover:bg-orange-300/10">{t.support}<ArrowRight size={16}/></Link></div></section>
+  <DownloadBanner/>
+ </div>;
 }

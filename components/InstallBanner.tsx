@@ -10,7 +10,7 @@ const BANNER_DURATION_MS = 6500;
 const PWA_SESSION_KEY = 'stea_pwa_prompt_shown';
 
 export default function InstallBanner() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const pathname = usePathname();
   const [visible, setVisible] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -28,7 +28,7 @@ export default function InstallBanner() {
   useEffect(() => {
     // Keep the auth window and customer portal distraction-free.
     const path = pathname ?? '';
-    if (path.startsWith('/dashboard') || path.startsWith('/login') || path.startsWith('/admin')) return;
+    if (path === '/' || path === '/pricing' || path === '/pricing/' || path.startsWith('/dashboard') || path.startsWith('/login') || path.startsWith('/admin')) { setVisible(false); return; }
 
     try {
       const isStandalone =
@@ -123,7 +123,7 @@ export default function InstallBanner() {
                     {t.installBanner.title}
                   </p>
                   <p className="text-[10.5px] sm:text-xs text-stea-text-light leading-tight truncate">
-                    {t.installBanner.subtitle}
+                    {locale === 'zh-CN' ? '将 STEA VPN 网站添加到主屏幕' : 'Add the STEA VPN website to your home screen'}
                   </p>
                 </div>
               </div>

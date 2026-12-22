@@ -104,7 +104,7 @@ export default function GuidePage() {
                     </p>
 
                     <p className="mt-2 min-h-10 text-[13px] leading-snug text-white/70">
-                      {device.line}
+                      {localizeGuideText(device.line, locale)}
                     </p>
 
                     <Link
@@ -121,7 +121,7 @@ export default function GuidePage() {
           </div>
 
           <p className="mx-auto mt-8 max-w-2xl text-center text-[12.5px] leading-relaxed text-white/45">
-            Your subscription link is a private VPN credential. Do not share it with anyone.
+            {locale === "zh-CN" ? "订阅链接属于私人 VPN 凭据，请勿与任何人共享。" : "Your subscription link is a private VPN credential. Do not share it with anyone."}
           </p>
         </div>
       </section>

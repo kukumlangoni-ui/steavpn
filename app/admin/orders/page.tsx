@@ -1,4 +1,5 @@
 'use client';
+import {useAdminT} from '@/lib/admin/i18n';
 
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -30,6 +31,7 @@ function formatAmount(order: AdminOrder): string {
 }
 
 export default function AdminOrdersPage() {
+  const tr=useAdminT();
   const router = useRouter();
   const [orders, setOrders] = useState<AdminOrder[]>(
     () => readAdminCache<AdminOrder[]>(ADMIN_CACHE_KEYS.orders) ?? [],
@@ -139,8 +141,8 @@ export default function AdminOrdersPage() {
 
   return (
     <AdminShell
-      title="Orders"
-      description="Paid checkouts from Dodo Payments. Fulfill an order to deliver VPN access."
+      title={tr("Orders")}
+      description={tr("Paid checkouts from Dodo Payments. Fulfill an order to deliver VPN access.")}
     >
       {notice ? (
         <div className="mb-4">
@@ -156,7 +158,7 @@ export default function AdminOrdersPage() {
       <div className="rounded-2xl border border-white/10 bg-[#121214]">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] px-4 py-3.5 sm:px-5">
           <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-white/35">
-            {orders.length} order{orders.length === 1 ? '' : 's'}
+            {orders.length} {tr("order")}{orders.length === 1 ? '' : 's'}
           </p>
           <button
             type="button"
@@ -164,7 +166,7 @@ export default function AdminOrdersPage() {
             className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-3 text-[12.5px] font-bold text-white/70 transition-colors hover:border-white/25 hover:text-white"
           >
             <RefreshCw size={13} aria-hidden />
-            Refresh
+            {tr("Refresh")}
           </button>
         </div>
 
@@ -175,10 +177,9 @@ export default function AdminOrdersPage() {
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-white/45">
               <ShoppingBag size={22} aria-hidden />
             </div>
-            <h3 className="mt-4 text-[16px] font-bold text-white">No orders yet</h3>
+            <h3 className="mt-4 text-[16px] font-bold text-white">{tr("No orders yet")}</h3>
             <p className="mx-auto mt-1.5 max-w-md text-[12.5px] leading-5 text-white/40">
-              When a customer completes a Dodo Payments checkout, the order appears here
-              automatically so you can fulfill it.
+              {tr("When a customer completes a Dodo Payments checkout, the order appears here automatically so you can fulfill it.")}
             </p>
           </div>
         ) : (
@@ -186,12 +187,12 @@ export default function AdminOrdersPage() {
             <table className="w-full min-w-[880px] text-left">
               <thead>
                 <tr className="border-b border-white/[0.06] text-[10.5px] font-bold uppercase tracking-[0.12em] text-white/35">
-                  <th className="px-5 py-3">Order</th>
-                  <th className="px-4 py-3">Customer</th>
-                  <th className="px-4 py-3">Amount</th>
-                  <th className="px-4 py-3">Date</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-5 py-3 text-right">Actions</th>
+                  <th className="px-5 py-3">{tr("Order")}</th>
+                  <th className="px-4 py-3">{tr("Customer")}</th>
+                  <th className="px-4 py-3">{tr("Amount")}</th>
+                  <th className="px-4 py-3">{tr("Date")}</th>
+                  <th className="px-4 py-3">{tr("Status")}</th>
+                  <th className="px-5 py-3 text-right">{tr("Actions")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -217,7 +218,7 @@ export default function AdminOrdersPage() {
                         {formatTimestamp(order.created_at)}
                       </td>
                       <td className="px-4 py-3.5">
-                        <Pill tone={state.tone}>{state.label}</Pill>
+                        <Pill tone={state.tone}>{tr(state.label)}</Pill>
                       </td>
                       <td className="px-5 py-3.5 text-right">
                         <button
@@ -225,7 +226,7 @@ export default function AdminOrdersPage() {
                           onClick={() => openFulfill(order)}
                           className={smallButton}
                         >
-                          {order.status.toLowerCase() === 'delivered' ? 'Update' : 'Fulfill Order'}
+                          {order.status.toLowerCase() === 'delivered' ? 'Update' : tr("Fulfill Order")}
                         </button>
                       </td>
                     </tr>
@@ -239,21 +240,21 @@ export default function AdminOrdersPage() {
 
       <Modal
         open={Boolean(activeOrder)}
-        title="Fulfill Order"
+        title={tr("Fulfill Order")}
         onClose={() => setActiveOrder(null)}
         footer={
           <>
             <button type="button" onClick={() => setActiveOrder(null)} className={ghostButton}>
-              Cancel
+              {tr("Cancel")}
             </button>
             <button type="submit" form="fulfill-form" disabled={saving} className={primaryButton}>
               {saving ? (
                 <>
                   <Loader2 size={14} className="animate-spin" aria-hidden />
-                  Saving…
+                  {tr("Saving…")}
                 </>
               ) : (
-                'Mark as Fulfilled'
+                tr("Mark as Fulfilled")
               )}
             </button>
           </>
@@ -267,9 +268,9 @@ export default function AdminOrdersPage() {
             </div>
             <SupplierPicker supplierId={supplierId} method={accessMethod} onChange={(id, method) => {setSupplierId(id); setAccessMethod(method); setHandoffConfirmed(false);}}/>
             {accessMethod === 'app' ? <div className="rounded-xl border border-amber-400/20 p-3 text-xs leading-5 text-white/70">
-              Deliver the individual app credentials securely outside STEA. No passwords or PINs are stored by this form.
-              <label className="mt-3 flex items-start gap-2"><input type="checkbox" checked={handoffConfirmed} onChange={e => setHandoffConfirmed(e.target.checked)}/>I verified resale permission, tested the account and delivered the login separately. Marking fulfilled will remove any old link from this order.</label>
-            </div> : <Field label="VPN link" hint="The access link you send to the customer.">
+              {tr("Deliver the individual app credentials securely outside STEA. No passwords or PINs are stored by this form.")}
+              <label className="mt-3 flex items-start gap-2"><input type="checkbox" checked={handoffConfirmed} onChange={e => setHandoffConfirmed(e.target.checked)}/>{tr("I verified resale permission, tested the account and delivered the login separately. Marking fulfilled will remove any old link from this order.")}</label>
+            </div> : <Field label={tr("VPN link")} hint={tr("The access link you send to the customer.")}>
               <textarea
                 value={vpnLink}
                 onChange={(event) => setVpnLink(event.target.value)}
@@ -280,7 +281,7 @@ export default function AdminOrdersPage() {
               />
             </Field>}
             <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-              <Field label="Start date">
+              <Field label={tr("Start date")}>
                 <input
                   type="date"
                   value={startDate}
@@ -289,8 +290,8 @@ export default function AdminOrdersPage() {
                 />
               </Field>
               <Field
-                label="Due date"
-                hint={`Auto-calculated from the plan (+${planDurationDays(activeOrder.plan_name)} days).`}
+                label={tr("Due date")}
+                hint={tr(`Auto-calculated from the plan (+${planDurationDays(activeOrder.plan_name)} days).`)}
               >
                 <input
                   type="date"

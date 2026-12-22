@@ -1,0 +1,36 @@
+// User-interface translations only. Preserve server responses and all business/status codes.
+const messages: Record<string, string> = {
+  'Something went wrong. Please try again.': '发生错误，请重试。',
+  'That code is not valid. Please try again.': '验证码无效，请重试。',
+  'Unable to resend your code. Please try again.': '无法重新发送验证码，请重试。',
+  'A new code is on its way.': '新的验证码已发送。',
+  'Please log in to complete your purchase.': '请登录后完成购买。',
+  'Unable to send the reset email.': '无法发送重置密码邮件。',
+  'Passwords do not match.': '两次输入的密码不一致。',
+  'This reset link is invalid or has expired.': '重置链接无效或已过期。',
+  'Account not found.': '未找到账户。',
+  'An account with this email already exists.': '此邮箱已注册账户。',
+  'Current password is incorrect.': '当前密码不正确。',
+  'Incorrect password.': '密码不正确。',
+  'Internal error.': '系统内部错误。',
+  'Invalid email or password.': '邮箱或密码不正确。',
+  'Invalid or expired code.': '验证码无效或已过期。',
+  'Invalid request body.': '请求内容无效。',
+  'No account found. Please contact support.': '未找到账户，请联系客服。',
+  'Not authenticated.': '请先登录。',
+  'Password must be between 8 and 72 characters.': '密码长度必须为 8 至 72 个字符。',
+  'Please enter a valid email address.': '请输入有效邮箱地址。',
+  'Unable to complete sign-in. Please try again.': '登录失败，请重试。',
+  'Unable to send your login code. Please try again.': '无法发送登录验证码，请重试。',
+  'Unable to send your verification code. Please try again.': '无法发送验证邮件，请重试。',
+  'Checkout is not configured yet.': '付款功能尚未配置。',
+  'Unable to start checkout. Please try again.': '无法开始结账，请重试。',
+  'Unknown product.': '未知套餐。',
+  'Unable to load your orders.': '无法加载订单。',
+  'Active': '有效', 'Expiring Soon': '即将到期', 'Expired': '已到期',
+  'Delivered': '已交付', 'Paid — processing': '已付款，处理中', 'Pending': '待处理',
+  'failed': '失败', 'cancelled': '已取消', 'refunded': '已退款',
+};
+export function localizeMessage(message: string, locale: string) {
+  return locale === 'zh-CN' ? messages[message] || message : message;
+}

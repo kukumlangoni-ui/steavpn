@@ -512,7 +512,7 @@ export default function Header() {
               whileTap={prefersReducedMotion ? undefined : { scale: 0.92 }}
               transition={{ duration: 0.12, ease: [0.22, 1, 0.36, 1] }}
               className="relative z-[90] flex h-11 w-11 items-center justify-center rounded-xl border border-white/12 bg-white/[0.08] text-white shadow-sm transition-all hover:bg-white/[0.12] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stea-primary lg:hidden"
-              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-label={mobileMenuOpen ? (isZh ? '关闭导航菜单' : 'Close navigation menu') : (isZh ? '打开导航菜单' : 'Open navigation menu')}
               aria-expanded={mobileMenuOpen}
               aria-controls="stea-mobile-navigation"
               type="button"
@@ -537,7 +537,7 @@ export default function Header() {
             id="stea-mobile-navigation"
             role="dialog"
             aria-modal="true"
-            aria-label="Mobile navigation"
+            aria-label={isZh ? "移动端导航" : "Mobile navigation"}
             className="fixed inset-0 z-[200] flex h-[100dvh] justify-end overflow-hidden bg-black/30 text-white lg:hidden"
           >
             {/* STEA_MOBILE_FULLSCREEN_MENU */}
@@ -583,7 +583,7 @@ export default function Header() {
                 whileTap={prefersReducedMotion ? undefined : { scale: 0.94, rotate: 6 }}
                 transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
                 className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.06] text-white transition-all hover:bg-white/[0.1] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stea-primary"
-                aria-label="Close navigation menu"
+                aria-label={isZh ? "关闭导航菜单" : "Close navigation menu"}
                 type="button"
               >
                 <X className="h-5 w-5" />
@@ -600,7 +600,7 @@ export default function Header() {
               animate="open"
               exit="closed"
               className="shrink-0 space-y-1 overflow-y-auto overscroll-contain px-5 py-3"
-              aria-label="Mobile navigation links"
+              aria-label={isZh ? "移动端导航链接" : "Mobile navigation links"}
             >
               {SECTIONS.map((s) => {
                 const isActive = activeId === s.id;

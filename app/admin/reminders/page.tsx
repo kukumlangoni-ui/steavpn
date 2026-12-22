@@ -1,4 +1,5 @@
 'use client';
+import {useAdminT} from '@/lib/admin/i18n';
 
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -17,6 +18,7 @@ import { daysUntil, formatDate, formatTimestamp } from '@/lib/admin/date';
 import type { AdminCustomer } from '@/lib/admin/types';
 
 export default function AdminRemindersPage() {
+  const tr=useAdminT();
   const router = useRouter();
   const [customers, setCustomers] = useState<AdminCustomer[]>(
     () => readAdminCache<AdminCustomer[]>(ADMIN_CACHE_KEYS.customers) ?? [],
@@ -130,7 +132,7 @@ export default function AdminRemindersPage() {
                     {customer.name || customer.email}
                   </p>
                   <Pill tone={tone}>
-                    {state.label}
+                    {tr(state.label)}
                     {state.daysLeft !== null && state.daysLeft < 0
                       ? ` · ${Math.abs(state.daysLeft)}d ago`
                       : state.daysLeft === 0
@@ -142,11 +144,11 @@ export default function AdminRemindersPage() {
                 </div>
                 <p className="mt-1 text-[11.5px] text-white/40">
                   {customer.email}
-                  {customer.plan_name ? ` · ${customer.plan_name}` : ''} · due{' '}
+                  {customer.plan_name ? ` · ${customer.plan_name}` : ''} {tr("· due")}{' '}
                   {formatDate(customer.due_date)}
                 </p>
                 <p className="mt-0.5 text-[11px] text-white/25">
-                  Last reminder: {formatTimestamp(customer.last_reminder_sent)}
+                  {tr("Last reminder:")} {formatTimestamp(customer.last_reminder_sent)}
                 </p>
               </div>
               <button
@@ -158,12 +160,12 @@ export default function AdminRemindersPage() {
                 {sendingId === customer.id ? (
                   <>
                     <Loader2 size={13} className="animate-spin" aria-hidden />
-                    Sending…
+                    {tr("Sending…")}
                   </>
                 ) : (
                   <>
                     <Send size={13} aria-hidden />
-                    Send Reminder
+                    {tr("Send Reminder")}
                   </>
                 )}
               </button>
@@ -176,8 +178,8 @@ export default function AdminRemindersPage() {
 
   return (
     <AdminShell
-      title="Reminders"
-      description="Customers who are about to expire or have already lapsed. Send them a renewal email in one click."
+      title={tr("Reminders")}
+      description={tr("Customers who are about to expire or have already lapsed. Send them a renewal email in one click.")}
     >
       {notice ? (
         <div className="mb-4">
@@ -219,14 +221,14 @@ export default function AdminRemindersPage() {
               className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-3 text-[12.5px] font-bold text-white/70 transition-colors hover:border-white/25 hover:text-white"
             >
               <RefreshCw size={13} aria-hidden />
-              Refresh
+              {tr("Refresh")}
             </button>
           </div>
 
           <div className="mt-4 grid grid-cols-2 gap-3 sm:max-w-sm">
             <div className="rounded-2xl border border-white/10 bg-[#121214] px-4 py-3.5">
               <p className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-white/40">
-                Expiring Soon
+                {tr("Expiring Soon")}
               </p>
               <p className="mt-1.5 text-[24px] font-extrabold leading-none text-[#FB923C]">
                 {expiring.length}
@@ -234,7 +236,7 @@ export default function AdminRemindersPage() {
             </div>
             <div className="rounded-2xl border border-white/10 bg-[#121214] px-4 py-3.5">
               <p className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-white/40">
-                Expired
+                {tr("Expired")}
               </p>
               <p className="mt-1.5 text-[24px] font-extrabold leading-none text-red-300">
                 {expired.length}
@@ -245,10 +247,10 @@ export default function AdminRemindersPage() {
           <section className="mt-6 rounded-2xl border border-white/10 bg-[#121214]">
             <div className="flex items-center gap-2 border-b border-white/[0.07] px-5 py-3.5">
               <Bell size={15} className="text-[#FB923C]" aria-hidden />
-              <h2 className="text-[14px] font-bold text-white">Expiring Soon</h2>
+              <h2 className="text-[14px] font-bold text-white">{tr("Expiring Soon")}</h2>
               <Pill tone="orange">{expiring.length}</Pill>
               <span className="ml-auto hidden text-[11px] text-white/25 sm:block">
-                Due within the next 3 days
+                {tr("Due within the next 3 days")}
               </span>
             </div>
             {renderRows(expiring, 'orange', 'Nothing expires in the next 3 days.')}
@@ -257,10 +259,10 @@ export default function AdminRemindersPage() {
           <section className="mt-4 rounded-2xl border border-white/10 bg-[#121214]">
             <div className="flex items-center gap-2 border-b border-white/[0.07] px-5 py-3.5">
               <AlertTriangle size={15} className="text-red-300" aria-hidden />
-              <h2 className="text-[14px] font-bold text-white">Expired</h2>
+              <h2 className="text-[14px] font-bold text-white">{tr("Expired")}</h2>
               <Pill tone="red">{expired.length}</Pill>
               <span className="ml-auto hidden text-[11px] text-white/25 sm:block">
-                Past their due date
+                {tr("Past their due date")}
               </span>
             </div>
             {renderRows(expired, 'red', 'No expired customers — nice.')}

@@ -1,4 +1,5 @@
 'use client';
+import {useAdminT} from '@/lib/admin/i18n';
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -24,6 +25,7 @@ import { daysUntil, formatDate, formatTimestamp } from '@/lib/admin/date';
 import type { AdminCustomer, AdminOrder } from '@/lib/admin/types';
 
 export default function AdminOverviewPage() {
+  const tr=useAdminT();
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -88,8 +90,8 @@ export default function AdminOverviewPage() {
 
   return (
     <AdminShell
-      title="Overview"
-      description="Everything happening across your reseller business at a glance."
+      title={tr("Overview")}
+      description={tr("Everything happening across your reseller business at a glance.")}
     >
       {error ? (
         <div className="mb-4">
@@ -111,7 +113,7 @@ export default function AdminOverviewPage() {
               className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-3 text-[12.5px] font-bold text-white/70 transition-colors hover:border-white/25 hover:text-white"
             >
               <RefreshCw size={13} aria-hidden />
-              Refresh
+              {tr("Refresh")}
             </button>
           </div>
 
@@ -125,7 +127,7 @@ export default function AdminOverviewPage() {
                 >
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-white/40">
-                      {stat.label}
+                      {tr(stat.label)}
                     </p>
                     <Icon size={14} className="text-white/25" aria-hidden />
                   </div>
@@ -142,20 +144,20 @@ export default function AdminOverviewPage() {
               <div className="flex items-center justify-between gap-3 border-b border-white/[0.07] px-5 py-3.5">
                 <div className="flex items-center gap-2">
                   <Bell size={15} className="text-[#FB923C]" aria-hidden />
-                  <h2 className="text-[14px] font-bold text-white">Expiring soon</h2>
+                  <h2 className="text-[14px] font-bold text-white">{tr("Expiring soon")}</h2>
                   <Pill tone="orange">{expiring.length}</Pill>
                 </div>
                 <Link
                   href="/admin/reminders/"
                   className="inline-flex items-center gap-1 text-[12px] font-bold text-[#FB923C] transition-colors hover:text-[#F97316]"
                 >
-                  Reminders
+                  {tr("Reminders")}
                   <ArrowUpRight size={12} aria-hidden />
                 </Link>
               </div>
               {expiring.length === 0 ? (
                 <p className="px-5 py-8 text-center text-[12.5px] text-white/35">
-                  No subscriptions expire in the next 3 days.
+                  {tr("No subscriptions expire in the next 3 days.")}
                 </p>
               ) : (
                 <ul className="divide-y divide-white/[0.05]">
@@ -171,11 +173,11 @@ export default function AdminOverviewPage() {
                             {customer.name || customer.email}
                           </p>
                           <p className="truncate text-[11.5px] text-white/35">
-                            {customer.email} · due {formatDate(customer.due_date)}
+                            {customer.email} {tr("· due")} {formatDate(customer.due_date)}
                           </p>
                         </div>
                         <Pill tone={state.tone}>
-                          {state.daysLeft === 0 ? 'Due today' : `${state.daysLeft}d left`}
+                          {state.daysLeft === 0 ? tr("Due today") : tr(`${state.daysLeft}d left`)}
                         </Pill>
                       </li>
                     );
@@ -188,19 +190,19 @@ export default function AdminOverviewPage() {
               <div className="flex items-center justify-between gap-3 border-b border-white/[0.07] px-5 py-3.5">
                 <div className="flex items-center gap-2">
                   <ShoppingBag size={15} className="text-emerald-300" aria-hidden />
-                  <h2 className="text-[14px] font-bold text-white">Recent orders</h2>
+                  <h2 className="text-[14px] font-bold text-white">{tr("Recent orders")}</h2>
                 </div>
                 <Link
                   href="/admin/orders/"
                   className="inline-flex items-center gap-1 text-[12px] font-bold text-[#FB923C] transition-colors hover:text-[#F97316]"
                 >
-                  All orders
+                  {tr("All orders")}
                   <ArrowUpRight size={12} aria-hidden />
                 </Link>
               </div>
               {orders.length === 0 ? (
                 <p className="px-5 py-8 text-center text-[12.5px] text-white/35">
-                  No orders yet. Dodo Payments orders appear here automatically.
+                  {tr("No orders yet. Dodo Payments orders appear here automatically.")}
                 </p>
               ) : (
                 <ul className="divide-y divide-white/[0.05]">
@@ -219,7 +221,7 @@ export default function AdminOverviewPage() {
                             {order.email} · {formatTimestamp(order.created_at)}
                           </p>
                         </div>
-                        <Pill tone={state.tone}>{state.label}</Pill>
+                        <Pill tone={state.tone}>{tr(state.label)}</Pill>
                       </li>
                     );
                   })}

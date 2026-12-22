@@ -39,9 +39,9 @@ export default function FAQSection(_props: Props) {
       <div className="w-full px-4 py-7 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
         <div className="mx-auto max-w-[900px]">
           <div className="mb-4 text-center sm:mb-5">
-            <h2 className="mb-1.5 text-[27px] font-bold leading-tight text-white sm:text-[34px] md:text-[38px]">
+            <h1 className="mb-1.5 text-[27px] font-bold leading-tight text-white sm:text-[34px] md:text-[38px]">
               {t.faq.title}
-            </h2>
+            </h1>
             <p className="text-[14px] font-medium text-white/58 sm:text-[15px]">
               {t.faq.headerSubtitle}
             </p>

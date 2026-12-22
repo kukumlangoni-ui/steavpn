@@ -4,6 +4,7 @@ import type { Env } from './env';
 import { parseCookies, timingSafeEqualStrings } from './auth';
 import { sendReminderEmail } from './email';
 import { validSupplierMethod } from '../lib/vpn-suppliers';
+import { readSupplierOperations } from './supplier-operations';
 import { parseSupplierOffers } from '../lib/admin/supplier-decisions';
 
 export const ADMIN_COOKIE = 'stea_admin_session';
@@ -593,6 +594,11 @@ export async function handleAdminApi(request: Request, env: Env, url: URL): Prom
 
   if (!(await requireAdmin(env, request))) {
     return json({ error: 'Unauthorized.' }, 401);
+  }
+
+  if (path === '/api/admin/supplier-operations' && method === 'GET') {
+    try { return json(await readSupplierOperations(env)); }
+    catch { return json({error:'Supplier operations unavailable.'},503); }
   }
 
   if (path === '/api/admin/supplier-research' && method === 'GET') {

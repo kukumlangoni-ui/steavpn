@@ -1,4 +1,5 @@
 'use client';
+import {useAdminT} from '@/lib/admin/i18n';
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -14,6 +15,7 @@ import {
 } from '@/components/admin/ui';
 
 export default function AdminSettingsPage() {
+  const tr=useAdminT();
   const router = useRouter();
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -79,8 +81,8 @@ export default function AdminSettingsPage() {
 
   return (
     <AdminShell
-      title="Settings"
-      description="Manage the admin password and your session."
+      title={tr("Settings")}
+      description={tr("Manage the admin password and your session.")}
     >
       {notice ? (
         <div className="mb-4 max-w-xl">
@@ -97,14 +99,13 @@ export default function AdminSettingsPage() {
         <section className="rounded-2xl border border-white/10 bg-[#121214] p-5">
           <div className="flex items-center gap-2">
             <KeyRound size={15} className="text-[#FB923C]" aria-hidden />
-            <h2 className="text-[14px] font-bold text-white">Change admin password</h2>
+            <h2 className="text-[14px] font-bold text-white">{tr("Change admin password")}</h2>
           </div>
           <p className="mt-1.5 text-[12px] leading-5 text-white/40">
-            Passwords are hashed with bcrypt and stored in your D1 database. Minimum 8
-            characters.
+            {tr("Passwords are hashed with bcrypt and stored in your D1 database. Minimum 8 characters.")}
           </p>
           <form onSubmit={changePassword} className="mt-4 space-y-3.5">
-            <Field label="Current password">
+            <Field label={tr("Current password")}>
               <input
                 type="password"
                 value={currentPassword}
@@ -114,7 +115,7 @@ export default function AdminSettingsPage() {
                 className={inputClass}
               />
             </Field>
-            <Field label="New password">
+            <Field label={tr("New password")}>
               <input
                 type="password"
                 value={newPassword}
@@ -124,7 +125,7 @@ export default function AdminSettingsPage() {
                 className={inputClass}
               />
             </Field>
-            <Field label="Confirm new password">
+            <Field label={tr("Confirm new password")}>
               <input
                 type="password"
                 value={confirmPassword}
@@ -138,10 +139,10 @@ export default function AdminSettingsPage() {
               {saving ? (
                 <>
                   <Loader2 size={14} className="animate-spin" aria-hidden />
-                  Updating…
+                  {tr("Updating…")}
                 </>
               ) : (
-                'Update Password'
+                tr("Update Password")
               )}
             </button>
           </form>
@@ -150,12 +151,10 @@ export default function AdminSettingsPage() {
         <section className="rounded-2xl border border-white/10 bg-[#121214] p-5">
           <div className="flex items-center gap-2">
             <ShieldCheck size={15} className="text-emerald-300" aria-hidden />
-            <h2 className="text-[14px] font-bold text-white">Session</h2>
+            <h2 className="text-[14px] font-bold text-white">{tr("Session")}</h2>
           </div>
           <p className="mt-1.5 text-[12px] leading-5 text-white/40">
-            Password-only sign-in. Admin sessions last 12 hours and are stored in an
-            HttpOnly cookie that the Worker verifies on every <code>/admin/*</code> page
-            and API request.
+            {tr("Password-only sign-in. Admin sessions last 12 hours and are stored in an HttpOnly cookie that the Worker verifies on every")} <code>/admin/*</code> {tr("page and API request.")}
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <button
@@ -169,7 +168,7 @@ export default function AdminSettingsPage() {
               ) : (
                 <LogOut size={14} aria-hidden />
               )}
-              Log Out
+              {tr("Log Out")}
             </button>
           </div>
         </section>

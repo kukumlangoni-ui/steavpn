@@ -3516,3 +3516,19 @@ body {
     max-width: 280px !important;
   }
 }
+
+/* Native menus are drawn by the browser/OS. Keep closed dark controls as
+   designed, but force the menu itself to a high-contrast light palette.
+   This prevents inherited white text on macOS's white native popup. */
+select {
+  color-scheme: light;
+}
+select option,
+select optgroup {
+  color: #172033 !important;
+  background-color: #f8fafc !important;
+  color-scheme: light !important;
+}
+select option:disabled {
+  color: #667085 !important;
+}

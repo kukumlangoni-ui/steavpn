@@ -61,7 +61,7 @@ function LinkedText({ text }: { text: string }) {
 export default function ClientGuideLayout({ data }: { data: ClientGuideData }) {
   const { locale } = useTranslation();
   const contacts = [
-    { icon: Mail, label: 'Email', value: 'ixaiahhanx@gmail.com', href: 'mailto:ixaiahhanx@gmail.com' },
+    { icon: Mail, label: locale === 'zh-CN' ? '邮箱' : 'Email', value: 'ixaiahhanx@gmail.com', href: 'mailto:ixaiahhanx@gmail.com' },
     { icon: MessageCircle, label: 'WeChat', value: 'ixaiah-iBoY' },
     { icon: Phone, label: 'WhatsApp', value: '+86 197 1585 2043', href: 'https://wa.me/8619715852043' },
   ];
@@ -104,14 +104,14 @@ export default function ClientGuideLayout({ data }: { data: ClientGuideData }) {
                   {data.platform}
                 </div>
                 <h1 className="mb-1.5 text-[26px] font-bold leading-tight tracking-tighter text-white md:text-[32px]">
-                  Set up STEA VPN on {data.name}
+                  {locale === "zh-CN" ? `在 ${data.name} 上设置 STEA VPN` : `Set up STEA VPN on ${data.name}`}
                 </h1>
                 <p className="text-[14px] text-white/70 md:text-[15px]">
                   {localizeGuideText('Recommended app', locale)}:{' '}
                   <span className="font-semibold text-stea-primary">{data.appName}</span>
                 </p>
                 <p className="mt-3 text-[13.5px] leading-relaxed text-white/60">
-                  {data.intro}
+                  {localizeGuideText(data.intro, locale)}
                 </p>
               </div>
             </div>
@@ -131,7 +131,7 @@ export default function ClientGuideLayout({ data }: { data: ClientGuideData }) {
                       strokeWidth={2.4}
                       className="flex-shrink-0 text-stea-connected"
                     />
-                    <span>{t}</span>
+                    <span>{localizeGuideText(t, locale)}</span>
                   </li>
                 ))}
               </ul>
@@ -154,7 +154,7 @@ export default function ClientGuideLayout({ data }: { data: ClientGuideData }) {
               </div>
               <div>
                 <h3 className="text-[16px] font-black text-white">
-                  Download {data.appName}
+                  {locale === "zh-CN" ? `下载 ${data.appName}` : `Download ${data.appName}`}
                 </h3>
                 <p className="mt-1 text-sm text-white/55">
                   {localizeGuideText('Official client', locale)} · {data.platform}
@@ -168,7 +168,7 @@ export default function ClientGuideLayout({ data }: { data: ClientGuideData }) {
               className="btn-stea stea-brand-gradient-to-r h-11 rounded-xl px-5 text-[13.5px] font-semibold text-white shadow-stea-sm hover:shadow-stea-md"
             >
               <Download size={14} />
-              Download for {data.name}
+              {locale === "zh-CN" ? `下载 ${data.name} 版` : `Download for ${data.name}`}
               <span className="ml-1 text-[11.5px] opacity-70">({data.downloadLabel})</span>
             </a>
           </motion.div>
@@ -182,7 +182,7 @@ export default function ClientGuideLayout({ data }: { data: ClientGuideData }) {
                 const hideTitle = GENERIC_STEP_TITLE.test(step.title.trim());
                 return (
                   <motion.li
-                    key={`${step.title}-${i}`}
+                    key={`${localizeGuideText(step.title, locale)}-${i}`}
                     initial={{ opacity: 0, y: 14 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, margin: '-40px' }}
@@ -195,7 +195,7 @@ export default function ClientGuideLayout({ data }: { data: ClientGuideData }) {
                     <div className="min-w-0 flex-1">
                       {!hideTitle && (
                         <p className="text-[14.5px] font-semibold leading-snug text-white">
-                          {step.title}
+                          {localizeGuideText(step.title, locale)}
                         </p>
                       )}
                       <p
@@ -203,7 +203,7 @@ export default function ClientGuideLayout({ data }: { data: ClientGuideData }) {
                           hideTitle ? '' : 'mt-1.5'
                         }`}
                       >
-                        <LinkedText text={step.body} />
+                        <LinkedText text={localizeGuideText(step.body, locale)} />
                       </p>
                     </div>
                   </motion.li>
@@ -215,8 +215,7 @@ export default function ClientGuideLayout({ data }: { data: ClientGuideData }) {
           <div className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-400/25 bg-amber-400/[0.07] p-4 md:mb-8">
             <ShieldCheck size={17} className="mt-0.5 flex-shrink-0 text-stea-warning" />
             <p className="text-[12.5px] leading-relaxed text-amber-200/90">
-              Your subscription link and app profile are private VPN credentials. Do not share them
-              with anyone.
+              {localizeGuideText('Your subscription link and app profile are private VPN credentials. Do not share them with anyone.', locale)}
             </p>
           </div>
 

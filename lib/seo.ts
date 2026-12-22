@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 export const SITE = 'https://steavpn.stea.africa';
 export const SITE_NAME = 'STEA VPN';
 export const BRAND = 'STEA VPN';
-export const SOCIAL_IMAGE = '/social-optimized.png'; // must exist in public/
+export const SOCIAL_IMAGE = '/og-steavpn.jpg'; // must exist in public/
 export const LOGO_IMAGE = '/steavpnlogo.png';
 
 export const SUPPORTED_OS = [

@@ -190,7 +190,7 @@ export default function SupportSection(_props: Props) {
               <Sparkles size={13} />
               {t.support.eyebrow}
             </motion.div>
-            <motion.h2
+            <motion.h1
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.05 }}
@@ -200,7 +200,7 @@ export default function SupportSection(_props: Props) {
               <span className="stea-brand-text-gradient-tri">
                 {t.support.titleAccent}
               </span>
-            </motion.h2>
+            </motion.h1>
             <motion.p
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}

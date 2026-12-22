@@ -1,4 +1,5 @@
 'use client';
+import {useAdminT} from '@/lib/admin/i18n';
 
 import { X } from 'lucide-react';
 import type { AdminCustomer, AdminOrder } from '@/lib/admin/types';
@@ -34,10 +35,11 @@ export function TableSkeleton({
   rows?: number;
   columns?: number;
 }) {
+  const tr=useAdminT();
   return (
     <div
       role="status"
-      aria-label="Loading data"
+      aria-label={tr("Loading data")}
       className="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#151518]/60"
     >
       <div className="flex items-center gap-4 border-b border-white/[0.07] px-5 py-3.5">
@@ -70,8 +72,9 @@ export function TableRowsSkeleton({
   rows?: number;
   columns?: number;
 }) {
+  const tr=useAdminT();
   return (
-    <div role="status" aria-label="Loading data">
+    <div role="status" aria-label={tr("Loading data")}>
       {Array.from({ length: rows }).map((_, rowIndex) => (
         <div
           key={rowIndex}
@@ -91,8 +94,9 @@ export function TableRowsSkeleton({
 
 /** Card-row skeleton for stat blocks and reminder lists. */
 export function CardsSkeleton({ count = 3 }: { count?: number }) {
+  const tr=useAdminT();
   return (
-    <div role="status" aria-label="Loading data" className="grid gap-3 sm:grid-cols-3">
+    <div role="status" aria-label={tr("Loading data")} className="grid gap-3 sm:grid-cols-3">
       {Array.from({ length: count }).map((_, index) => (
         <div
           key={index}
@@ -115,35 +119,38 @@ export function Field({
   children: React.ReactNode;
   hint?: string;
 }) {
+  const tr=useAdminT();
   return (
     <label className="block">
       <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.12em] text-white/40">
-        {label}
+        {tr(label)}
       </span>
       {children}
-      {hint ? <span className="mt-1 block text-[11px] text-white/30">{hint}</span> : null}
+      {hint ? <span className="mt-1 block text-[11px] text-white/30">{tr(hint)}</span> : null}
     </label>
   );
 }
 
 export function ErrorNote({ message }: { message: string }) {
+  const tr=useAdminT();
   return (
     <div
       role="alert"
       className="rounded-xl border border-red-400/25 bg-red-400/10 px-3.5 py-2.5 text-[12.5px] text-red-300"
     >
-      {message}
+      {tr(message)}
     </div>
   );
 }
 
 export function NoticeNote({ message }: { message: string }) {
+  const tr=useAdminT();
   return (
     <div
       role="status"
       className="rounded-xl border border-emerald-400/25 bg-emerald-400/10 px-3.5 py-2.5 text-[12.5px] text-emerald-300"
     >
-      {message}
+      {tr(message)}
     </div>
   );
 }
@@ -161,13 +168,14 @@ export function Modal({
   children: React.ReactNode;
   footer?: React.ReactNode;
 }) {
+  const tr=useAdminT();
   if (!open) return null;
   return (
     <div
       className="fixed inset-0 z-[80] flex items-start justify-center overflow-y-auto bg-black/70 p-4 backdrop-blur-sm sm:items-center"
       role="dialog"
       aria-modal="true"
-      aria-label={title}
+      aria-label={tr(title)}
       onClick={onClose}
     >
       <div
@@ -175,11 +183,11 @@ export function Modal({
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-4">
-          <h2 className="text-[16px] font-bold text-white">{title}</h2>
+          <h2 className="text-[16px] font-bold text-white">{tr(title)}</h2>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={tr("Close")}
             className="flex h-8 w-8 items-center justify-center rounded-lg text-white/50 transition-colors hover:bg-white/[0.06] hover:text-white"
           >
             <X size={16} aria-hidden />

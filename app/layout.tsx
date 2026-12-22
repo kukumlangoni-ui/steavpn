@@ -9,9 +9,9 @@ import { CustomerAuthProvider } from '@/lib/customerAuth';
 import { BRAND, SITE, SOCIAL_IMAGE, SITE_NAME, canonicalUrl, robotsPublic } from '@/lib/seo';
 import LocaleSeo from '@/components/LocaleSeo';
 
-const DEFAULT_TITLE = `${BRAND} — Fast, Private & Secure VPN`;
+const DEFAULT_TITLE = `${BRAND} — VPN Plans for Travel, Study & Everyday Use`;
 const DEFAULT_DESC =
-  'Secure your internet connection with STEA VPN. Easy app setup, multi-device support, and VPN servers across multiple regions.';
+  'Secure your internet connection with STEA VPN. Compare plans by device, data, connection type and duration, with manual activation for current offers.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
@@ -67,7 +67,7 @@ export const metadata: Metadata = {
         url: SOCIAL_IMAGE,
         width: 1200,
         height: 630,
-        alt: `${BRAND} — Fast, Private & Secure VPN`,
+        alt: `${BRAND} — VPN Plans for Travel, Study & Everyday Use`,
       },
     ],
   },

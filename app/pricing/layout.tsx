@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import { basePublicMeta } from '@/lib/seo';
 
 export const metadata: Metadata = basePublicMeta({
-  title: 'Pricing — Simple, Fast & Secure VPN Plans',
+  title: 'VPN Plans — Find the Right VPN for Your Device',
   description:
-    'Choose a SteaVPN plan — monthly, yearly, or a one-time Data Saver. Fast, secure, unlocked internet with prices in CNY, USD, AED, and TZS.',
+    'Compare STEA VPN plans by device, data allowance, connection type, duration and budget. Explore current manual plans and upcoming options.',
   path: '/pricing/',
   keywords: [
     'VPN pricing',

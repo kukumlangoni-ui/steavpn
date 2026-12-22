@@ -121,8 +121,8 @@ export default function DownloadBanner() {
                     </span>
                   </div>
                   <div className="flex items-center justify-between mt-2.5 text-[11px] text-stea-text-secondary">
-                    <span>WireGuard · STEA</span>
-                    <span className="font-semibold text-stea-connected">Privacy-protected</span>
+                    <span>Client example · STEA</span>
+                    <span className="font-semibold text-stea-connected">Illustration</span>
                   </div>
                 </div>
 
@@ -181,10 +181,10 @@ export default function DownloadBanner() {
                   <div className="flex items-center justify-between text-[10px] text-stea-text-secondary">
                     <span className="flex items-center gap-1">
                       <Lock size={9} />
-                      AES-256
+                      VPN
                     </span>
                     <span>Secure</span>
-                    <span>WireGuard</span>
+                    <span>Client</span>
                   </div>
                 </div>
               </div>
@@ -203,7 +203,7 @@ export default function DownloadBanner() {
                 showReveal ? 'opacity-100 scale-100 delay-[420ms]' : 'opacity-0 scale-[0.86]'
               }`}
             >
-              {localizeGuideText('WireGuard Ready', locale)}
+              {locale==='zh-CN'?'客户端示例':'Client example'}
             </div>
           </div>
 
@@ -230,21 +230,21 @@ export default function DownloadBanner() {
 
             {/* Description */}
             <p className="text-sm sm:text-base lg:text-lg text-white/58 max-w-md leading-relaxed">
-              {localizeGuideText('Install the official WireGuard app, add your STEA VPN configuration, and connect in minutes.', locale)}
+              {locale==='zh-CN'?'选择兼容的客户端，添加已交付的订阅链接，再按照设备指南连接。':'Choose a compatible client, add your delivered subscription link, and follow the guide for your device.'}
             </p>
 
             {/* Security signal */}
             <div className="flex flex-wrap gap-5">
               <div className="flex items-center gap-2">
                 <Shield size={18} className="text-stea-connected" />
-                <span className="text-sm font-semibold text-white">AES-256</span>
+                <span className="text-sm font-semibold text-white">VPN</span>
                 <span className="text-sm text-white/48">· {localizeGuideText('Secure connection', locale)}</span>
               </div>
             </div>
 
             {/* Compatible-client setup entry points */}
             <div className="flex flex-wrap gap-3">
-              <Link href="https://sites.stea.africa/"
+              <Link href="/guide/ios/"
                 className="btn-stea flex items-center gap-3 px-5 py-3 rounded-xl border border-white/10 bg-white/[0.06] text-white hover:bg-white/[0.10] hover:border-stea-primary/35 transition-all duration-200 shadow-lg backdrop-blur-xl"
               >
                 <Smartphone size={18} />
@@ -253,7 +253,7 @@ export default function DownloadBanner() {
                   <div className="text-sm font-semibold leading-tight">iPhone</div>
                 </div>
               </Link>
-              <Link href="https://sites.stea.africa/"
+              <Link href="/guide/android/"
                 className="btn-stea flex items-center gap-3 px-5 py-3 rounded-xl border border-white/10 bg-white/[0.06] text-white hover:bg-white/[0.10] hover:border-stea-primary/35 transition-all duration-200 shadow-lg backdrop-blur-xl"
               >
                 <Smartphone size={18} />
@@ -262,7 +262,7 @@ export default function DownloadBanner() {
                   <div className="text-sm font-semibold leading-tight">Android</div>
                 </div>
               </Link>
-              <Link href="https://sites.stea.africa/"
+              <Link href="/guide/"
                 className="btn-stea flex items-center gap-3 px-5 py-3 rounded-xl border border-white/10 bg-white/[0.06] text-white hover:bg-white/[0.10] hover:border-stea-primary/35 transition-all duration-200 shadow-lg backdrop-blur-xl"
               >
                 <Laptop size={18} />

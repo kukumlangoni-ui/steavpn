@@ -70,10 +70,10 @@ export default function ServersSection(_props: Props) {
 
   const copy = {
     where: isZh ? '您在哪里？' : 'Where are you located?',
-    whereHint: isZh ? '告诉我们您的位置，我们会高亮最快的节点。' : 'Tell us your region and we will highlight your fastest nodes.',
-    best: isZh ? '最佳服务器' : 'Best Server for You',
+    whereHint: isZh ? '选择地区以查看地理位置示例，并非测速结果。' : 'Select your region to highlight nearby examples, not measured fastest servers.',
+    best: isZh ? '地区示例' : 'Region example',
     fastest: (names: string) =>
-      isZh ? `为您推荐最快节点：${names}` : `Fastest nodes for you: ${names}`,
+      isZh ? `可咨询的地区示例：${names}` : `Examples to ask about: ${names}`,
   };
 
   const recommendedKeys = userLocation ? RECOMMENDATIONS[userLocation] : null;
@@ -143,14 +143,14 @@ export default function ServersSection(_props: Props) {
               <Wifi size={13} />
               {t.servers.eyebrow}
             </motion.div>
-            <motion.h2
+            <motion.h1
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.05 }}
               className="text-display-h2 text-stea-text-primary mb-3"
             >
               {t.servers.headerTitle}
-            </motion.h2>
+            </motion.h1>
             <motion.p
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
@@ -189,7 +189,7 @@ export default function ServersSection(_props: Props) {
                 </div>
                 <div
                   role="group"
-                  aria-label="Where are you located?"
+                  aria-label={isZh ? "您在哪里？" : "Where are you located?"}
                   className="flex flex-wrap gap-2"
                 >
                   {LOCATIONS.map((loc) => {
@@ -256,7 +256,7 @@ export default function ServersSection(_props: Props) {
                   } ${dimmed ? 'opacity-50' : ''}`}
                 >
                   {/* Popular badge */}
-                  {s.popular && !isRecommended && (
+                  {false && s.popular && !isRecommended && (
                     <div className="absolute top-3 right-3">
                       <span className="inline-flex items-center px-2 py-0.5 rounded-full stea-primary-gradient text-white text-[10.5px] font-extrabold tracking-wide shadow-stea-sm">
                         {t.servers.popular}
@@ -289,7 +289,7 @@ export default function ServersSection(_props: Props) {
 
                   {/* Location identifier. Live status/latency belongs to monitoring data. */}
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] text-stea-text-light">Latency shown after connection</span>
+                    <span className="text-[11px] text-stea-text-light">{isZh ? "可用性待确认" : "Availability to confirm"}</span>
                     <span className="text-[10.5px] font-bold tracking-wider uppercase text-stea-text-light">
                       STEA-{s.code}
                     </span>

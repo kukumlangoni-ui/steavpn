@@ -1,4 +1,5 @@
 'use client';
+import {useAdminT} from '@/lib/admin/i18n';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -65,6 +66,7 @@ function emptyForm(): CustomerFormState {
 }
 
 export default function AdminCustomersPage() {
+  const tr=useAdminT();
   const router = useRouter();
   const [customers, setCustomers] = useState<AdminCustomer[]>(
     () => readAdminCache<AdminCustomer[]>(ADMIN_CACHE_KEYS.customers) ?? [],
@@ -258,8 +260,8 @@ export default function AdminCustomersPage() {
 
   return (
     <AdminShell
-      title="Customers"
-      description="Your reseller book — subscriptions, expiry dates and VPN access links."
+      title={tr("Customers")}
+      description={tr("Your reseller book — subscriptions, expiry dates and VPN access links.")}
     >
       {notice ? (
         <div className="mb-4">
@@ -283,7 +285,7 @@ export default function AdminCustomersPage() {
             <input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search customers…"
+              placeholder={tr("Search customers…")}
               className={`${inputClass} h-9 py-0 pl-9 text-[12.5px]`}
             />
           </div>
@@ -294,11 +296,11 @@ export default function AdminCustomersPage() {
               className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-3 text-[12.5px] font-bold text-white/70 transition-colors hover:border-white/25 hover:text-white"
             >
               <RefreshCw size={13} aria-hidden />
-              Refresh
+              {tr("Refresh")}
             </button>
             <button type="button" onClick={openCreate} className={primaryButton}>
               <Plus size={14} aria-hidden />
-              New Customer
+              {tr("New Customer")}
             </button>
           </div>
         </div>
@@ -311,17 +313,17 @@ export default function AdminCustomersPage() {
               <Users size={22} aria-hidden />
             </div>
             <h3 className="mt-4 text-[16px] font-bold text-white">
-              {customers.length === 0 ? 'No customers yet' : 'No matches'}
+              {customers.length === 0 ? tr("No customers yet") : tr("No matches")}
             </h3>
             <p className="mx-auto mt-1.5 max-w-sm text-[12.5px] leading-5 text-white/40">
               {customers.length === 0
-                ? 'Add your first customer manually or let paid orders flow in from Dodo Payments.'
-                : 'Try a different name, email or plan.'}
+                ? tr("Add your first customer manually or let paid orders flow in from Dodo Payments.")
+                : tr("Try a different name, email or plan.")}
             </p>
             {customers.length === 0 ? (
               <button type="button" onClick={openCreate} className={`${primaryButton} mt-5`}>
                 <Plus size={14} aria-hidden />
-                Add Customer
+                {tr("Add Customer")}
               </button>
             ) : null}
           </div>
@@ -330,14 +332,14 @@ export default function AdminCustomersPage() {
             <table className="w-full min-w-[880px] text-left">
               <thead>
                 <tr className="border-b border-white/[0.06] text-[10.5px] font-bold uppercase tracking-[0.12em] text-white/35">
-                  <th className="px-5 py-3">Customer</th>
-                  <th className="px-4 py-3">Phone</th>
-                  <th className="px-4 py-3">Plan</th>
-                  <th className="px-4 py-3">Start</th>
-                  <th className="px-4 py-3">Due</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3">VPN access</th>
-                  <th className="px-5 py-3 text-right">Actions</th>
+                  <th className="px-5 py-3">{tr("Customer")}</th>
+                  <th className="px-4 py-3">{tr("Phone")}</th>
+                  <th className="px-4 py-3">{tr("Plan")}</th>
+                  <th className="px-4 py-3">{tr("Start")}</th>
+                  <th className="px-4 py-3">{tr("Due")}</th>
+                  <th className="px-4 py-3">{tr("Status")}</th>
+                  <th className="px-4 py-3">{tr("VPN access")}</th>
+                  <th className="px-5 py-3 text-right">{tr("Actions")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -363,7 +365,7 @@ export default function AdminCustomersPage() {
                             {customer.phone}
                           </a>
                         ) : (
-                          <span className="text-white/25">Not provided</span>
+                          <span className="text-white/25">{tr("Not provided")}</span>
                         )}
                       </td>
                       <td className="px-4 py-3.5 text-[12.5px] text-white/70">
@@ -377,10 +379,10 @@ export default function AdminCustomersPage() {
                         {formatDate(customer.due_date)}
                       </td>
                       <td className="px-4 py-3.5">
-                        <Pill tone={state.tone}>{state.label}</Pill>
+                        <Pill tone={state.tone}>{tr(state.label)}</Pill>
                       </td>
                       <td className="px-4 py-3.5">
-                        {customer.access_method === 'app' ? <span className="text-xs text-amber-300">App · {customer.status === 'Active' ? 'manual handoff' : customer.status}</span> : customer.vpn_link ? (
+                        {customer.access_method === 'app' ? <span className="text-xs text-amber-300">{tr("App ·")} {customer.status === 'Active' ? tr("manual handoff") : tr(customer.status)}</span> : customer.vpn_link ? (
                           <button
                             type="button"
                             onClick={() => void copyLink(customer)}
@@ -389,12 +391,12 @@ export default function AdminCustomersPage() {
                             {copiedId === customer.id ? (
                               <>
                                 <Check size={11} className="text-emerald-400" aria-hidden />
-                                Copied
+                                {tr("Copied")}
                               </>
                             ) : (
                               <>
                                 <Copy size={11} aria-hidden />
-                                Copy link
+                                {tr("Copy link")}
                               </>
                             )}
                           </button>
@@ -408,7 +410,7 @@ export default function AdminCustomersPage() {
                             type="button"
                             onClick={() => void revokeTrusted(customer)}
                             disabled={revokingId === customer.id}
-                            title="Force email verification on all of this customer's browsers"
+                            title={tr("Force email verification on all of this customer's browsers")}
                             className={smallButton}
                           >
                             {revokingId === customer.id ? (
@@ -416,7 +418,7 @@ export default function AdminCustomersPage() {
                             ) : (
                               <ShieldOff size={11} aria-hidden />
                             )}
-                            Reset OTP
+                            {tr("Reset OTP")}
                           </button>
                           <button
                             type="button"
@@ -424,7 +426,7 @@ export default function AdminCustomersPage() {
                             className={smallButton}
                           >
                             <Pencil size={11} aria-hidden />
-                            Edit
+                            {tr("Edit")}
                           </button>
                         </div>
                       </td>
@@ -439,7 +441,7 @@ export default function AdminCustomersPage() {
 
       <Modal
         open={modalOpen}
-        title={editing ? 'Edit Customer' : 'New Customer'}
+        title={editing ? tr("Edit Customer") : tr("New Customer")}
         onClose={() => setModalOpen(false)}
         footer={
           <>
@@ -448,18 +450,18 @@ export default function AdminCustomersPage() {
               onClick={() => setModalOpen(false)}
               className={ghostButton}
             >
-              Cancel
+              {tr("Cancel")}
             </button>
             <button type="submit" form="customer-form" disabled={saving} className={primaryButton}>
               {saving ? (
                 <>
                   <Loader2 size={14} className="animate-spin" aria-hidden />
-                  Saving…
+                  {tr("Saving…")}
                 </>
               ) : editing ? (
-                'Save Changes'
+                tr("Save Changes")
               ) : (
-                'Add Customer'
+                tr("Add Customer")
               )}
             </button>
           </>
@@ -467,15 +469,15 @@ export default function AdminCustomersPage() {
       >
         <form id="customer-form" onSubmit={save} className="space-y-3.5">
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-            <Field label="Name">
+            <Field label={tr("Name")}>
               <input
                 value={form.name}
                 onChange={(event) => update('name', event.target.value)}
-                placeholder="Customer name"
+                placeholder={tr("Customer name")}
                 className={inputClass}
               />
             </Field>
-            <Field label="Email">
+            <Field label={tr("Email")}>
               <input
                 type="email"
                 value={form.email}
@@ -485,7 +487,7 @@ export default function AdminCustomersPage() {
                 className={inputClass}
               />
             </Field>
-            <Field label="Phone Number (Optional)">
+            <Field label={tr("Phone Number (Optional)")}>
               <input
                 type="tel"
                 value={form.phone}
@@ -494,26 +496,26 @@ export default function AdminCustomersPage() {
                 className={inputClass}
               />
             </Field>
-            <Field label="Plan">
+            <Field label={tr("Plan")}>
               <input
                 value={form.plan_name}
                 onChange={(event) => handlePlanChange(event.target.value)}
-                placeholder="e.g. Lite Monthly"
+                placeholder={tr("e.g. Lite Monthly")}
                 className={inputClass}
               />
             </Field>
-            <Field label="Status">
+            <Field label={tr("Status")}>
               <select
                 value={form.status}
                 onChange={(event) => update('status', event.target.value)}
                 className={inputClass}
               >
-                <option value="Active">Active</option>
-                <option value="Pending">Pending</option>
-                <option value="Expired">Expired</option>
+                <option value="Active">{tr("Active")}</option>
+                <option value="Pending">{tr("Pending")}</option>
+                <option value="Expired">{tr("Expired")}</option>
               </select>
             </Field>
-            <Field label="Start date">
+            <Field label={tr("Start date")}>
               <input
                 type="date"
                 value={form.start_date}
@@ -521,7 +523,7 @@ export default function AdminCustomersPage() {
                 className={inputClass}
               />
             </Field>
-            <Field label="Due date" hint="Auto-calculated from the plan (+30 days for monthly).">
+            <Field label={tr("Due date")} hint={tr("Auto-calculated from the plan (+30 days for monthly).")}>
               <input
                 type="date"
                 value={form.due_date}
@@ -535,9 +537,9 @@ export default function AdminCustomersPage() {
             setHandoffConfirmed(false);
           }}/>
           {form.access_method === 'app' ? <div className="rounded-xl border border-amber-400/20 p-3 text-xs leading-5 text-white/70">
-            Deliver the individual app login securely outside STEA. Do not store passwords or activation PINs in notes. Changing this customer to app access removes the prior link.
-            {form.status === 'Active' && <label className="mt-3 flex items-start gap-2"><input type="checkbox" checked={handoffConfirmed} onChange={e => setHandoffConfirmed(e.target.checked)}/>I verified resale permission, tested this individual account and delivered its login separately.</label>}
-          </div> : <Field label="VPN link">
+            {tr("Deliver the individual app login securely outside STEA. Do not store passwords or activation PINs in notes. Changing this customer to app access removes the prior link.")}
+            {form.status === 'Active' && <label className="mt-3 flex items-start gap-2"><input type="checkbox" checked={handoffConfirmed} onChange={e => setHandoffConfirmed(e.target.checked)}/>{tr("I verified resale permission, tested this individual account and delivered its login separately.")}</label>}
+          </div> : <Field label={tr("VPN link")}>
             <textarea
               value={form.vpn_link}
               onChange={(event) => update('vpn_link', event.target.value)}
@@ -546,11 +548,11 @@ export default function AdminCustomersPage() {
               className={`${inputClass} resize-y font-mono text-[12px]`}
             />
           </Field>}
-          <Field label="Notes" hint="Nonsecret operational notes only. Never paste credentials or PINs.">
+          <Field label={tr("Notes")} hint={tr("Nonsecret operational notes only. Never paste credentials or PINs.")}>
             <textarea
               value={form.notes}
               onChange={(event) => update('notes', event.target.value)}
-              placeholder="Internal notes about this customer"
+              placeholder={tr("Internal notes about this customer")}
               rows={2}
               className={`${inputClass} resize-y`}
             />
