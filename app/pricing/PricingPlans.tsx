@@ -19,6 +19,7 @@ export default function PricingPlans(){
  const [prefs,setPrefs]=useState<Preferences|null>(null);
  const [edit,setEdit]=useState(false);
  const [expanded,setExpanded]=useState(false);
+ const [selectedPlan,setSelectedPlan]=useState<string|null>(null);
  const [preset,setPreset]=useState<Purpose|undefined>();
  const [category,setCategory]=useState<PlanGroup|'all'>('all');
  const [currency,setCurrency]=useState<Currency>('CNY');
@@ -30,7 +31,7 @@ export default function PricingPlans(){
  useEffect(()=>{setPreview(window.location.hostname.endsWith('.workers.dev'));},[]);
  useEffect(()=>{if(confirm&&dialog.current&&!dialog.current.open)dialog.current.showModal();},[confirm]);
  function closeDialog(){dialog.current?.close();setConfirm(null);}
- useEffect(()=>{try{const params=new URL(window.location.href).searchParams;const use=params.get('use');if(isPurpose(use))setPreset(use);if(params.get('match')==='1'){const raw=sessionStorage.getItem('stea-plan-finder');if(raw){const saved:unknown=JSON.parse(raw);if(validPreferences(saved))setPrefs(saved);}}}catch{}},[]);
+ useEffect(()=>{try{const params=new URL(window.location.href).searchParams;const use=params.get('use');const plan=params.get('plan');if(PLANS.some(p=>p.id===plan&&p.status==='manual'))setSelectedPlan(plan);if(isPurpose(use))setPreset(use);if(params.get('match')==='1'){const raw=sessionStorage.getItem('stea-plan-finder');if(raw){const saved:unknown=JSON.parse(raw);if(validPreferences(saved))setPrefs(saved);}}}catch{}},[]);
  function apply(p:Preferences){setPrefs(p);setEdit(false);setCategory('all');setExpanded(false);history.replaceState(null,'','/pricing/?match=1');try{sessionStorage.setItem('stea-plan-finder',JSON.stringify(p));}catch{};}
  function clear(){setPrefs(null);setEdit(false);setCategory('all');setPreset(undefined);history.replaceState(null,'','/pricing/');try{sessionStorage.removeItem('stea-plan-finder');}catch{};}
  async function checkout(plan:PublicPlan){
@@ -38,18 +39,19 @@ export default function PricingPlans(){
    setError('');setPaying(plan.id);
    try{
     const me=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store'});
-    if(me.status===401){window.location.href='/login/?next='+encodeURIComponent('/pricing/')+'&notice=purchase';return;}
+    if(me.status===401){window.location.href='/login/?next='+encodeURIComponent(prefs?'/pricing/?match=1':'/pricing/')+'&notice=purchase';return;}
     if(!me.ok)throw Error(t.checkoutError);
     const response=await fetch('/api/create-checkout',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({productId})});
     const data=await response.json().catch(()=>null);
-    if(response.status===401&&data?.login_required){window.location.href='/login/?next='+encodeURIComponent('/pricing/')+'&notice=purchase';return;}
+    if(response.status===401&&data?.login_required){window.location.href='/login/?next='+encodeURIComponent(prefs?'/pricing/?match=1':'/pricing/')+'&notice=purchase';return;}
     if(!response.ok||!data?.checkout_url)throw Error(t.checkoutError);
     window.location.href=data.checkout_url;
    }catch(e){setError(e instanceof Error&&e.message?e.message:t.checkoutError);setPaying(null);}
  }
  const matching=prefs?findMatches(prefs).map(m=>m.plan):null;
  const client=prefs&&prefs.connection!=='app'?CLIENT_GUIDE[prefs.device]:undefined;
- const best=matching?.[0]?.id;
+ const best=matching?.[0]?.id??selectedPlan;
+ useEffect(()=>{if(selectedPlan)document.querySelector(`[data-plan="${selectedPlan}"]`)?.scrollIntoView({block:'center'});},[selectedPlan]);
  const visible=(matching??PLANS).filter(p=>category==='all'||p.group===category);
  const shortlist=prefs&&category==='all'&&!expanded?[...visible.filter(p=>p.status==='manual').slice(0,3),...visible.filter(p=>p.status==='coming-soon').slice(0,2)]:visible;
  const groups=[{status:'manual',title:t.currentPlans},{status:'coming-soon',title:t.futurePlans}] as const;

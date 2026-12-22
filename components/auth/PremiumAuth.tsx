@@ -3,11 +3,14 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import {useTranslation} from '@/lib/i18n/I18nProvider';
 import { AlertCircle, ArrowLeft, Info, Loader2, RefreshCw } from 'lucide-react';
 
 interface PremiumAuthProps {
   redirectTo?: string;
   notice?: string | null;
+  mode?: "login"|"signup";
+  initialEmail?: string;
 }
 
 interface SessionUser {
@@ -15,11 +18,14 @@ interface SessionUser {
   email: string;
 }
 
-export default function PremiumAuth({ redirectTo = '/dashboard', notice }: PremiumAuthProps) {
+export default function PremiumAuth({ redirectTo = '/dashboard', notice, mode='login', initialEmail='' }: PremiumAuthProps) {
   const router = useRouter();
+  const {locale}=useTranslation();const zh=locale==='zh-CN';const tr=(en:string,cn:string)=>zh?cn:en;
 
   const [step, setStep] = useState<1 | 2>(1);
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(initialEmail);
+  const [password,setPassword]=useState('');
+  const signup=mode==='signup';
   const [otp, setOtp] = useState('');
   const [rememberDevice, setRememberDevice] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -61,11 +67,11 @@ export default function PremiumAuth({ redirectTo = '/dashboard', notice }: Premi
     try {
       // Accounts are pre-provisioned by the admin panel, so sign-in is a
       // single step: email -> emailed code -> dashboard.
-      const response = await fetch('/api/auth/request-code', {
+      const response = await fetch(signup?'/api/auth/signup':'/api/auth/request-code', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'same-origin',
-        body: JSON.stringify({ email: email.trim() }),
+        body: JSON.stringify(signup?{email:email.trim(),password}:{email:email.trim()}),
       });
       const data = (await response.json().catch(() => null)) as
         | { otp_required?: boolean; error?: string }
@@ -75,6 +81,7 @@ export default function PremiumAuth({ redirectTo = '/dashboard', notice }: Premi
       }
       setEmail(email.trim().toLowerCase());
       setOtp('');
+      setPassword('');
       setStep(2);
     } catch (error) {
       setAuthError(error instanceof Error && error.message ? error.message : 'Something went wrong. Please try again.');
@@ -161,7 +168,7 @@ export default function PremiumAuth({ redirectTo = '/dashboard', notice }: Premi
           </div>
 
           <h1 className="mt-4 text-center text-[25px] font-extrabold tracking-tight text-white">
-            {step === 2 ? 'Check your email' : 'Customer Login'}
+            {step===2?tr('Check your email','查收邮箱'):signup?tr('Create your account','创建账户'):tr('Customer Login','客户登录')}
           </h1>
           <p className="mt-2 text-center text-[13px] leading-5 text-white/50">
             {step === 2 ? (
@@ -171,7 +178,7 @@ export default function PremiumAuth({ redirectTo = '/dashboard', notice }: Premi
                 minutes.
               </>
             ) : (
-              'Enter the email address you used to purchase STEA VPN.'
+              signup?tr('Create an account and verify your email before purchasing.','购买前请创建账户并验证邮箱。'):tr('Enter the email address you use with STEA VPN.','请输入你用于 STEA VPN 的邮箱。')
             )}
           </p>
 
@@ -187,7 +194,7 @@ export default function PremiumAuth({ redirectTo = '/dashboard', notice }: Premi
               <form onSubmit={submitEmail} className="mt-7 space-y-3.5">
                 <label className="block">
                   <span className="mb-1.5 block text-[12.5px] font-semibold text-white/70">
-                    Email
+                    {tr('Email','邮箱')}
                   </span>
                   <input
                     type="email"
@@ -199,6 +206,7 @@ export default function PremiumAuth({ redirectTo = '/dashboard', notice }: Premi
                     className="h-11 w-full rounded-xl border border-white/10 bg-white/[0.045] px-3.5 text-[14px] text-white placeholder:text-white/30 transition-colors focus:border-[#E88A1E]/60 focus:outline-none focus:ring-2 focus:ring-[#E88A1E]/20"
                   />
                 </label>
+                {signup&&<label className="block"><span className="mb-1.5 block text-[12.5px] font-semibold text-white/70">{tr('Password (8–72 characters)','密码（8–72 个字符）')}</span><input type="password" required minLength={8} maxLength={72} autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)} className="h-11 w-full rounded-xl border border-white/10 bg-white/[0.045] px-3.5 text-[14px] text-white focus-visible:ring-2 focus-visible:ring-orange-400"/></label>}
                 <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-white/10 bg-white/[0.025] px-3.5 py-3">
                   <input
                     type="checkbox"
@@ -208,10 +216,10 @@ export default function PremiumAuth({ redirectTo = '/dashboard', notice }: Premi
                   />
                   <span className="min-w-0">
                     <span className="block text-[12.5px] font-semibold text-white/80">
-                      Remember this device
+                      {tr('Remember this device','记住此设备')}
                     </span>
                     <span className="mt-0.5 block text-[11.5px] leading-4 text-white/40">
-                      Skip the email code for 30 days on this browser.
+                      {tr('Skip the email code for 30 days on this browser.','此浏览器 30 天内无需再次输入邮件验证码。')}
                     </span>
                   </span>
                 </label>
@@ -229,17 +237,19 @@ export default function PremiumAuth({ redirectTo = '/dashboard', notice }: Premi
                   className="mt-1 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#E88A1E] text-[14px] font-bold text-white transition-colors hover:bg-[#D07A16] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {busy && <Loader2 size={15} className="animate-spin" aria-hidden />}
-                  {busy ? 'Sending code…' : 'Continue'}
+                  {busy?tr('Sending code…','正在发送验证码…'):tr('Continue','继续')}
                 </button>
               </form>
 
               <p className="mt-5 text-center text-[12.5px] leading-5 text-white/40">
-                Accounts are created by our team. No account found?{' '}
+                {signup?tr('Already have an account?','已有账户？'):tr('New to STEA VPN?','首次使用 STEA VPN？')}{' '}
+                <Link href={`${signup?'/login/':'/register/'}?next=${encodeURIComponent(redirectTo)}`} className="font-semibold text-[#E88A1E] hover:underline">{signup?tr('Sign in','登录'):tr('Create an account','创建账户')}</Link>
+                <br/>{tr('Need help?','需要帮助？')}{' '}
                 <a
                   href="/support/"
                   className="font-semibold text-[#E88A1E] transition-colors hover:text-[#D07A16]"
                 >
-                  Contact support
+                  {tr('Contact support','联系客服')}
                 </a>
               </p>
             </>
@@ -247,7 +257,7 @@ export default function PremiumAuth({ redirectTo = '/dashboard', notice }: Premi
             <form onSubmit={submitOtp} className="mt-7 space-y-3.5">
               <label className="block">
                 <span className="mb-1.5 block text-center text-[12.5px] font-semibold text-white/70">
-                  6-digit code
+                  {tr('6-digit code','6 位验证码')}
                 </span>
                 <input
                   type="text"
@@ -276,7 +286,7 @@ export default function PremiumAuth({ redirectTo = '/dashboard', notice }: Premi
                 className="mt-1 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#E88A1E] text-[14px] font-bold text-white transition-colors hover:bg-[#D07A16] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {busy && <Loader2 size={15} className="animate-spin" aria-hidden />}
-                {busy ? 'Verifying…' : 'Verify'}
+                {busy?tr('Verifying…','正在验证…'):tr('Verify','验证')}
               </button>
 
               <div className="pt-1 text-center">

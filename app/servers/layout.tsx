@@ -4,7 +4,7 @@ import { basePublicMeta } from '@/lib/seo';
 export const metadata: Metadata = basePublicMeta({
   title: 'Servers — Global Network',
   description:
-    'Connect through STEA VPN servers across multiple regions. Find nearby locations for low-latency, reliable international connections.',
+    'Explore example VPN regions and check actual locations with STEA VPN before purchasing. Availability depends on the selected plan.',
   path: '/servers/',
   keywords: [
     'VPN servers',

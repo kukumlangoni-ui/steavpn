@@ -1,14 +1,2 @@
-'use client';
-
-import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-
-export default function LegacyDevicesPage() {
-  const router = useRouter();
-
-  useEffect(() => {
-    router.replace('/dashboard/servers');
-  }, [router]);
-
-  return null;
-}
+// Legacy bookmark: render the current authenticated dashboard and actual order/access data.
+export { default } from '../page';

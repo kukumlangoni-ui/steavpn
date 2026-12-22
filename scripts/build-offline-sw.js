@@ -329,54 +329,14 @@ for (const absolute of files) {
     continue;
   }
 
-  urls.push(url);
+  // Cloudflare auto-trailing-slash redirects raw HTML paths and
+  // extensionless directory routes. Cache only the canonical URL so a
+  // redirected Response can never poison a navigation cache entry.
+  const canonical = url.endsWith('/index.html')
+    ? url.slice(0, -'index.html'.length)
+    : url.endsWith('.html') ? url.slice(0, -'.html'.length) : url;
+  urls.push(canonical);
   totalBytes += stat.size;
-}
-
-/*
- * Add clean route aliases.
- *
- * This lets /guide work even if Next exported:
- *   guide.html
- * or
- *   guide/index.html
- *
- * Private / live-application aliases are never added.
- */
-for (const url of [...urls]) {
-  if (
-    url.endsWith('/index.html')
-  ) {
-    const clean =
-      url.slice(
-        0,
-        -'/index.html'.length
-      ) || '/';
-
-    if (
-      shouldPrecacheEntry(clean)
-    ) {
-      urls.push(clean);
-    }
-  }
-
-  if (
-    url.endsWith('.html') &&
-    !url.endsWith('/index.html')
-  ) {
-    const clean =
-      url.slice(0, -5);
-
-    if (
-      shouldPrecacheEntry(
-        clean || '/'
-      )
-    ) {
-      urls.push(
-        clean || '/'
-      );
-    }
-  }
 }
 
 const unique =
@@ -387,7 +347,7 @@ const version =
   crypto
     .createHash('sha256')
     .update(
-      unique.join('\n')
+      'navigation-v2\n' + unique.join('\n')
     )
     .digest('hex')
     .slice(0, 12);
@@ -411,7 +371,7 @@ const PRECACHE =
   ${JSON.stringify(unique, null, 2)};
 
 const OFFLINE_PAGE =
-  '/offline.html';
+  '/offline';
 
 /*
  * ---------------------------------------------------------------------------
@@ -576,12 +536,13 @@ async function safePrecache() {
               url,
               {
                 cache: 'reload',
+                redirect: 'manual',
               }
             );
 
           if (
             response &&
-            response.ok
+            response.ok && !response.redirected
           ) {
             await cache.put(
               url,
@@ -656,124 +617,42 @@ self.addEventListener(
   }
 );
 
-async function navigationFallback(
-  request
-) {
-  const cache =
-    await caches.open(CACHE_NAME);
+async function navigationFallback(request) {
+  const url = new URL(request.url);
+  const pathname = url.pathname;
 
-  const url =
-    new URL(request.url);
-
-  const pathname =
-    url.pathname.replace(
-      /\\/$/,
-      ''
-    ) || '/';
-
-  /*
-   * Cache-first for public static content.
-   *
-   * Immediately return saved content,
-   * then update it in the background when
-   * network is available.
-   */
-  const candidates = [
-    request,
-    pathname,
-    pathname + '.html',
-    pathname + '/index.html',
-  ];
-
-  for (
-    const candidate
-    of candidates
-  ) {
-    const cached =
-      await cache.match(candidate);
-
-    if (cached) {
-      /*
-       * Refresh silently.
-       */
-      fetch(request)
-        .then(
-          (response) => {
-            if (
-              response &&
-              response.ok
-            ) {
-              cache.put(
-                request,
-                response.clone()
-              );
-            }
-          }
-        )
-        .catch(
-          () => undefined
-        );
-
-      return cached;
-    }
-  }
-
-  /*
-   * If not cached yet, attempt network
-   * with a short timeout.
-   */
+  // Online navigation always wins. In particular, a native 307 is returned
+  // unchanged (opaqueredirect for navigate + manual). Do not return a
+  // followed-redirect cache entry to a manual-redirect navigation request:
+  // Chromium rejects it with ERR_FAILED even though the origin is healthy.
   try {
-    const controller =
-      new AbortController();
-
-    const timeout =
-      setTimeout(
-        () =>
-          controller.abort(),
-        3500
-      );
-
-    const response =
-      await fetch(
-        request,
-        {
-          signal:
-            controller.signal,
-        }
-      );
-
-    clearTimeout(timeout);
-
-    if (
-      response &&
-      response.ok
-    ) {
-      await cache.put(
-        request,
-        response.clone()
-      );
-
-      return response;
+    const response = await fetch(request, { cache: 'no-store' });
+    if (response && response.ok && !response.redirected) {
+      try {
+        const cache = await caches.open(CACHE_NAME);
+        await cache.put(request, response.clone());
+      } catch { /* storage is optional */ }
     }
-  } catch {
-    // Continue to branded fallback.
-  }
+    if (response) return response;
+  } catch { /* real network failure only */ }
 
-  return (
-    (await cache.match(
-      OFFLINE_PAGE
-    )) ||
-    new Response(
-      'STEA VPN is offline.',
-      {
-        status: 503,
-        headers: {
-          'Content-Type':
-            'text/plain; charset=utf-8',
-        },
-      }
-    )
-  );
+  // Use an offline snapshot only after network failure. Include both
+  // canonical directory and flat HTML forms without caching redirects.
+  const clean = pathname.replace(/\\/index\\.html$/, '/').replace(/\\.html$/, '');
+  const bare = clean === '/' ? '/' : clean.replace(/\\/$/, '');
+  try {
+    const cache = await caches.open(CACHE_NAME);
+    for (const key of [request, pathname, clean, bare, bare === '/' ? '/' : bare + '/']) {
+      const cached = await cache.match(key);
+      if (cached && cached.ok && !cached.redirected) return cached;
+    }
+    const fallback = await cache.match(OFFLINE_PAGE);
+    if (fallback && fallback.ok && !fallback.redirected) return fallback;
+  } catch { /* storage is optional */ }
+  return new Response('STEA VPN is offline.', {
+    status: 503,
+    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+  });
 }
 
 async function assetResponse(
@@ -785,7 +664,7 @@ async function assetResponse(
   const cached =
     await cache.match(request);
 
-  if (cached) {
+  if (cached && !cached.redirected) {
     return cached;
   }
 
@@ -795,7 +674,7 @@ async function assetResponse(
 
     if (
       response &&
-      response.ok
+      response.ok && !response.redirected
     ) {
       await cache.put(
         request,

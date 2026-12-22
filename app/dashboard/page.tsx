@@ -143,7 +143,7 @@ function expiryInfo(order: ApiOrder): { label: string; detail: string } {
     }
   }
   const { days } = planDetails(order);
-  if (days === null) return { label: 'Never expires', detail: 'One-time data pack' };
+  if (days === null) return { label: 'Validity to confirm', detail: 'One-time data pack; check delivery terms' };
   const start = parseDate(order.created_at);
   if (!start) return { label: '—', detail: '' };
   const expiry = new Date(start.getTime() + days * 86400000);

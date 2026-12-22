@@ -17,12 +17,12 @@ const SITE = 'https://steavpn.stea.africa';
 export const metadata: Metadata = basePublicMeta({
   title: 'VPN for China — Setup & Connection Guide',
   description:
-    'Set up STEA VPN to connect through regions nearby China using WireGuard. Includes setup guidance and recommended server regions for travel and study use cases.',
+    'Set up STEA VPN to connect through regions nearby China with a compatible client. Compare options for travel and study, and confirm local requirements before buying.',
   path: '/vpn-for-china/',
   keywords: [
     'VPN for China',
     'China VPN setup',
-    'WireGuard China',
+    'VPN client setup',
     'VPN for study abroad',
     'VPN for travel in Asia',
     'VPN setup guide',
@@ -44,15 +44,15 @@ const benefits = [
   },
   {
     icon: ShieldCheck,
-    title: 'Modern WireGuard connection',
+    title: 'Compatible client setup',
     body:
-      'Your STEA VPN account provides a WireGuard configuration you can use with the official WireGuard app on supported devices.',
+      'Current plans are delivered manually as subscription links. Check the client and device compatibility before ordering.',
   },
   {
     icon: Smartphone,
-    title: 'Works across your devices',
+    title: 'Setup guides for your devices',
     body:
-      'Use STEA VPN on iPhone, Android, Windows, macOS and Linux with step-by-step setup guides.',
+      'Explore setup guides for iPhone, Android, Windows, macOS and Linux. Availability depends on your plan.',
   },
 ];
 
@@ -83,7 +83,7 @@ const faqs = [
   {
     q: 'Is STEA VPN made for users in China?',
     a:
-      'China is one of STEA VPN’s main target markets. The product is designed to provide a simple, affordable VPN experience with WireGuard-based setup and multiple server locations.',
+      'Travelers and students can compare plan options. Actual availability, connectivity and applicable local requirements must be confirmed before purchasing.',
   },
   {
     q: 'Is STEA VPN cheap?',
@@ -98,12 +98,12 @@ const faqs = [
   {
     q: 'How do I connect?',
     a:
-      'After getting access, open your STEA VPN dashboard, add your device and use the provided WireGuard QR code or configuration file with the official WireGuard app.',
+      'After staff confirm and deliver your access, open your dashboard for the subscription link or manual app instructions and follow your device guide.',
   },
   {
     q: 'Can I choose different server locations?',
     a:
-      'STEA VPN provides multiple server locations. Available locations and routing may change as the network grows and is optimized.',
+      'Locations depend on the supplier and plan. Confirm available locations with support before purchasing.',
   },
   {
     q: 'Does STEA VPN guarantee access to every website or service?',
@@ -121,12 +121,12 @@ export default function VpnForChinaPage() {
     operatingSystem: 'Windows, macOS, Linux, Android, iOS',
     url: SITE,
     description:
-      'Affordable VPN service with WireGuard setup and multiple server locations, designed for global users with a strong focus on users in China.',
+      'Compare existing manual VPN plans and setup guides; confirm your device and local availability before buying.',
     offers: {
       '@type': 'AggregateOffer',
       priceCurrency: 'CNY',
-      lowPrice: '9',
-      offerCount: '3',
+      lowPrice: '5.99',
+      offerCount: '8',
       url: `${SITE}/pricing/`,
     },
   };
@@ -172,25 +172,23 @@ export default function VpnForChinaPage() {
           <div className="mx-auto max-w-4xl text-center">
             <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#E88A1E]/25 bg-[#E88A1E]/10 px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.12em] text-[#F5A742]">
               <Globe2 className="h-4 w-4" />
-              Built with China users in mind
+              Travel and study planning
             </div>
 
             <h1 className="text-4xl font-black leading-[1.05] tracking-tight text-white sm:text-5xl md:text-6xl lg:text-[68px]">
-              A fast and affordable
+              Find a suitable
               <span className="block bg-gradient-to-r from-[#E88A1E] via-[#F59E0B] to-[#FBBF24] bg-clip-text text-transparent">
                 VPN for China
               </span>
             </h1>
 
             <p className="mx-auto mt-6 max-w-3xl text-base leading-7 text-white/65 sm:text-lg sm:leading-8">
-              STEA VPN is built for people who want a simple VPN in China
-              without paying premium prices. Connect with WireGuard, choose
-              flexible plans, and use STEA VPN across your everyday devices.
+              Compare plan options for a visit, study or longer stay. Confirm local requirements, availability and compatible clients before buying.
             </p>
 
             <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
               <Link
-                href="/pricing/"
+                href="/pricing/?use=travel"
                 className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#E88A1E] to-[#F59E0B] px-6 text-sm font-bold text-white shadow-[0_14px_40px_rgba(232,138,30,.22)] transition hover:-translate-y-0.5"
               >
                 See VPN plans
@@ -208,15 +206,15 @@ export default function VpnForChinaPage() {
             <div className="mt-7 flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs text-white/50 sm:text-sm">
               <span className="inline-flex items-center gap-1.5">
                 <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-                Monthly plans from ¥9
+                Monthly plans from ¥5.99
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-                WireGuard setup
+                Client setup guides
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-                Multiple devices
+                Check device compatibility
               </span>
             </div>
           </div>
@@ -275,9 +273,9 @@ export default function VpnForChinaPage() {
 
               <div className="mt-7 space-y-3">
                 {[
-                  '200GB monthly plan from ¥9',
-                  '500GB monthly plan from ¥19',
-                  '1000GB monthly plan from ¥35',
+                  '60GB monthly plan from ¥5.99',
+                  '250GB monthly plan from ¥9.99',
+                  '500GB monthly plan from ¥14.99',
                   'CNY and USD pricing available',
                 ].map((item) => (
                   <div
@@ -291,7 +289,7 @@ export default function VpnForChinaPage() {
               </div>
 
               <Link
-                href="/pricing/"
+                href="/pricing/?use=travel"
                 className="mt-8 inline-flex items-center gap-2 text-sm font-bold text-[#F5A742] transition hover:text-[#FFB95D]"
               >
                 Compare all plans
@@ -318,8 +316,8 @@ export default function VpnForChinaPage() {
                 {[
                   ['1', 'Choose a plan', 'Select the plan and currency that fit you.'],
                   ['2', 'Create your account', 'Your STEA dashboard manages your VPN access.'],
-                  ['3', 'Add your device', 'Register the phone, tablet or computer you want to use.'],
-                  ['4', 'Connect with WireGuard', 'Scan the QR code or import your STEA configuration.'],
+                  ['3', 'Wait for activation', 'Our team confirms and delivers access.'],
+                  ['4', 'Connect', 'Follow the compatible app or subscription-link guide.'],
                 ].map(([n, title, body]) => (
                   <li key={n} className="flex gap-4">
                     <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#E88A1E]/30 bg-[#E88A1E]/10 text-xs font-black text-[#F5A742]">
@@ -385,9 +383,7 @@ export default function VpnForChinaPage() {
             </p>
 
             <p>
-              When possible, install your VPN client and save your setup
-              information before traveling. If a connection is slow, trying
-              another available server can often improve performance.
+              Check applicable local rules and ask support about compatible devices and current availability before purchasing.
             </p>
           </div>
 
@@ -454,7 +450,7 @@ export default function VpnForChinaPage() {
           </p>
 
           <Link
-            href="/pricing/"
+            href="/pricing/?use=travel"
             className="mt-7 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#E88A1E] to-[#F59E0B] px-6 text-sm font-bold text-white shadow-[0_14px_40px_rgba(232,138,30,.22)]"
           >
             View STEA VPN pricing

@@ -284,12 +284,12 @@
     "savePassword": "Update Password"
   },
   "servers": {
-    "eyebrow": "GLOBAL NETWORK",
+    "eyebrow": "REGION GUIDE",
     "title": "Global Network",
     "subtitle": "80+ servers across the world. Choose your preferred location.",
-    "headerTitle": "Top server locations.",
-    "headerSubtitle": "Hand-picked premium nodes. Connect to the fastest one for you.",
-    "serversCount": "80+ servers · new nodes added monthly",
+    "headerTitle": "Explore VPN regions",
+    "headerSubtitle": "Illustrative regions, not live server inventory. Confirm locations for your plan before purchase.",
+    "serversCount": "Actual locations depend on the selected plan",
     "popular": "POPULAR",
     "cta": "Pick a Plan & Connect",
     "regions": {
@@ -309,10 +309,10 @@
       "sydney": "Sydney"
     },
     "trust": {
-      "users": "Used by 2,000+ users",
-      "uptime": "99.9% Uptime SLA",
-      "support": "24/7 Support",
-      "noLogs": "No logs policy"
+      "users": "Manual activation",
+      "uptime": "Check availability",
+      "support": "Customer support",
+      "noLogs": "Privacy policy"
     }
   },
   "guide": {
@@ -383,55 +383,55 @@
     "questions": [
       {
         "question": "What is STEA VPN?",
-        "answer": "STEA VPN is a WireGuard-based VPN that gives you private, fast access to international servers and content from multiple regions."
+        "answer": "Compare VPN options by your device, duration and data needs. Existing plans are manually activated by our team."
       },
       {
         "question": "Which devices are supported?",
-        "answer": "Any device that supports WireGuard. This includes iPhone, iPad, Android, Windows, macOS, and Linux."
+        "answer": "Setup guides are available for iPhone, iPad, Android, Windows, Mac and Linux. Check your selected plan before buying."
       },
       {
-        "question": "How many devices can I use at the same time?",
-        "answer": "Each plan includes a maximum simultaneous device count shown on your plan card. You can register more devices in your dashboard and rotate which ones are connected."
+        "question": "How many devices can I use?",
+        "answer": "Device limits depend on the provider and plan. Ask support to confirm before ordering."
       },
       {
-        "question": "How do I install the WireGuard app?",
-        "answer": "Download the official WireGuard client for your platform from the App Store, Google Play, or wireguard.com. Follow our setup guides under /guide for step-by-step screenshots."
+        "question": "Which client should I install?",
+        "answer": "Open the setup guide for your device and use the compatible client specified in your delivered access instructions."
       },
       {
-        "question": "How do I get my WireGuard configuration?",
-        "answer": "Sign up, pick a plan, and complete checkout. Your dashboard will show your available configurations after the order is approved. You can copy the link, scan the QR code, or download the .conf file."
+        "question": "How do I receive access?",
+        "answer": "After confirmed payment, our team manually delivers access. Sign in to your dashboard to check the order and subscription link or app instructions."
       },
       {
-        "question": "Can I use multiple STEA servers?",
-        "answer": "Yes. You can save several server profiles in the WireGuard app. Turn ON the profile you want to use; turn it OFF to switch to another."
+        "question": "Can I choose server locations?",
+        "answer": "Locations depend on the specific provider and plan. We do not guarantee every location or third-party app is available."
       },
       {
-        "question": "What happens if one server is slow on my network?",
-        "answer": "Try a different server from your dashboard. We typically recommend three nearby locations before you contact support."
+        "question": "What if my connection is slow?",
+        "answer": "Check your internet connection and the delivered client instructions. Ask support before changing plans."
       },
       {
         "question": "How does the data allowance work?",
-        "answer": "Each paid plan includes a monthly data allowance. The counter resets on your billing renewal date. Unused data is not carried over."
+        "answer": "The amount and period are shown on each plan. One-time data packs have separate validity terms; confirm them before purchase."
       },
       {
-        "question": "How does plan renewal work?",
-        "answer": "Paid plans renew automatically for the cycle you selected. You can change or cancel your plan from the customer dashboard before renewal."
+        "question": "How do I renew?",
+        "answer": "Review your expiry date in the dashboard and contact support or start a new order when renewal is needed. Do not assume automatic renewal."
       },
       {
-        "question": "Which payment methods are currently available?",
-        "answer": "We currently accept major credit cards, debit cards, and Stripe-supported regional payment methods where available. All checkout is processed securely by Stripe."
+        "question": "Which payment methods are available?",
+        "answer": "Current online payments use Dodo Payments. The payment methods and final amount shown at checkout apply."
       },
       {
         "question": "How do I contact support?",
-        "answer": "Open /support to send an email or start a WhatsApp conversation. Response times are listed on the support page."
+        "answer": "Open Support for the listed email, WhatsApp and WeChat contact options."
       },
       {
-        "question": "Is STEA VPN storing my browsing history?",
-        "answer": "STEA VPN does not store browsing history or DNS queries tied to your identity. For full details, read the privacy policy on the website."
+        "question": "Will unlimited plans be available?",
+        "answer": "Unlimited app and link options are planned. Coming soon plans cannot be purchased until the service is verified and activated."
       },
       {
-        "question": "What should I do if my connection feels slow?",
-        "answer": "Select a closer server, restart the WireGuard tunnel, and verify with whatismyip.com. If the issue persists, contact support with your city, ISP, and server location so we can help you find the fastest node."
+        "question": "Can I use a VPN in my country?",
+        "answer": "Local requirements and provider availability vary. Confirm applicable rules and compatibility before you buy; we do not guarantee every destination."
       }
     ]
   },
@@ -987,7 +987,7 @@
       },
       {
         "title": "Payments",
-        "body": "Payments are processed through Stripe. STEA VPN does not store your full payment card number or card security code. Stripe may process payment information according to its own privacy and security practices."
+        "body": "Payments are processed through Dodo Payments. STEA VPN does not store your full payment card number or card security code. Dodo Payments may process payment information according to its own privacy and security practices."
       },
       {
         "title": "How we use information",
@@ -1029,7 +1029,7 @@
       },
       {
         "title": "3. Plans, billing and payments",
-        "body": "Plan limits, billing periods, prices, device allowances, and data allowances are shown before checkout. Payments are processed through Stripe. Available payment methods may vary by location and Stripe availability."
+        "body": "Plan limits, billing periods, prices, device allowances, and data allowances are shown before checkout. Payments are processed through Dodo Payments. Available payment methods may vary by location and Dodo Payments availability."
       },
       {
         "title": "4. Devices and VPN profiles",
