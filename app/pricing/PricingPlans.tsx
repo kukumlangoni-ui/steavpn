@@ -1,679 +1,81 @@
 'use client';
+import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
+import { ArrowRight, CheckCircle2, Clock3, Database, Globe2, Infinity as InfinityIcon, Link2, MonitorSmartphone, ShieldCheck, Smartphone, Wallet, Zap } from 'lucide-react';
+import PlanFinder from '@/components/plan-finder/PlanFinder';
+import { COPY, allowanceLabels, connectionLabels, deviceLabels, durationLabels, groupLabels, type L } from '@/components/plan-finder/copy';
+import { PLANS, GROUPS, checkoutProduct, findMatches, getCountryName, validPreferences, type PlanGroup, type Preferences, type PublicPlan } from '@/lib/plan-finder';
+import { useTranslation } from '@/lib/i18n/I18nProvider';
+type Currency='CNY'|'USD'|'AED'|'TZS';
+const currencies:Currency[]=['CNY','USD','AED','TZS'];
+const rates:Record<Currency,number>={CNY:1,USD:0.14,AED:0.517,TZS:355};
+function money(v:number,c:Currency){const x=v*rates[c];return c==='CNY'?'¥'+x.toFixed(2):c==='USD'?'$'+x.toFixed(2):c==='AED'?x.toFixed(2)+' AED':'TSh '+Math.round(x).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+const CLIENT_GUIDE:Partial<Record<Preferences['device'],{name:string;slug:string}>>={android:{name:'FlClash',slug:'android'},ios:{name:'Clash Lite',slug:'ios'},windows:{name:'Clash Verge Rev',slug:'windows'},mac:{name:'Clash Verge Rev',slug:'macos'},linux:{name:'Clash Verge Rev',slug:'linux'}};
 
-import { useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import {
-  ArrowRight,
-  Ban,
-  Crown,
-  Database,
-  Globe,
-  Headphones,
-  Loader2,
-  MonitorSmartphone,
-  Shield,
-  Tv,
-  Unlock,
-  Zap,
-} from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
-
-type TabId = 'monthly' | 'yearly' | 'data-saver';
-
-const TABS: ReadonlyArray<{ id: TabId; label: string }> = [
-  { id: 'monthly', label: 'Monthly Plans' },
-  { id: 'yearly', label: 'Yearly Plans' },
-  { id: 'data-saver', label: 'Data Saver (One-Time)' },
-];
-
-interface Feature {
-  icon: LucideIcon;
-  title: string;
-  text: string;
+function dataLabel(plan:PublicPlan,locale:L){const t=COPY[locale];return plan.allowance==='unlimited'?t.unlimited:plan.dataGb?String(plan.dataGb).replace(/\B(?=(\d{3})+(?!\d))/g,',')+' '+(plan.dataPeriod==='monthly'?t.monthlyData:t.totalData):t.oneTime;}
+export default function PricingPlans(){
+ const {locale}=useTranslation(),t=COPY[locale];
+ const [prefs,setPrefs]=useState<Preferences|null>(null);
+ const [edit,setEdit]=useState(false);
+ const [category,setCategory]=useState<PlanGroup|'all'>('all');
+ const [currency,setCurrency]=useState<Currency>('CNY');
+ const [paying,setPaying]=useState<string|null>(null);
+ const [error,setError]=useState('');
+ const [confirm,setConfirm]=useState<PublicPlan|null>(null);
+ const [preview,setPreview]=useState(false);
+ const dialog=useRef<HTMLDialogElement>(null);
+ useEffect(()=>{setPreview(window.location.hostname.endsWith('.workers.dev'));},[]);
+ useEffect(()=>{if(confirm&&dialog.current&&!dialog.current.open)dialog.current.showModal();},[confirm]);
+ function closeDialog(){dialog.current?.close();setConfirm(null);}
+ useEffect(()=>{try{if(new URL(window.location.href).searchParams.get('match')==='1'){const raw=sessionStorage.getItem('stea-plan-finder');if(raw){const saved:unknown=JSON.parse(raw);if(validPreferences(saved))setPrefs(saved);}}}catch{}},[]);
+ function apply(p:Preferences){setPrefs(p);setEdit(false);setCategory('all');try{sessionStorage.setItem('stea-plan-finder',JSON.stringify(p));}catch{};}
+ function clear(){setPrefs(null);setEdit(false);setCategory('all');try{sessionStorage.removeItem('stea-plan-finder');}catch{};}
+ async function checkout(plan:PublicPlan){
+   const productId=checkoutProduct(plan);if(!productId||paying||preview)return;
+   setError('');setPaying(plan.id);
+   try{
+    const me=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store'});
+    if(me.status===401){window.location.href='/login/?next='+encodeURIComponent('/pricing/')+'&notice=purchase';return;}
+    if(!me.ok)throw Error(t.checkoutError);
+    const response=await fetch('/api/create-checkout',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({productId})});
+    const data=await response.json().catch(()=>null);
+    if(response.status===401&&data?.login_required){window.location.href='/login/?next='+encodeURIComponent('/pricing/')+'&notice=purchase';return;}
+    if(!response.ok||!data?.checkout_url)throw Error(t.checkoutError);
+    window.location.href=data.checkout_url;
+   }catch(e){setError(e instanceof Error&&e.message?e.message:t.checkoutError);setPaying(null);}
+ }
+ const matching=prefs?findMatches(prefs).map(m=>m.plan):null;
+ const client=prefs&&prefs.connection!=='app'?CLIENT_GUIDE[prefs.device]:undefined;
+ const visible=(matching??PLANS).filter(p=>category==='all'||p.group===category);
+ const groups=[{status:'manual',title:t.currentPlans},{status:'coming-soon',title:t.futurePlans}] as const;
+ const props={currency,locale};
+ return <div className="min-h-screen bg-[#090b12] text-white">
+  <section className="relative isolate border-b border-white/10"><div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_65%_10%,rgba(232,138,30,.13),transparent_55%)]"/><div className="relative mx-auto max-w-7xl px-4 py-10 sm:px-7 sm:py-14">
+   <div className="flex flex-wrap items-start justify-between gap-5"><div className="max-w-3xl"><span className="inline-flex items-center gap-2 rounded-full border border-orange-400/25 bg-orange-400/10 px-3 py-1.5 text-xs font-bold text-orange-200"><ShieldCheck size={14}/>{t.kicker}</span><h1 className={`mt-4 font-black leading-[1.02] tracking-[-.045em] text-white ${prefs&&!edit?'text-3xl sm:text-4xl':'text-[clamp(2.4rem,6vw,4.8rem)]'}`}>{t.plansTitle}</h1>{(!prefs||edit)&&<p className="mt-4 max-w-2xl text-sm leading-6 text-white/70 sm:text-base">{t.plansDesc}</p>}</div><div className="w-full rounded-xl border border-white/10 bg-[#131620] p-3 sm:w-auto"><label htmlFor="display-currency" className="block text-xs font-bold text-white/75">{t.currency}</label><select id="display-currency" className="mt-2 w-full rounded-lg border border-white/15 bg-[#151822] px-3 py-2 text-sm text-white" value={currency} onChange={e=>setCurrency(e.target.value as Currency)}>{currencies.map(c=><option key={c}>{c}</option>)}</select><p className="mt-2 max-w-[180px] text-[10px] leading-4 text-white/60">{t.currencyNote}</p></div></div>
+   {prefs&&!edit?<div className="mt-7 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-orange-400/30 bg-orange-400/[0.055] px-4 py-4 sm:px-6"><div><p className="text-sm font-bold text-orange-200">{t.matchTitle}</p><p className="mt-1 flex flex-wrap items-center gap-x-2 text-xs leading-5 text-white/80"><Globe2 size={14}/>{getCountryName(prefs.country,locale)} · {deviceLabels[prefs.device][locale]} · {prefs.devices} {locale==='zh-CN'?'台设备':'devices'} · {connectionLabels[prefs.connection][locale]} · {allowanceLabels[prefs.allowance][locale]} · {durationLabels[prefs.duration][locale]}{prefs.budget?' · '+money(prefs.budget,currency):''}</p><p className="mt-2 text-xs leading-5 text-white/65">{t.countryNote}</p>{client&&<Link href={`/guide/${client.slug}/`} className="mt-3 flex w-fit items-center gap-2 rounded-lg border border-white/15 bg-white/[.04] px-2.5 py-2 text-xs text-white/85"><Image src={`/clients/${client.slug}.webp`} width={24} height={24} alt="" className="rounded-md"/><span>{locale==='en'?'Client guide example: ':'客户端指南示例：'}<strong>{client.name}</strong><span className="block text-[10px] text-white/65">{locale==='en'?'Confirm compatibility before use':'使用前请确认兼容性'}</span></span><ArrowRight size={14}/></Link>}</div><div className="flex flex-wrap gap-2"><button type="button" onClick={()=>setEdit(true)} className="rounded-xl border border-orange-400/30 px-3 py-2 text-xs font-bold text-orange-200">{t.edit}</button><button type="button" onClick={clear} className="rounded-xl border border-white/15 px-3 py-2 text-xs font-bold text-white/80">{t.browseAll}</button></div></div>:<div className="mt-7 grid items-center gap-6 lg:grid-cols-[.85fr_1fr]"><div className="rounded-2xl border border-white/10 bg-[#11141c] p-5 sm:p-6"><div className="flex items-center gap-2 text-orange-200"><Zap size={20}/><h2 className="text-lg font-bold text-white">{t.finder}</h2></div><p className="mt-3 text-sm leading-6 text-white/75">{t.matchDesc}</p><div className="mt-4 grid gap-2 text-xs text-white/75"><p className="flex items-center gap-2"><MonitorSmartphone size={17} className="text-orange-300"/>{t.allDevices}</p><p className="flex items-center gap-2"><Wallet size={17} className="text-orange-300"/>{t.noHidden}</p><p className="flex items-center gap-2"><Clock3 size={17} className="text-orange-300"/>{t.dataNote}</p></div><a href="#plans" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-orange-200 hover:text-white">{t.browseAll}<ArrowRight size={15}/></a></div><PlanFinder locale={locale} initial={prefs??undefined} onComplete={apply}/></div>}
+  </div></section>
+  <section id="plans" className="scroll-mt-24 mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-7">
+    <div className="flex flex-wrap items-baseline justify-between gap-2"><h2 className="text-lg font-bold text-white sm:text-xl">{prefs?t.matchTitle:t.explore}</h2><p aria-live="polite" className="text-xs font-semibold text-white/65">{visible.length} {visible.length===1&&locale==='en'?'plan':t.plans}</p></div>
+    {preview&&<p role="status" className="mt-4 rounded-xl border border-orange-400/25 bg-orange-400/10 p-3 text-xs font-bold text-orange-200">{locale==='en'?'Preview only: checkout and live account changes disabled.':'仅供预览：已禁用支付与正式账户变更。'}</p>}
+    {(!prefs||visible.length>1||category!=='all')&&<div aria-label={t.allGroups} className="mt-4 flex flex-wrap gap-2"><button type="button" onClick={()=>setCategory('all')} aria-pressed={category==='all'} className={`rounded-full border px-3 py-2 text-xs font-bold ${category==='all'?'border-orange-400 bg-orange-400 text-black':'border-white/15 text-white/80'}`}>{t.all}</button>{GROUPS.map(g=><button type="button" key={g} onClick={()=>setCategory(g)} aria-pressed={category===g} className={`rounded-full border px-3 py-2 text-xs font-semibold ${category===g?'border-orange-400 bg-orange-400 text-black':'border-white/15 text-white/80 hover:border-white/40'}`}>{groupLabels[g][locale]}</button>)}</div>}
+    {error&&<p role="alert" className="mt-4 rounded-lg border border-red-400/40 bg-red-400/10 p-3 text-sm text-red-200">{error}</p>}
+    {visible.length===0&&<div role="status" className="mt-6 rounded-2xl border border-white/10 bg-[#141721] p-6"><h3 className="text-lg font-bold text-white">{t.noMatch}</h3><p className="mt-2 text-sm leading-6 text-white/70">{t.noMatchBody}</p><div className="mt-4 flex flex-wrap gap-3"><button type="button" onClick={()=>{setCategory('all');if(prefs)setEdit(true);document.getElementById('plan-finder')?.scrollIntoView({behavior:'auto'});}} className="rounded-xl bg-orange-400 px-4 py-2 text-sm font-bold text-black">{t.edit}</button><Link href="/support/" className="rounded-xl border border-white/15 px-4 py-2 text-sm text-white/85">{t.support}</Link></div></div>}
+    {groups.map(g=>{const plans=visible.filter(p=>p.status===g.status);if(!plans.length)return null;return <section key={g.status} className="mt-8"><div className="flex items-center gap-2"><span className={`h-2.5 w-2.5 rounded-full ${g.status==='manual'?'bg-emerald-400':'bg-orange-300'}`}/><h2 className="text-xl font-bold text-white">{g.title}</h2></div><p className="mt-2 text-xs leading-5 text-white/65">{g.status==='manual'?t.currentNote:t.futureBody}</p><div className={`mt-4 grid gap-4 ${plans.length===1?'max-w-lg':'sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'}`}>{plans.map(plan=><PlanCard key={plan.id} plan={plan} {...props} paying={paying===plan.id} onSelect={()=>{if(!preview)setConfirm(plan);}} preview={preview}/>)}</div></section>;})}
+    <div className="mt-9 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-[#11141c] p-5"><div><h2 className="font-bold text-white">{t.help}</h2><p className="mt-2 max-w-xl text-xs leading-5 text-white/70">{t.helpText}</p></div><Link href="/support/" className="rounded-xl border border-orange-400/30 px-4 py-2 text-sm font-semibold text-orange-200">{t.support}</Link></div>
+  </section>
+  {confirm&&<dialog ref={dialog} onCancel={e=>{e.preventDefault();if(!paying)closeDialog();}} onClick={e=>{if(e.target===dialog.current&&!paying)closeDialog();}} aria-labelledby="checkout-confirm-title" className="w-[calc(100%-2rem)] max-w-md rounded-2xl border border-white/20 bg-[#151822] p-6 text-white backdrop:bg-black/70"><h2 id="checkout-confirm-title" className="text-xl font-bold text-white">{locale==='en'?confirm.title:confirm.zhTitle}</h2><p className="mt-3 text-sm leading-6 text-white/75">{t.confirmCheck}</p>{confirm.group==='one-time'&&<p className="mt-2 text-xs leading-5 text-orange-200">{t.dataSaverNote}</p>}<p className="mt-4 text-2xl font-bold">{money(confirm.priceCny??0,currency)}</p>{error&&<p role="alert" className="mt-2 text-sm text-red-200">{error}</p>}<div className="mt-5 flex flex-wrap gap-2"><Link href="/support/" className="rounded-xl border border-white/15 px-4 py-3 text-sm font-semibold text-white">{t.check}</Link><button type="button" disabled={!!paying} onClick={()=>checkout(confirm)} className="flex-1 rounded-xl bg-orange-400 px-4 py-3 text-sm font-bold text-black disabled:opacity-50">{paying?t.loading:t.buy}</button></div><button type="button" disabled={!!paying} onClick={closeDialog} className="mt-4 text-sm text-white/75">{t.back}</button></dialog>}
+ </div>;
 }
-
-interface Plan {
-  code: string;
-  name: string;
-  priceCny: number;
-  note: string;
-  productId: string;
-  features: Feature[];
-  badge?: string;
-  featured?: boolean;
-  primary?: boolean;
-  cta?: string;
-}
-
-type Currency = 'CNY' | 'USD' | 'AED' | 'TZS';
-
-const CURRENCIES: ReadonlyArray<{ id: Currency; label: string }> = [
-  { id: 'CNY', label: 'CNY ¥' },
-  { id: 'USD', label: 'USD $' },
-  { id: 'AED', label: 'AED' },
-  { id: 'TZS', label: 'TZS' },
-];
-
-// Static display conversion rates, pegged to the CNY product price.
-const RATES: Record<Currency, number> = { CNY: 1, USD: 0.14, AED: 0.517, TZS: 355 };
-
-function formatPrice(priceCny: number, currency: Currency): string {
-  const value = priceCny * RATES[currency];
-  switch (currency) {
-    case 'CNY':
-      return `¥${value.toFixed(2)}`;
-    case 'USD':
-      return `$${value.toFixed(2)}`;
-    case 'AED':
-      return `${value.toFixed(2)} د.إ`;
-    case 'TZS':
-      return `TSh ${Math.round(value).toLocaleString('en-US')}`;
-  }
-}
-
-const PLANS: Record<TabId, ReadonlyArray<Plan>> = {
-  monthly: [
-    {
-      code: 'lite-monthly',
-      name: 'Lite Monthly',
-      priceCny: 5.99,
-      note: 'per month',
-      productId: 'pdt_0NtRkdLOhh4CppcjmyLXS',
-      features: [
-        {
-          icon: Zap,
-          title: '60GB Monthly Data',
-          text: 'Perfect for light browsing, emails, and social media.',
-        },
-        {
-          icon: Globe,
-          title: 'Global Access',
-          text: 'Connect to high-speed servers worldwide.',
-        },
-        {
-          icon: Unlock,
-          title: 'ChatGPT Unlocked',
-          text: 'Full access to AI tools.',
-        },
-        {
-          icon: Tv,
-          title: 'HD Streaming',
-          text: 'Watch Netflix and YouTube in HD.',
-        },
-        {
-          icon: MonitorSmartphone,
-          title: 'Multi-Device',
-          text: 'Works on phone, laptop, and tablet.',
-        },
-      ],
-    },
-    {
-      code: 'basic-monthly',
-      name: 'Basic Monthly',
-      priceCny: 9.99,
-      note: 'per month',
-      productId: 'pdt_0NtRkl9xUC9xfn1S03EHx',
-      features: [
-        {
-          icon: Zap,
-          title: '250GB Monthly Data',
-          text: 'Generous data for daily work and HD streaming.',
-        },
-        {
-          icon: Globe,
-          title: 'Global Access',
-          text: 'Premium high-speed servers.',
-        },
-        {
-          icon: Unlock,
-          title: 'ChatGPT Unlocked',
-          text: 'Unrestricted AI access.',
-        },
-        {
-          icon: Tv,
-          title: 'Full HD Streaming',
-          text: 'Buffer-free Netflix and YouTube.',
-        },
-        {
-          icon: Headphones,
-          title: 'Priority Support',
-          text: 'Faster customer service response.',
-        },
-      ],
-      featured: true,
-      badge: '🔥 MOST POPULAR',
-    },
-    {
-      code: 'advanced-monthly',
-      name: 'Advanced Monthly',
-      priceCny: 14.99,
-      note: 'per month',
-      productId: 'pdt_0NtRktJsee8iVGHhqGb8w',
-      features: [
-        {
-          icon: Zap,
-          title: '500GB Monthly Data',
-          text: 'Massive data for heavy 4K streaming and gaming.',
-        },
-        {
-          icon: Globe,
-          title: 'Global Access',
-          text: 'Ultra-fast servers.',
-        },
-        {
-          icon: Unlock,
-          title: 'ChatGPT Unlocked',
-          text: 'Professional AI tool access.',
-        },
-        {
-          icon: Tv,
-          title: '4K Streaming',
-          text: 'Support for 4K and 8K video.',
-        },
-        {
-          icon: Crown,
-          title: 'Dedicated Support',
-          text: 'VIP priority help.',
-        },
-      ],
-    },
-    {
-      code: '3-months',
-      name: '3 Months',
-      priceCny: 27.99,
-      note: 'for 3 months',
-      productId: 'pdt_0NtRjuPsXz5LEEpLFlbLB',
-      features: [
-        {
-          icon: Zap,
-          title: '120GB Data / Month',
-          text: 'High-speed data for 3 full months.',
-        },
-        {
-          icon: Globe,
-          title: 'Global Access',
-          text: 'Stable connections worldwide.',
-        },
-        {
-          icon: Unlock,
-          title: 'ChatGPT Unlocked',
-          text: 'Bypass regional blocks for AI tools.',
-        },
-        {
-          icon: Tv,
-          title: '4K Streaming',
-          text: 'Stunning 4K resolution.',
-        },
-        {
-          icon: Shield,
-          title: 'Save 7%',
-          text: 'Better value than paying monthly.',
-        },
-      ],
-    },
-  ],
-  yearly: [
-    {
-      code: 'pro-yearly',
-      name: '1 Year Pro',
-      priceCny: 49.99,
-      note: 'per year',
-      productId: 'pdt_0NtRk3mQymdgobqLMu3fi',
-      features: [
-        {
-          icon: Zap,
-          title: '120GB Data / Month',
-          text: 'You get 120GB of high-speed data every single month.',
-        },
-        {
-          icon: Globe,
-          title: 'Global Access',
-          text: 'Stable connections worldwide.',
-        },
-        {
-          icon: Unlock,
-          title: 'ChatGPT Unlocked',
-          text: 'Bypass regional blocks for AI tools.',
-        },
-        {
-          icon: Tv,
-          title: '4K Streaming',
-          text: 'Stunning 4K resolution.',
-        },
-        {
-          icon: Shield,
-          title: 'Unbeatable Value',
-          text: 'Best price for everyday users.',
-        },
-      ],
-    },
-    {
-      code: 'ultra-yearly',
-      name: '1 Year Ultra',
-      priceCny: 89.99,
-      note: 'per year',
-      productId: 'pdt_0NtRkDAMip01NKpLq1oKI',
-      features: [
-        {
-          icon: Zap,
-          title: '500GB Data / Month',
-          text: 'Massive data for heavy 4K streaming and downloads.',
-        },
-        {
-          icon: Globe,
-          title: 'Global Access',
-          text: 'Priority routing for ultra-low ping.',
-        },
-        {
-          icon: Unlock,
-          title: 'ChatGPT Unlocked',
-          text: 'Full access to all AI tools.',
-        },
-        {
-          icon: Tv,
-          title: '4K / 8K Streaming',
-          text: 'Buffer-free video on all devices.',
-        },
-        {
-          icon: Crown,
-          title: 'Unlimited Devices',
-          text: 'Connect as many devices as you want.',
-        },
-      ],
-      featured: true,
-      badge: '⭐ BEST VALUE',
-    },
-    {
-      code: 'enterprise-yearly',
-      name: '1 Year Enterprise',
-      priceCny: 149.99,
-      note: 'per year',
-      productId: 'pdt_0NtRkOEXa96GfUQjuzSlu',
-      features: [
-        {
-          icon: Zap,
-          title: '1000GB (1TB) Data / Month',
-          text: 'Our highest data limit for extreme usage.',
-        },
-        {
-          icon: Globe,
-          title: 'Global Access',
-          text: 'Enterprise-grade high-speed servers.',
-        },
-        {
-          icon: Unlock,
-          title: 'ChatGPT Unlocked',
-          text: 'Unrestricted AI access for teams.',
-        },
-        {
-          icon: Tv,
-          title: 'Extreme Streaming',
-          text: '4K/8K on multiple devices.',
-        },
-        {
-          icon: Crown,
-          title: 'Best for Teams/Families',
-          text: 'Share the connection with your family or business.',
-        },
-      ],
-    },
-  ],
-  'data-saver': [
-    {
-      code: 'data-saver',
-      name: 'Data Saver One-Time',
-      priceCny: 69.99,
-      note: 'one-time payment',
-      productId: 'pdt_0NtRkVcaScqUss5ZVHNXm',
-      features: [
-        {
-          icon: Database,
-          title: '1000GB (1TB) Total Data',
-          text: 'Never expires. Use it at your own pace.',
-        },
-        {
-          icon: Ban,
-          title: 'No Monthly Bills',
-          text: 'Pay once and forget about it.',
-        },
-        {
-          icon: Globe,
-          title: 'Global Access',
-          text: 'High-speed servers anywhere.',
-        },
-        {
-          icon: Unlock,
-          title: 'ChatGPT Unlocked',
-          text: 'Bypass restrictions for AI tools.',
-        },
-        {
-          icon: Tv,
-          title: '4K Streaming',
-          text: 'Enjoy Netflix, Disney+, and YouTube.',
-        },
-        {
-          icon: MonitorSmartphone,
-          title: 'Unlimited Devices',
-          text: 'Use it on all your devices.',
-        },
-      ],
-      primary: true,
-      cta: 'Buy One-Time Plan',
-    },
-  ],
-};
-
-export default function PricingPlans() {
-  const [tab, setTab] = useState<TabId>('yearly');
-  const [currency, setCurrency] = useState<Currency>('CNY');
-  const [payingCode, setPayingCode] = useState<string | null>(null);
-  const [payError, setPayError] = useState<string | null>(null);
-  const [authToast, setAuthToast] = useState<string | null>(null);
-  const reduceMotion = useReducedMotion();
-
-  function goToLogin() {
-    setAuthToast('Please sign in to purchase a plan.');
-    window.setTimeout(() => {
-      window.location.href = `/login/?next=${encodeURIComponent('/pricing/')}&notice=purchase`;
-    }, 1400);
-  }
-
-  async function handleSelectPlan(plan: Plan) {
-    if (payingCode) return;
-    setPayError(null);
-    setPayingCode(plan.code);
-    try {
-      // Auth gate: purchases require a customer session.
-      const me = await fetch('/api/auth/me', {
-        credentials: 'same-origin',
-        cache: 'no-store',
-      });
-      if (me.status === 401) {
-        goToLogin();
-        return;
-      }
-      if (!me.ok) {
-        throw new Error('Unable to verify your session. Please try again.');
-      }
-
-      const response = await fetch('/api/create-checkout', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'same-origin',
-        body: JSON.stringify({ productId: plan.productId }),
-      });
-      const data = (await response.json().catch(() => null)) as
-        | { checkout_url?: string; error?: string; login_required?: boolean }
-        | null;
-      if (response.status === 401 && data?.login_required) {
-        goToLogin();
-        return;
-      }
-      if (!response.ok || !data?.checkout_url) {
-        throw new Error(data?.error || 'Unable to start checkout. Please try again.');
-      }
-      window.location.href = data.checkout_url;
-    } catch (error) {
-      setPayError(
-        error instanceof Error && error.message
-          ? error.message
-          : 'Unable to start checkout. Please try again.'
-      );
-      setPayingCode(null);
-    }
-  }
-
-  const plans = PLANS[tab];
-  const singleCard = plans.length === 1;
-  const fourCards = plans.length === 4;
-
-  return (
-    <section className="relative isolate overflow-hidden bg-[#0A0A0C] px-4 pb-16 pt-24 sm:px-6 sm:pb-20 sm:pt-28 lg:px-8 lg:pb-24 lg:pt-32">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent"
-      />
-
-      <div className="relative mx-auto w-full max-w-[1200px]">
-        <div className="mx-auto max-w-2xl text-center">
-          <h1 className="text-[34px] font-extrabold leading-[1.05] tracking-tight text-white sm:text-[46px] lg:text-[54px]">
-            Choose Your Plan
-          </h1>
-          <p className="mt-4 text-[15px] leading-6 text-white/55 sm:text-[17px] sm:leading-7">
-            Simple pricing. Fast, secure, and unlocked internet. No hidden fees.
-          </p>
-
-          <div className="mx-auto mt-6 flex max-w-[560px] items-start justify-center gap-2.5 text-left">
-            <Zap
-              size={15}
-              strokeWidth={2.2}
-              aria-hidden
-              className="mt-[3px] shrink-0 text-emerald-400/90"
-            />
-            <p className="text-[12.5px] leading-5 text-white/50 sm:text-[13px]">
-              <span className="font-semibold text-white/80">Instant Delivery:</span>{' '}
-              After payment, we will process your order and send your VPN access link
-              directly to your email within a few minutes.
-            </p>
-          </div>
-
-          <div className="mt-8 w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            <div className="mx-auto flex w-max min-w-full justify-center">
-              <div
-                role="group"
-                aria-label="Plan type"
-                className="flex items-center gap-0.5 rounded-full border border-white/[0.08] bg-[#101013] p-1 sm:gap-1"
-              >
-                {TABS.map((item) => {
-                  const active = tab === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => setTab(item.id)}
-                      aria-pressed={active}
-                      data-tab={item.id}
-                      className={`whitespace-nowrap rounded-full px-2 py-1.5 text-[10.5px] font-bold tracking-tight transition-colors duration-200 sm:px-4 sm:py-2 sm:text-[12.5px] sm:tracking-normal ${
-                        active
-                          ? 'bg-[#E88A1E] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]'
-                          : 'text-white/60 hover:bg-white/[0.06] hover:text-white'
-                      }`}
-                    >
-                      {item.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-3 flex justify-center">
-            <div
-              role="group"
-              aria-label="Display currency"
-              className="flex items-center gap-0.5 rounded-full border border-white/[0.08] bg-[#101013] p-1"
-            >
-              {CURRENCIES.map((item) => {
-                const active = currency === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setCurrency(item.id)}
-                    aria-pressed={active}
-                    data-currency-toggle={item.id}
-                    className={`whitespace-nowrap rounded-full px-3 py-1.5 text-[10.5px] font-bold tracking-tight transition-colors duration-200 sm:text-[11.5px] sm:tracking-normal ${
-                      active
-                        ? 'bg-white/[0.12] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]'
-                        : 'text-white/50 hover:bg-white/[0.06] hover:text-white'
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-          <p className="mt-2.5 text-[11px] text-white/30">
-            Approximate conversion — checkout is billed in CNY.
-          </p>
-        </div>
-
-        <div className="relative mx-auto mt-12 lg:mt-16">
-          <div
-            aria-hidden
-            className="pointer-events-none absolute left-1/2 top-1/2 h-[115%] w-[min(1050px,100%)] -translate-x-1/2 -translate-y-1/2"
-            style={{
-              background:
-                'radial-gradient(closest-side, rgba(232,138,30,0.10) 0%, rgba(232,138,30,0.04) 48%, transparent 100%)',
-            }}
-          />
-
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={tab}
-              initial={reduceMotion ? false : { opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={reduceMotion ? { opacity: 1 } : { opacity: 0, y: -10 }}
-              transition={{ duration: 0.22, ease: 'easeOut' }}
-              className={`relative mx-auto grid grid-cols-1 gap-6 ${
-                singleCard
-                  ? 'max-w-[460px]'
-                  : fourCards
-                    ? 'max-w-[1120px] sm:grid-cols-2 xl:grid-cols-4'
-                    : 'max-w-[1120px] lg:grid-cols-3 lg:gap-6'
-              }`}
-            >
-              {plans.map((plan) => {
-                const featured = Boolean(plan.featured);
-                const solid = featured || Boolean(plan.primary);
-                return (
-                  <article
-                    key={plan.code}
-                    data-plan={plan.code}
-                    aria-labelledby={`plan-${plan.code}`}
-                    style={{
-                      background: featured
-                        ? 'linear-gradient(180deg, rgba(232,138,30,0.15) 0%, rgba(232,138,30,0.05) 32%, #151518 64%)'
-                        : '#151518',
-                    }}
-                    className={`relative flex flex-col rounded-3xl border p-7 transition-all duration-300 sm:p-8 ${
-                      featured
-                        ? 'z-10 border-[#E88A1E] shadow-[0_0_0_1px_rgba(232,138,30,0.35),0_0_60px_-12px_rgba(232,138,30,0.55),0_30px_80px_-30px_rgba(232,138,30,0.45)] lg:-my-3'
-                        : 'border-white/[0.08] hover:-translate-y-1 hover:border-white/20 hover:shadow-[0_24px_70px_-36px_rgba(0,0,0,0.9)]'
-                    }`}
-                  >
-                    {featured && plan.badge && (
-                      <span className="absolute -top-3.5 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#E88A1E] px-4 py-1.5 text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-white shadow-[0_10px_30px_rgba(232,138,30,0.5)]">
-                        {plan.badge}
-                      </span>
-                    )}
-
-                    <div>
-                      <h2
-                        id={`plan-${plan.code}`}
-                        className="text-[22px] font-bold tracking-tight text-white"
-                      >
-                        {plan.name}
-                      </h2>
-                    </div>
-
-                    <div className="mt-6">
-                      <div className="flex h-[52px] items-end">
-                        <span
-                          data-price
-                          data-currency={currency}
-                          className="text-[38px] font-extrabold leading-none tracking-tight text-white sm:text-[44px] xl:text-[46px]"
-                        >
-                          {formatPrice(plan.priceCny, currency)}
-                        </span>
-                      </div>
-                      <p className="mt-2.5 text-[12px] text-white/40">{plan.note}</p>
-                    </div>
-
-                    <ul className="mt-7 space-y-4 border-t border-white/[0.07] pt-7">
-                      {plan.features.map((feature) => (
-                        <li key={feature.title} className="flex items-start gap-3">
-                          <span
-                            className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border ${
-                              featured
-                                ? 'border-[#E88A1E]/25 bg-[#E88A1E]/10 text-[#F5A54A]'
-                                : 'border-white/[0.08] bg-white/[0.04] text-[#E88A1E]'
-                            }`}
-                          >
-                            <feature.icon size={14} strokeWidth={2.1} aria-hidden />
-                          </span>
-                          <div className="min-w-0">
-                            <p className="text-[13px] font-semibold leading-5 text-white/90">
-                              {feature.title}
-                            </p>
-                            <p className="mt-0.5 text-[12px] leading-[1.45] text-white/45">
-                              {feature.text}
-                            </p>
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
-
-                    <div className="mt-auto pt-8">
-                      <button
-                        type="button"
-                        onClick={() => handleSelectPlan(plan)}
-                        disabled={payingCode !== null}
-                        data-checkout={plan.code}
-                        className={`group inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl text-[14px] font-bold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E88A1E] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0A0C] disabled:cursor-not-allowed disabled:opacity-70 ${
-                          solid
-                            ? 'bg-[#E88A1E] text-white shadow-[0_14px_36px_-10px_rgba(232,138,30,0.8)] hover:bg-[#D07A16]'
-                            : 'border border-white/70 bg-transparent text-white hover:border-white hover:bg-white/[0.06]'
-                        }`}
-                      >
-                        {payingCode === plan.code ? (
-                          <>
-                            <Loader2 size={15} className="animate-spin" aria-hidden />
-                            Redirecting…
-                          </>
-                        ) : (
-                          <>
-                            {plan.cta ?? 'Choose Plan'}
-                            <ArrowRight
-                              size={15}
-                              aria-hidden
-                              className="transition-transform duration-200 group-hover:translate-x-0.5"
-                            />
-                          </>
-                        )}
-                      </button>
-                    </div>
-                  </article>
-                );
-              })}
-            </motion.div>
-          </AnimatePresence>
-        </div>
-
-        {payError && (
-          <p
-            role="alert"
-            className="mx-auto mt-8 max-w-[640px] rounded-xl border border-red-400/25 bg-red-400/10 px-4 py-3 text-center text-[12.5px] font-medium text-red-300"
-          >
-            {payError}
-          </p>
-        )}
-
-        {authToast && (
-          <div
-            role="status"
-            className="fixed bottom-6 left-1/2 z-[300] w-max max-w-[92vw] -translate-x-1/2 rounded-xl border border-[#E88A1E]/40 bg-[#151518] px-5 py-3 text-center text-[13px] font-semibold text-white shadow-[0_18px_50px_rgba(0,0,0,0.55)]"
-          >
-            {authToast}
-          </div>
-        )}
-
-        <p className="mx-auto mt-10 max-w-[640px] text-center text-[12.5px] leading-6 text-white/45 sm:text-[13px]">
-          Select a plan above to see payment options — we accept WeChat, Alipay, and
-          bank transfer.
-        </p>
-      </div>
-    </section>
-  );
+function PlanCard({plan,locale,currency,paying,onSelect,preview}:{plan:PublicPlan;locale:L;currency:Currency;paying:boolean;onSelect:()=>void;preview:boolean}){
+ const t=COPY[locale];const coming=plan.status==='coming-soon';const Icon=plan.connection==='app'?Smartphone:plan.allowance==='unlimited'?InfinityIcon:plan.allowance==='one-time'?Wallet:Link2;
+ return <article data-plan={plan.id} className={`min-w-0 flex flex-col rounded-2xl border bg-[#141720] p-4 shadow-[0_16px_50px_-42px_rgba(0,0,0,.8)] sm:p-5 ${coming?'border-orange-400/20':'border-white/15'}`}>
+  <div className="flex items-start justify-between gap-2"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-orange-400/20 bg-orange-400/10 text-orange-200"><Icon size={21}/></span><span className={`rounded-full border px-2 py-1 text-[10px] font-semibold ${coming?'border-orange-300/25 text-orange-200':'border-emerald-300/20 text-emerald-200'}`}>{coming?t.coming:t.manual}</span></div>
+  <h3 className="mt-4 min-h-[40px] text-base font-bold leading-5 text-white">{locale==='en'?plan.title:plan.zhTitle}</h3>
+  <div className="mt-2 border-b border-white/10 pb-4"><p className="text-[10px] font-bold uppercase tracking-wide text-white/65">{coming?t.target:t.price}</p><p className="mt-1 text-[27px] font-extrabold tracking-tight text-white">{plan.priceCny!==undefined?money(plan.priceCny,currency):t.unknownPrice}</p>{plan.days&&<p className="mt-1 text-xs text-white/65">{plan.days} {t.day}</p>}</div>
+  <div className="my-4 space-y-2.5 text-xs text-white/80"><p className="flex items-center gap-2"><Database size={15} className="shrink-0 text-orange-300"/>{dataLabel(plan,locale)}</p><p className="flex items-center gap-2"><MonitorSmartphone size={15} className="shrink-0 text-orange-300"/>{plan.devices?plan.devices+' '+(locale==='en'?'devices':'台设备'):t.deviceLimit}</p><p className="flex items-center gap-2"><CheckCircle2 size={15} className="shrink-0 text-orange-300"/>{plan.connection==='app'?t.appLink:plan.connection==='link'?t.subLink:t.unknownLink}</p></div>
+  {plan.platforms&&<div className="mb-4 flex flex-wrap gap-1.5">{plan.platforms.map(d=><span key={d} className="rounded-md border border-white/10 px-1.5 py-1 text-[10px] text-white/75">{deviceLabels[d][locale]}</span>)}</div>}
+  <p className="mb-4 text-[11px] leading-5 text-white/60">{coming?t.proposed:plan.group==='one-time'?t.dataSaverNote:t.currentNote}</p>
+  <div className="mt-auto">{coming?<span className="block rounded-xl border border-white/10 bg-white/[0.035] px-3 py-3 text-center text-xs font-semibold text-white/60">{t.noCheckout}</span>:<button type="button" disabled={paying||preview} onClick={onSelect} className="w-full rounded-xl bg-orange-400 px-3 py-3 text-center text-xs font-extrabold text-black hover:bg-orange-300 disabled:opacity-50">{preview?(locale==='en'?'Preview only':'仅供预览'):t.buy}</button>}</div>
+ </article>;
 }

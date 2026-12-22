@@ -11,7 +11,7 @@ import LocaleSeo from '@/components/LocaleSeo';
 
 const DEFAULT_TITLE = `${BRAND} — Fast, Private & Secure VPN`;
 const DEFAULT_DESC =
-  'Secure your internet connection with STEA VPN. Easy app setup, multi-device support, and VPN servers across multiple regions.';
+  'Secure your internet connection with STEA VPN. Compare plans by device, data, connection type and duration, with manual activation for current offers.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),

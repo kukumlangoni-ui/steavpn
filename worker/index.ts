@@ -649,6 +649,17 @@ const worker = {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     try {
+      // Version previews must never reach production payment, auth, admin or database APIs.
+      // The live custom domain is unchanged; staging can use the explicit flag as well.
+      if (env.STEA_PREVIEW === '1' || url.hostname.endsWith('.workers.dev')) {
+        if (url.pathname === '/api' || url.pathname.startsWith('/api/') || url.pathname === '/admin' || url.pathname.startsWith('/admin/') || url.pathname === '/dashboard' || url.pathname.startsWith('/dashboard/')) {
+          return new Response(JSON.stringify({error:'Preview only: live account and checkout operations disabled.'}),{status:403,headers:{'Content-Type':'application/json','Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow'}});
+        }
+        const asset=await env.ASSETS.fetch(request);
+        const response=new Response(asset.body,asset);
+        response.headers.set('X-Robots-Tag','noindex, nofollow');
+        return response;
+      }
       if (url.pathname === '/api' || url.pathname.startsWith('/api/')) {
         return await handleApi(request, env, url);
       }

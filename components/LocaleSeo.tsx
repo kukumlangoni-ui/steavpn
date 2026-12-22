@@ -36,8 +36,8 @@ const tHome: SeoRecord = {
     'zh-CN': `${BRAND} — 快速、私密、安全的 VPN`,
   },
   description: {
-    en: 'Secure your internet connection with STEA VPN. Easy app setup, multi-device support, and VPN servers across multiple regions.',
-    'zh-CN': '使用 STEA VPN 保护您的互联网连接。支持多平台客户端简易设置，多设备连接，多区域 VPN 服务器。',
+    en: 'Secure your internet connection with STEA VPN. Compare plans by device, data, connection type and duration, with manual activation for current offers.',
+    'zh-CN': '使用 STEA VPN 按设备、流量、连接方式和期限选择套餐，现有套餐提供人工开通。',
   },
   ldjson: (locale, url) => [
     {
@@ -45,18 +45,12 @@ const tHome: SeoRecord = {
       '@type': 'WebApplication',
       name: BRAND,
       applicationCategory: 'SecurityApplication',
-      operatingSystem: ['Windows', 'macOS', 'Android', 'iOS', 'Linux'].join(','),
-      offers: {
-        '@type': 'Offer',
-        price: '0',
-        priceCurrency: 'USD',
-      },
       inLanguage: locale === 'zh-CN' ? 'zh-CN' : 'en',
       url,
       description:
         locale === 'zh-CN'
-          ? '使用 STEA VPN 保护您的互联网连接。支持多平台客户端简易设置，多设备连接，多区域 VPN 服务器。'
-          : 'Secure your internet connection with STEA VPN. Easy app setup, multi-device support, and VPN servers across multiple regions.',
+          ? '使用 STEA VPN 按设备、流量、连接方式和期限选择套餐，现有套餐提供人工开通。'
+          : 'Secure your internet connection with STEA VPN. Compare plans by device, data, connection type and duration, with manual activation for current offers.',
     },
   ],
 };
@@ -65,12 +59,12 @@ const PAGES: Record<string, SeoRecord> = {
   '/': tHome,
   '/pricing': {
     title: {
-      en: 'Pricing — Simple, Fast & Secure VPN Plans',
-      'zh-CN': '价格 — 简单、快速、安全的 VPN 套餐',
+      en: 'VPN Plans — Find the Right VPN for Your Device',
+      'zh-CN': 'VPN 套餐 — 根据设备选择合适的套餐',
     },
     description: {
-      en: 'Choose a SteaVPN plan — monthly, yearly, or a one-time Data Saver. Fast, secure, unlocked internet with prices in CNY, USD, AED, and TZS.',
-      'zh-CN': '选择 SteaVPN 套餐 — 月付、年付或一次性 Data Saver。快速、安全、畅享解锁网络，支持 CNY、USD、AED 和 TZS 价格显示。',
+      en: 'Compare STEA VPN plans by device, data allowance, connection type, duration and budget. Explore current manual plans and upcoming options.',
+      'zh-CN': '按设备、流量、连接方式、期限和预算选择 STEA VPN 套餐。查看现有人工套餐和即将推出的选项。',
     },
     keywords: {
       en: ['VPN pricing', 'cheap VPN plans', 'SteaVPN plans', 'monthly VPN', 'yearly VPN'],
