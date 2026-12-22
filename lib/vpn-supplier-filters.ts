@@ -45,6 +45,9 @@ export const SUPPLIER_COMPARISON: Record<string,Comparison> = {
  xacy:{delivery:'unknown',funding:'metered',data:'capped'},
  protectedvpn:{delivery:'app',funding:'one-account',data:'unknown'},
  hideme:{delivery:'app',funding:'one-account',data:'unknown'},
+ vpn07:{delivery:'both',funding:'retail',data:'capped',startup:0,equivalent:9.90,basis:'Retail from ¥9.90/month; free affiliate enrollment, not reseller inventory'},
+ windscribe:{delivery:'app',funding:'unknown',data:'unknown'},
+ fastestvpn:{delivery:'app',funding:'unknown',data:'unknown'},
  manual:{delivery:'both',funding:'unknown',data:'unknown'},
 };
 export function matchesDelivery(delivery: Delivery, selected: string) {

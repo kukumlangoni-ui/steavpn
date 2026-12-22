@@ -94,3 +94,18 @@ test('manual customer creation requires confirmation for active app and never st
   assert.equal((await api(path,'PATCH',{status:'Active',manual_handoff_confirmed:true})).status,200);
   assert.equal((await api(path,'PATCH',{vpn_link:'fixture-secret'})).status,400);
 });
+
+test('supplier quote data requires admin authorization and is never cached', async()=>{
+ const endpoint='/api/admin/supplier-research';
+ env.SUPPLIER_RESEARCH_JSON=JSON.stringify({resellvpn:{badge:'private fixture',monthly:{yuan:12,basis:'fixture quote'},password:'must not leak'}});
+ env.SUPPLIER_RESEARCH_EXTRA_JSON=JSON.stringify({vpn07:{badge:'waiting'}});
+ try{
+  const denied=await api(endpoint,'GET',undefined,false);
+  assert.equal(denied.status,401); assert.equal(denied.data.offers,undefined);
+  const granted=await api(endpoint);
+  assert.equal(granted.status,200);assert.equal(granted.cache,'no-store');
+  assert.equal(granted.data.offers.resellvpn.monthly.yuan,12);
+  assert.equal(granted.data.offers.resellvpn.password,undefined);
+  assert.equal(granted.data.offers.vpn07.badge,'waiting');
+ } finally { delete env.SUPPLIER_RESEARCH_JSON; delete env.SUPPLIER_RESEARCH_EXTRA_JSON; }
+});

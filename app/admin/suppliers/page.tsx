@@ -1,97 +1,123 @@
 'use client';
-import { useState } from 'react';
-import { ExternalLink } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { ArrowDownUp, CheckCircle2, ChevronDown, CircleDollarSign, Clock3, ExternalLink, Globe2, Link2, MonitorSmartphone, PauseCircle, Search, ShieldCheck, Wallet, Zap } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import AdminShell from '@/components/admin/AdminShell';
 import { inputClass } from '@/components/admin/ui';
 import { VPN_SUPPLIERS } from '@/lib/vpn-suppliers';
-import { SUPPLIER_BRIEFS, SUPPLIER_FX_NOTE, MONTHLY_COSTS, estimateGrossMargin, type Focus } from '@/lib/vpn-supplier-briefs';
+import { SUPPLIER_BRIEFS, SUPPLIER_FX_NOTE, MONTHLY_COSTS } from '@/lib/vpn-supplier-briefs';
+import { SUPPLIER_COMPARISON, DELIVERY_LABELS, FUNDING_LABELS, DATA_LABELS, matchesDelivery } from '@/lib/vpn-supplier-filters';
+import { defaultStage, margin, parseSupplierOffers, rankSupplier, stages, type SupplierOffers, type SupplierStage } from '@/lib/admin/supplier-decisions';
 
-import { SUPPLIER_COMPARISON, DELIVERY_LABELS, FUNDING_LABELS, DATA_LABELS, matchesDelivery, priceOrder, type BrowseSort } from '@/lib/vpn-supplier-filters';
+const currency = new Intl.NumberFormat('en-CN', { style: 'currency', currency: 'CNY' });
+const yuan = (n: number) => currency.format(n);
+const sectionOrder: SupplierStage[] = ['focus','reply','waiting','hold'];
+const stageStyle: Record<SupplierStage,{border:string; badge:string; Icon:LucideIcon}> = {
+  focus:{border:'border-orange-400/40',badge:'bg-orange-400/10 text-orange-200 border-orange-400/25',Icon:Zap},
+  reply:{border:'border-emerald-400/35',badge:'bg-emerald-400/10 text-emerald-200 border-emerald-400/25',Icon:CheckCircle2},
+  waiting:{border:'border-sky-400/25',badge:'bg-sky-400/10 text-sky-200 border-sky-400/25',Icon:Clock3},
+  hold:{border:'border-white/15',badge:'bg-white/[0.06] text-white/75 border-white/15',Icon:PauseCircle},
+};
+const deliveryOptions = [['all','All'],['app','App-based'],['link','Subscription link']] as const;
+const filterClass = inputClass + ' min-w-0';
 
-const FOCUS: Record<Focus, string> = { current: 'Current provider', priority: 'Focus now', backup: 'Check next', hold: 'Hold for later', research: 'Research only' };
-const STATUS = { 'test-only': 'Test only', 'awaiting-quote': 'Awaiting quote', 'on-hold': 'On hold' } as const;
-
+function Stat({label,value,sub,Icon,tone='text-white'}:{label:string;value:string;sub:string;Icon:LucideIcon;tone?:string}){
+  return <div className="min-w-0 rounded-xl border border-white/10 bg-black/25 p-3">
+    <div className="flex items-center gap-1.5 text-[11px] font-semibold text-white/65"><Icon size={14} aria-hidden/>{label}</div>
+    <p className={`mt-2 break-words text-xl font-bold tracking-tight ${tone}`}>{value}</p>
+    <p className="mt-1 text-[11px] leading-4 text-white/60">{sub}</p>
+  </div>;
+}
 export default function SuppliersPage() {
-  const [platform, setPlatform] = useState('all');
-  const [status, setStatus] = useState('all');
-  const [focus, setFocus] = useState('all');
-  const [selling, setSelling] = useState('19.99');
-  const [delivery,setDelivery] = useState('all');
-  const [funding,setFunding] = useState('all');
-  const [data,setData] = useState('all');
-  const [sort,setSort] = useState<BrowseSort>('recommended');
+  const [offers,setOffers] = useState<SupplierOffers>({});
+  const [offerState,setOfferState] = useState<'loading'|'ready'|'unavailable'>('loading');
   const [search,setSearch] = useState('');
+  const [delivery,setDelivery] = useState<string>('all');
+  const [stage,setStage] = useState<'all'|SupplierStage>('all');
+  const [device,setDevice] = useState('all');
+  const [sort,setSort] = useState('recommended');
+  const [selling,setSelling] = useState('19.99');
+  const [unlimited,setUnlimited] = useState(false);
+
+  useEffect(()=>{
+    const controller = new AbortController();
+    fetch('/api/admin/supplier-research',{credentials:'same-origin',cache:'no-store',signal:controller.signal})
+      .then(async res=>{if(!res.ok)throw new Error('unavailable');return res.json();})
+      .then(data=>{setOffers(parseSupplierOffers(data.offers));setOfferState(data.configured?'ready':'unavailable');})
+      .catch(()=>{if(!controller.signal.aborted)setOfferState('unavailable');});
+    return ()=>controller.abort();
+  },[]);
   const sellingPrice = Number(selling);
-  const cny = (amount: number) => new Intl.NumberFormat('zh-CN', { style: 'currency', currency: 'CNY' }).format(amount);
-  const filtered = VPN_SUPPLIERS.filter(s => {
-    const meta=SUPPLIER_COMPARISON[s.id];
-    return (focus === 'all' || SUPPLIER_BRIEFS[s.id]?.focus === focus) && (platform === 'all' || s.platforms.includes(platform)) && (status === 'all' || s.status === status) && matchesDelivery(meta.delivery,delivery) && (funding==='all'||meta.funding===funding) && (data==='all'||meta.data===data) && (!search.trim()||`${s.name} ${s.platforms.join(' ')}`.toLowerCase().includes(search.trim().toLowerCase()));
-  }).sort((a,b)=>{
-    if(sort==='recommended'){const order: Focus[]=['current','priority','backup','hold','research'];return order.indexOf(SUPPLIER_BRIEFS[a.id].focus)-order.indexOf(SUPPLIER_BRIEFS[b.id].focus);}
-    const first=priceOrder(a.id,sort,MONTHLY_COSTS[a.id]?.yuan), second=priceOrder(b.id,sort,MONTHLY_COSTS[b.id]?.yuan);
-    return first===second?0:first<second?-1:1;
-  });
-  function clearFilters(){setDelivery('all');setFunding('all');setData('all');setSort('recommended');setSearch('');setFocus('all');setPlatform('all');setStatus('all');}
-  return <AdminShell title="VPN suppliers" description="Choose a provider per customer. No automated purchase or live supplier integration.">
-    <div className="mb-5 rounded-2xl border border-amber-400/20 bg-amber-400/[0.05] p-4 text-sm leading-6 text-amber-200">
-      Manual-first: verify authorization, device compatibility and the actual expiry before delivery.
-      Never enter supplier passwords, private keys or PINs here. WorldVPN is on hold until wholesale credit is affordable.
-    </div>
-    <div className="mb-5 rounded-2xl border border-white/10 bg-[#121214] p-5">
-      <h2 className="mb-2 text-lg font-bold text-white">Where to focus now</h2>
-      <p className="text-sm leading-6 text-white/75">Sanmao: current provider reference, compare your actual subscription cost. Enova: best app-based zero-upfront lead. Climax: Android test first. Artemida: subscription-link alternative. WorldVPN: proven free-app connection, but the ≈¥671 minimum makes it a future option. These are research priorities, not approved suppliers.</p>
-      <p className="mt-3 text-xs leading-5 text-white/65">{SUPPLIER_FX_NOTE}</p>
-    </div>
-    <div className="mb-5 rounded-2xl border border-white/10 bg-[#121214] p-5">
-      <h2 className="mb-2 text-lg font-bold text-white">Estimate your monthly profit in yuan</h2>
-      <p className="text-sm leading-6 text-white/75">Enter the monthly price you intend to charge. Each card with a known monthly wholesale rate compares that cost against your price. This is gross profit before processing fees, tax, refunds, support or unused inventory, not guaranteed income. Your actual STEA checkout prices are unchanged.</p>
-      <label className="mt-3 block max-w-xs text-sm text-white/85" htmlFor="supplier-selling-price">Your selling price (CNY/customer/month)</label>
-      <input className={`${inputClass} max-w-xs`} id="supplier-selling-price" type="number" min="0.01" step="0.01" inputMode="decimal" value={selling} onChange={e=>setSelling(e.target.value)}/>
-    </div>
-    <section className="mb-5 rounded-2xl border border-white/10 bg-[#121214] p-4 sm:p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-bold text-white">Find the right supplier</h2><button type="button" onClick={clearFilters} className="text-sm font-semibold text-orange-300 hover:text-white">Reset filters</button></div>
-      <div className="mt-3 flex flex-wrap gap-2" aria-label="Delivery category">{[['all','All VPNs'],['link','Subscription links'],['app','App-based VPNs'],['both','Both methods'],['unknown','Other / research']].map(([value,label])=><button key={value} type="button" aria-pressed={delivery===value} onClick={()=>setDelivery(value)} className={`rounded-full border px-4 py-2 text-sm font-semibold ${delivery===value?'border-orange-400 bg-orange-400 text-black':'border-white/15 text-white/80 hover:border-orange-400/50'}`}>{label}</button>)}</div>
-      <div className="mt-4 grid gap-3 sm:grid-cols-3">
-        <label className="text-sm text-white/80">Search<input aria-label="Search suppliers" className={inputClass} type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Name or device"/></label>
-        <label className="text-sm text-white/80">Payment model<select aria-label="Payment model" className={inputClass} value={funding} onChange={e=>setFunding(e.target.value)}><option value="all">All payment models</option>{Object.entries(FUNDING_LABELS).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
-        <label className="text-sm text-white/80">Sort by<select aria-label="Sort suppliers" className={inputClass} value={sort} onChange={e=>setSort(e.target.value as BrowseSort)}><option value="recommended">Recommended order</option><option value="monthly">Lowest wholesale monthly</option><option value="equivalent">Lowest advertised monthly equivalent</option><option value="startup">Lowest starting cash</option></select></label>
+  const all = useMemo(()=>VPN_SUPPLIERS.filter(s=>s.id!=='manual').map(s=>{
+    const offer=offers[s.id];
+    const brief={...SUPPLIER_BRIEFS[s.id],...offer?.brief};
+    const meta={...SUPPLIER_COMPARISON[s.id],...offer?.comparison};
+    const monthly=offer?.monthly??MONTHLY_COSTS[s.id];
+    const category=offer?.stage??defaultStage(s.id,brief.focus);
+    return {supplier:s,brief,meta,monthly,category,offer,platforms:offer?.platforms??s.platforms};
+  }),[offers]);
+  const filtered = all.filter(a=>(stage==='all'||a.category===stage)&&matchesDelivery(a.meta.delivery,delivery)&&(!unlimited||a.meta.data==='unlimited')&&(device==='all'||a.platforms.some(p=>p.toLowerCase().startsWith(device.toLowerCase())))&&(!search.trim()||[a.supplier.name,...a.platforms].join(' ').toLowerCase().includes(search.trim().toLowerCase())))
+    .sort((a,b)=>{
+      if(sort==='monthly')return (a.monthly?.yuan??Infinity)-(b.monthly?.yuan??Infinity)||rankSupplier(a.supplier.id,a.category)-rankSupplier(b.supplier.id,b.category);
+      if(sort==='startup')return (a.meta.startup??Infinity)-(b.meta.startup??Infinity)||rankSupplier(a.supplier.id,a.category)-rankSupplier(b.supplier.id,b.category);
+      if(sort==='equivalent')return (a.meta.equivalent??Infinity)-(b.meta.equivalent??Infinity)||rankSupplier(a.supplier.id,a.category)-rankSupplier(b.supplier.id,b.category);
+      return rankSupplier(a.supplier.id,a.category)-rankSupplier(b.supplier.id,b.category);
+    });
+  const groups = sort==='recommended' ? sectionOrder.map(key=>({key,label:stages[key].label,description:stages[key].description,rows:filtered.filter(v=>v.category===key)})) : [{key:'sorted',label:'Comparison results',description:'Unknown prices are shown last. Retail references are not wholesale offers.',rows:filtered}];
+  const reset=()=>{setSearch('');setDelivery('all');setStage('all');setDevice('all');setSort('recommended');setUnlimited(false);};
+  return <AdminShell title="VPN suppliers" description="Compare, test and choose the right provider. No automatic buying.">
+    <section className="mb-5 overflow-hidden rounded-2xl border border-orange-400/25 bg-gradient-to-br from-[#21160f] via-[#171719] to-[#111113] p-5 sm:p-6">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div><span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-orange-200"><ShieldCheck size={15}/> Supplier decision center</span><h2 className="mt-2 text-2xl font-bold tracking-tight text-white">Find the right VPN for every customer.</h2><p className="mt-2 max-w-xl text-sm leading-6 text-white/75">Start with free tests and zero-cash opportunities. Compare actual account costs, funding, devices and data. Buy only after confirming reseller rights.</p></div>
+        <div className="w-full max-w-[250px] rounded-xl border border-orange-400/20 bg-black/30 p-3">
+          <label htmlFor="supplier-selling-price" className="flex items-center gap-2 text-xs font-semibold text-white/80"><CircleDollarSign size={16} className="text-orange-300"/> Your monthly selling price (CNY)</label>
+          <input className={`${inputClass} mt-2 text-lg font-bold`} id="supplier-selling-price" type="number" min="0.01" step="0.01" inputMode="decimal" value={selling} onChange={e=>setSelling(e.target.value)}/>
+          <p className="mt-2 text-[11px] text-white/60">For gross profit estimates only. Checkout prices unchanged.</p>
+        </div>
       </div>
-      <details className="mt-4 rounded-xl border border-white/10 p-3"><summary className="cursor-pointer text-sm font-semibold text-white">More filters</summary><div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <label className="text-sm text-white/80">Data<select aria-label="Data allowance" className={inputClass} value={data} onChange={e=>setData(e.target.value)}><option value="all">All data allowances</option>{Object.entries(DATA_LABELS).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
-        <label className="text-sm text-white/80">Priority<select aria-label="Priority" className={inputClass} value={focus} onChange={e => setFocus(e.target.value)}><option value="all">All</option>{Object.entries(FOCUS).map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-        <label className="text-sm text-white/80">Platform<select aria-label="Platform" className={inputClass} value={platform} onChange={e => setPlatform(e.target.value)}><option value="all">All</option>{['Android','iOS','Windows','macOS','Linux','Android TV','Apple TV','Fire TV'].map(p => <option key={p}>{p}</option>)}</select></label>
-        <label className="text-sm text-white/80">Readiness<select aria-label="Readiness" className={inputClass} value={status} onChange={e => setStatus(e.target.value)}><option value="all">All</option><option value="test-only">Test only</option><option value="awaiting-quote">Awaiting confirmation</option><option value="on-hold">On hold</option></select></label>
-      </div></details>
-      <p className="mt-3 text-sm text-white/85" aria-live="polite">{filtered.length} of {VPN_SUPPLIERS.length} suppliers</p><p className="mt-1 text-xs leading-5 text-white/65">{sort==='equivalent'?'Includes retail, prepaid annual and multi-month offers; not the amount charged each month. Check the price basis and commercial rights.':sort==='monthly'?'Comparable advertised or quoted wholesale monthly rates only. Unknown rates sort last.':sort==='startup'?'Minimum known starting cash; zero-upfront advertising is not a signed agreement. Unknown amounts sort last.':'Use the categories to compare delivery and payment terms. Research listings are not authorized to sell.'}</p>
+      <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">{sectionOrder.map(key=>{const {Icon,badge}=stageStyle[key];return <button type="button" aria-pressed={stage===key} key={key} onClick={()=>setStage(stage===key?'all':key)} className={`rounded-xl border p-3 text-left transition hover:border-white/50 ${stage===key?'border-orange-300 bg-orange-300/10':'border-white/10 bg-white/[0.035]'}`}><Icon size={17} className={badge.split(' ').find(x=>x.startsWith('text-'))}/><p className="mt-2 text-lg font-bold text-white">{all.filter(a=>a.category===key).length}</p><p className="text-xs text-white/75">{stages[key].label}</p></button>;})}</div>
+      <p className="mt-3 text-xs text-white/65" role="status">{offerState==='loading'?'Loading private supplier replies…':offerState==='ready'?'Private supplier replies loaded securely.':'Private supplier replies unavailable; showing public research only.'}</p>
     </section>
-    <div className="grid gap-4 lg:grid-cols-2">
-      {filtered.map(s => {
-        const brief = SUPPLIER_BRIEFS[s.id];
-        if (!brief) return null;
-        const meta = SUPPLIER_COMPARISON[s.id];
-        const estimate = estimateGrossMargin(s.id, sellingPrice);
-        const facts = [['Wholesale pricing', brief.wholesale], ['Starting cost / requirements', brief.startup], ['Devices and connection limits', brief.devices], ['Data allowance', brief.data]];
-        return <article key={s.id} className="min-w-0 rounded-2xl border border-white/10 bg-[#121214] p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg font-bold text-white">{s.name}</h2><span className="rounded-full border border-white/15 px-2 py-1 text-xs text-amber-300">{STATUS[s.status]}</span></div>
-          <p className="mt-2 text-xs font-semibold text-orange-300">{FOCUS[brief.focus]} · {DELIVERY_LABELS[meta.delivery]}{!s.methods.length?' · Research only':''}</p>
-          <div className="mt-3 flex flex-wrap gap-1.5 text-xs"><span className="rounded-full border border-white/15 px-2 py-1 text-white/85">{FUNDING_LABELS[meta.funding]}</span><span className="rounded-full border border-white/15 px-2 py-1 text-white/85">{DATA_LABELS[meta.data]}</span></div>
-          <div className="mt-3 grid gap-2 sm:grid-cols-2"><div className="rounded-lg border border-white/10 p-3"><p className="text-xs text-white/70">Starting cash</p><p className="mt-1 text-lg font-bold text-white">{meta.startup===undefined?'Ask supplier':meta.startup===0?'¥0 advertised':cny(meta.startup)}</p><p className="mt-1 text-xs text-white/65">{meta.funding==='retail'?'Retail only':meta.funding==='after-sale'||meta.funding==='provider-checkout'?'Confirm terms and eligibility':'See requirements below'}</p></div><div className="rounded-lg border border-white/10 p-3"><p className="text-xs text-white/70">Lowest advertised monthly equivalent</p><p className="mt-1 text-lg font-bold text-white">{meta.equivalent===undefined?'Quote needed':cny(meta.equivalent)}</p><p className="mt-1 text-xs leading-5 text-white/65">{meta.basis||'No comparable price verified'}</p></div></div>
-          {estimate ? <div className="mt-4 rounded-xl border border-white/10 bg-white/[0.03] p-3">
-            <p className="text-xs font-semibold text-white/75">Estimated monthly cost per customer</p><p className="text-2xl font-bold text-white">{cny(estimate.cost)}</p>
-            <p className={`mt-1 text-sm font-semibold ${estimate.gross >= 0 ? 'text-emerald-300' : 'text-red-300'}`}>Gross {estimate.gross >= 0 ? 'profit' : 'loss'}: {cny(Math.abs(estimate.gross))} · {estimate.marginPercent.toFixed(1)}%</p>
-            <p className="mt-2 text-xs leading-5 text-white/70">{estimate.basis}</p>
-          </div> : <p className="mt-4 text-sm text-white/75">Monthly profit: {sellingPrice > 0 && Number.isFinite(sellingPrice) ? 'not available until a comparable wholesale quote is confirmed.' : 'enter a valid selling price.'}</p>}
-          <dl className="mt-4 space-y-3">{facts.map(([label,value]) => <div key={label} className="border-t border-white/10 pt-3"><dt className="text-xs font-semibold uppercase tracking-wide text-white/75">{label}</dt><dd className="mt-1 break-words text-sm leading-6 text-white/90">{value}</dd></div>)}</dl>
-          <div className="mt-4 rounded-xl border border-orange-400/20 bg-orange-400/[0.06] p-3"><p className="text-xs font-semibold text-orange-300">Recommended next step</p><p className="mt-1 text-sm leading-6 text-white/90">{brief.next}</p></div>
-          <details className="mt-4 rounded-xl border border-white/10 p-3" open={brief.focus === 'priority'}>
-            <summary className="cursor-pointer text-sm font-semibold text-white">How it works, test access & evidence</summary>
-            <dl className="mt-3 space-y-3">{[['Delivery & renewals',brief.fulfillment],['Free trial / quality',brief.trial],['Evidence & verification',brief.evidence]].map(([label,value]) => <div key={label}><dt className="text-xs font-semibold text-white/70">{label}</dt><dd className="mt-1 break-words text-sm leading-6 text-white/85">{value}</dd></div>)}</dl>
+    <section className="mb-6 rounded-2xl border border-white/10 bg-[#141416] p-4">
+      <div className="flex flex-wrap gap-2" aria-label="VPN type">{deliveryOptions.map(([value,label])=><button type="button" key={value} aria-pressed={delivery===value} onClick={()=>setDelivery(value)} className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-bold ${delivery===value?'border-orange-400 bg-orange-400 text-black':'border-white/15 text-white/85 hover:border-orange-400/50'}`}>{value==='app'?<MonitorSmartphone size={15}/>:value==='link'?<Link2 size={15}/>:<Globe2 size={15}/>} {label}</button>)}</div>
+      <div className="mt-3 grid gap-3 sm:grid-cols-3">
+        <label className="text-xs font-semibold text-white/75"><span className="mb-1.5 flex items-center gap-1"><Search size={13}/> Find supplier</span><input className={filterClass} aria-label="Search suppliers" type="search" placeholder="Name or platform" value={search} onChange={e=>setSearch(e.target.value)}/></label>
+        <label className="text-xs font-semibold text-white/75"><span className="mb-1.5 flex items-center gap-1"><MonitorSmartphone size={13}/> Device</span><select className={filterClass} aria-label="Platform" value={device} onChange={e=>setDevice(e.target.value)}><option value="all">Any device</option>{['Android','iOS','Windows','macOS','Linux'].map(x=><option key={x}>{x}</option>)}</select></label>
+        <label className="text-xs font-semibold text-white/75"><span className="mb-1.5 flex items-center gap-1"><ArrowDownUp size={13}/> Sort by</span><select className={filterClass} aria-label="Sort suppliers" value={sort} onChange={e=>setSort(e.target.value)}><option value="recommended">Recommended</option><option value="monthly">Lowest monthly wholesale</option><option value="startup">Lowest starting cash</option><option value="equivalent">Lowest advertised equivalent</option></select></label>
+      </div>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3"><label className="inline-flex items-center gap-2 text-sm text-white/80"><input type="checkbox" className="accent-orange-400" checked={unlimited} onChange={e=>setUnlimited(e.target.checked)}/> Unlimited data only</label><span aria-live="polite" className="text-xs text-white/70">{filtered.length} of {all.length} providers</span><button type="button" onClick={reset} className="text-xs font-semibold text-orange-300 hover:text-white">Reset filters</button></div>
+    </section>
+    {groups.filter(g=>g.rows.length).map(group=><section key={group.key} className="mb-7">
+      <div className="mb-3 flex items-baseline gap-3"><h2 className="text-lg font-bold text-white">{group.label}</h2><span className="text-xs text-white/60">{group.rows.length}</span></div>
+      <p className="mb-3 text-xs leading-5 text-white/65">{group.description}</p>
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">{group.rows.map(({supplier:s,brief,meta,monthly,category,offer,platforms})=>{
+        const {Icon,badge,border}=stageStyle[category];
+        const profit=margin(monthly?.yuan,sellingPrice);
+        const links=[...(s.portal?[{label:'Visit supplier',url:s.portal}]:[]),...(brief.links||[])].filter((link,index,list)=>list.findIndex(v=>v.url===link.url)===index);
+        return <article key={s.id} className={`min-w-0 rounded-2xl border-2 bg-[#151517] p-4 sm:p-5 ${border}`}>
+          <div className="flex items-start gap-3">
+            <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-white/15 bg-white/[0.06] text-orange-200"><Icon size={21}/></span>
+            <div className="min-w-0 flex-1"><h3 className="break-words text-base font-bold text-white sm:text-lg">{s.name}</h3><p className="mt-1 text-xs text-white/70">{DELIVERY_LABELS[meta.delivery]} · {FUNDING_LABELS[meta.funding]}</p></div>
+            <span className={`max-w-[110px] shrink-0 rounded-full border px-2.5 py-1 text-center text-[10px] font-bold leading-4 ${badge}`}>{offer?.badge??(category==='focus'?'Priority':category==='waiting'?'Quote pending':category==='hold'?'Hold':'Replied')}</span>
+          </div>
+          <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
+            <Stat Icon={CircleDollarSign} label={monthly?'Monthly wholesale':'Price reference'} value={monthly?yuan(monthly.yuan):meta.equivalent!==undefined?yuan(meta.equivalent):'Unknown'} sub={monthly?monthly.basis:meta.basis??'No comparable quote'}/>
+            <Stat Icon={Wallet} label="Starting cash" value={meta.startup===undefined?'Unknown':yuan(meta.startup)} sub={meta.funding==='retail'?'Retail / affiliate only':meta.startup===0?'Verify eligibility':'Minimum, not monthly cost'}/>
+            <Stat Icon={Zap} label="Gross / month" value={profit?yuan(profit.gross):'—'} sub={profit?`${profit.percent.toFixed(0)}% before fees`:'Wholesale quote required'} tone={profit?profit.gross>=0?'text-emerald-300':'text-red-300':'text-white/75'}/>
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-1.5"><span className="inline-flex items-center gap-1 rounded-md border border-white/10 bg-white/[0.03] px-2 py-1 text-[11px] font-semibold text-white/80"><Globe2 size={13}/>{DATA_LABELS[meta.data]}</span>{platforms.map(platform=><span key={platform} className="rounded-md border border-white/10 px-2 py-1 text-[11px] text-white/80">{platform}</span>)}</div>
+          {offer?.plans?.length ? <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">{offer.plans.map(plan=><div key={plan.label} className="rounded-lg bg-white/[0.04] p-2"><p className="text-[11px] text-white/70">{plan.label}</p><p className="mt-1 text-sm font-bold text-white">{yuan(plan.yuan)}</p><p className="text-[10px] text-white/60">{plan.basis}</p></div>)}</div>:null}
+          <div className="mt-4 rounded-lg border border-white/10 bg-black/20 p-3"><p className="text-[11px] font-bold uppercase tracking-wide text-orange-200">Next step</p><p className="mt-1 text-sm leading-5 text-white/90">{brief.next}</p></div>
+          <details className="mt-3 rounded-xl border border-white/10 p-3">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-bold text-white/85">Plans, devices, delivery & evidence<ChevronDown size={15}/></summary>
+            <dl className="mt-3 space-y-3 text-xs leading-5 text-white/80">{[['Price',brief.wholesale],['Payment requirements',brief.startup],['Devices',brief.devices],['Data',brief.data],['Activation & renewal',brief.fulfillment],['Trial / quality',brief.trial],['Evidence',brief.evidence]].map(([label,value])=><div key={label}><dt className="font-bold text-white">{label}</dt><dd className="mt-0.5 break-words">{value}</dd></div>)}</dl>
+            <div className="mt-3 flex flex-wrap gap-2">{links.slice(1).map(link=><a key={link.url} href={link.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-orange-200 hover:underline">{link.label}<ExternalLink size={12}/></a>)}</div>
           </details>
-          <div className="mt-4 flex flex-wrap gap-2">{[...(s.portal ? [{label:'Supplier website',url:s.portal}] : []), ...(brief.links || [])].filter((link,index,all)=>all.findIndex(l=>l.url===link.url)===index).map(link => <a key={link.url} href={link.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-2 text-xs font-bold text-orange-300 hover:border-orange-400/40">{link.label}<ExternalLink size={13}/></a>)}</div>
+          {links[0]&&<a href={links[0].url} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-2 rounded-lg border border-orange-400/30 px-3 py-2 text-xs font-bold text-orange-200 hover:bg-orange-400/10">Visit supplier <ExternalLink size={13}/></a>}
         </article>;
-      })}
-    </div>
-    {!filtered.length && <p className="p-5 text-white/50">No matching suppliers. Reset or adjust your filters.</p>}
-    <p className="mt-5 text-xs text-white/40">Research snapshot: 21 Dec 2026. Retail prices are not wholesale quotes. No supplier is authorized for live fulfillment solely by appearing here; verify reseller rights, local laws, test results, and the actual total cost before sale.</p>
+      })}</div>
+    </section>)}
+    {!filtered.length&&<p className="rounded-xl border border-white/10 p-6 text-center text-sm text-white/75">No suppliers match. Try another device or reset filters.</p>}
+    <details className="mb-3 rounded-xl border border-white/10 p-4 text-xs leading-5 text-white/65"><summary className="cursor-pointer font-semibold text-white/85">How prices and safety work</summary><p className="mt-2">{SUPPLIER_FX_NOTE} Private replies use Dec 22 CFETS rates. Prices may exclude tax/payment fees and do not imply legal or commercial eligibility. Never buy, share customer credentials or resell a personal account without authorization. Gross estimate excludes payment fees, refunds, tax, support and unused inventory.</p></details>
   </AdminShell>;
 }

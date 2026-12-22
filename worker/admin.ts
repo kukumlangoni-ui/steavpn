@@ -4,6 +4,7 @@ import type { Env } from './env';
 import { parseCookies, timingSafeEqualStrings } from './auth';
 import { sendReminderEmail } from './email';
 import { validSupplierMethod } from '../lib/vpn-suppliers';
+import { parseSupplierOffers } from '../lib/admin/supplier-decisions';
 
 export const ADMIN_COOKIE = 'stea_admin_session';
 const ADMIN_TTL_SECONDS = 60 * 60 * 12;
@@ -592,6 +593,15 @@ export async function handleAdminApi(request: Request, env: Env, url: URL): Prom
 
   if (!(await requireAdmin(env, request))) {
     return json({ error: 'Unauthorized.' }, 401);
+  }
+
+  if (path === '/api/admin/supplier-research' && method === 'GET') {
+    if (!env.SUPPLIER_RESEARCH_JSON || !env.SUPPLIER_RESEARCH_EXTRA_JSON) return json({ configured: false, offers: {} });
+    try {
+      return json({ configured: true, offers: { ...parseSupplierOffers(JSON.parse(env.SUPPLIER_RESEARCH_JSON)), ...parseSupplierOffers(JSON.parse(env.SUPPLIER_RESEARCH_EXTRA_JSON)) } });
+    } catch {
+      return json({ error: 'Supplier research is unavailable.' }, 503);
+    }
   }
 
   if (path === '/api/admin/auth/change-password' && method === 'POST') {

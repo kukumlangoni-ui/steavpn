@@ -36,6 +36,8 @@ export interface Env {
   RESEND_API_KEY?: string;
   RESEND_FROM?: string;
   ADMIN_API_TOKEN?: string;
+  SUPPLIER_RESEARCH_JSON?: string;
+  SUPPLIER_RESEARCH_EXTRA_JSON?: string;
   SITE_URL?: string;
 }
 
