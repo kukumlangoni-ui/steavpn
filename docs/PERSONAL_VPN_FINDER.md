@@ -19,3 +19,13 @@ Status: preview only. Existing live manual Dodo product IDs and prices are prese
 6. Before enabling: isolated D1 schema and idempotency exercises, sandbox API tests, legitimate live trial, legal/payment eligibility, real-device and region checks, no double charge, insufficient-balance and failure recovery, operational rollback.
 
 Preview guard blocks every API/admin/dashboard route on workers.dev or STEA_PREVIEW=1. A staging version uses the guard for every public request and a noindex header. Existing production custom-domain behavior must remain unchanged.
+
+## Situation-first mobile UX (v2)
+
+A customer does not need to understand VPN protocols. Two steps: choose a situation (short trip, student, long-term stay, everyday privacy, occasional use), country, primary device and count (default one); then duration. Connection, data type and total budget are optional expandable controls. The default durations are editable, not predictions of the customer's actual travel. Direct campaign links use `/pricing/?use=travel`, `student`, `resident`, `everyday` or `occasional`, on the existing canonical pricing page. No new duplicate indexable URLs or geolocation permission.
+
+Travel, student and residence matches may cover more days than the requested stay, never fewer. A longer plan is clearly labeled and retains its full total price. Manual plans come before unpurchasable planned services; within each group prefer closest duration, then lower total price. Shortlist up to three current and two planned results, with expansion and explicit filters. A short-trip customer can see a current monthly plan if a seven-day product is not yet sold. Occasional use doesn't imply no expiry; current pack validity needs confirmation. Country/device support is not asserted without published and tested evidence. No prices, checkout product IDs, payment handling, secrets or provider activation states changed.
+
+Design references: [Airalo's duration/destination/data selection](https://www.airalo.com/blog/how-to-choose-the-best-esim-data-plan-for-your-trip), [NordVPN's duration and device pricing](https://nordvpn.com/pricing/), [Proton's comparison of free and paid access](https://protonvpn.com/free-vpn/free-vs-paid). These support the UX pattern, not STEA-specific performance or market claims.
+
+Founder visual requirement: keep the original premium globe, rotating destination names and the complete original social/streaming app-icon artwork as the first hero. The prominent Find my VPN CTA scrolls to the new finder. The destination animation is paused when out of view and respects reduced motion. App icons are illustrative, not an affiliation or access guarantee. Preserve original country guide and pricing links.

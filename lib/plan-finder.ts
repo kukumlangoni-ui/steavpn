@@ -3,9 +3,13 @@ import { COUNTRY_NAMES } from './country-names';
 export type Device = 'android'|'ios'|'windows'|'mac'|'linux'|'tv'|'other';
 export type Connection = 'app'|'link'|'either';
 export type Allowance = 'capped'|'unlimited'|'one-time'|'either';
-export type Duration = '7'|'30'|'60'|'90'|'180'|'365'|'one-time'|'flexible';
+export type Duration = '7'|'14'|'30'|'60'|'90'|'180'|'365'|'one-time'|'flexible';
 export type PlanGroup = 'monthly'|'yearly'|'one-time'|'unlimited-link'|'unlimited-app'|'flex-data';
-export type Preferences = {country:string;device:Device;devices:number;connection:Connection;allowance:Allowance;duration:Duration;budget?:number};
+export type Purpose = 'travel'|'student'|'resident'|'everyday'|'occasional';
+export const PURPOSES:readonly Purpose[]=['travel','student','resident','everyday','occasional'];
+export const PURPOSE_DURATION:Record<Purpose,Duration>={travel:'7',student:'365',resident:'90',everyday:'30',occasional:'one-time'};
+export function isPurpose(v:unknown):v is Purpose{return typeof v==='string'&&PURPOSES.includes(v as Purpose);}
+export type Preferences = {purpose?:Purpose;country:string;device:Device;devices:number;connection:Connection;allowance:Allowance;duration:Duration;budget?:number};
 export type PlanStatus = 'manual'|'coming-soon';
 export type PublicPlan = {id:string;title:string;zhTitle:string;group:PlanGroup;status:PlanStatus;connection:'app'|'link'|'unconfirmed';allowance:Exclude<Allowance,'either'>;dataGb?:number;dataPeriod?:'monthly'|'total';days?:number;priceCny?:number;devices?:number;platforms?:Device[];productId?:string;estimate?:boolean};
 const manual=(p:Omit<PublicPlan,'status'|'connection'>):PublicPlan=>({...p,status:'manual',connection:'link'});
@@ -27,7 +31,7 @@ export const PLANS:readonly PublicPlan[]=[
 export const DEVICES:readonly Device[]=['android','ios','windows','mac','linux','tv','other'];
 export const CONNECTIONS:readonly Connection[]=['app','link','either'];
 export const ALLOWANCES:readonly Allowance[]=['capped','unlimited','one-time','either'];
-export const DURATIONS:readonly Duration[]=['7','30','60','90','180','365','one-time','flexible'];
+export const DURATIONS:readonly Duration[]=['7','14','30','60','90','180','365','one-time','flexible'];
 const PREFERRED_COUNTRIES='CN TZ AE IN US GB HK SG MY TH VN JP KR ID PH NG KE ZA GH UG RW ET AU NZ CA DE FR NL IT ES PT BR MX SA QA OM TR PK BD EG MA'.split(' ');
 const ALL_ISO='AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW'.split(' ');
 export const COUNTRIES:readonly string[]=[...new Set([...PREFERRED_COUNTRIES,...ALL_ISO]),'OTHER'];
@@ -35,7 +39,7 @@ export const GROUPS:readonly PlanGroup[]=['monthly','yearly','one-time','unlimit
 export function validPreferences(v:unknown):v is Preferences{
  if(!v||typeof v!=='object')return false;
  const p=v as Preferences;
- return typeof p.country==='string'&&COUNTRIES.includes(p.country)&&DEVICES.includes(p.device)&&Number.isInteger(p.devices)&&p.devices>=1&&p.devices<=50&&CONNECTIONS.includes(p.connection)&&ALLOWANCES.includes(p.allowance)&&DURATIONS.includes(p.duration)&&(p.budget===undefined||(Number.isFinite(p.budget)&&p.budget>0&&p.budget<=100000));
+ return (p.purpose===undefined||isPurpose(p.purpose))&&typeof p.country==='string'&&COUNTRIES.includes(p.country)&&DEVICES.includes(p.device)&&Number.isInteger(p.devices)&&p.devices>=1&&p.devices<=50&&CONNECTIONS.includes(p.connection)&&ALLOWANCES.includes(p.allowance)&&DURATIONS.includes(p.duration)&&(p.budget===undefined||(Number.isFinite(p.budget)&&p.budget>0&&p.budget<=100000));
 }
 export type Match = {plan:PublicPlan;needsConfirmation:boolean};
 export function findMatches(p:Preferences):Match[]{
@@ -44,14 +48,22 @@ export function findMatches(p:Preferences):Match[]{
   if(p.connection!=='either'&&plan.connection!==p.connection)return false;
   if(p.allowance!=='either'&&plan.allowance!==p.allowance)return false;
   if(p.duration==='one-time'&&plan.allowance!=='one-time')return false;
-  if(p.duration!=='one-time'&&p.duration!=='flexible'&&plan.days!==Number(p.duration))return false;
+  if(p.duration!=='one-time'&&p.duration!=='flexible'){
+   // Travel/study/residence: a plan may cover a stay without matching its exact length.
+   // Never show shorter coverage, and do not silently substitute a longer subscription for other intents.
+   if(p.purpose==='travel'||p.purpose==='student'||p.purpose==='resident'){
+    if(plan.days===undefined||plan.days<Number(p.duration))return false;
+   }else if(plan.days!==Number(p.duration))return false;
+ }
   if(p.budget!==undefined&&(plan.priceCny===undefined||plan.priceCny>p.budget))return false;
   if(plan.devices!==undefined&&plan.devices<p.devices)return false;
   if(plan.platforms&&!plan.platforms.includes(p.device))return false;
   return true;
  }).map(plan=>({plan,needsConfirmation:true})).sort((a,b)=>{
   const available=Number(a.plan.status!=='manual')-Number(b.plan.status!=='manual');
-  return available||((a.plan.priceCny??Infinity)-(b.plan.priceCny??Infinity));
+  const target=Number(p.duration);
+  const fit=Number.isFinite(target)?((a.plan.days??Infinity)-target)-((b.plan.days??Infinity)-target):0;
+  return available||(Number.isFinite(fit)?fit:0)||((a.plan.priceCny??Infinity)-(b.plan.priceCny??Infinity));
  });
 }
 export function checkoutProduct(plan:PublicPlan):string|undefined {

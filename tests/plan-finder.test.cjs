@@ -47,3 +47,11 @@ test('default providers are disabled; guard requires verified payment, eligibili
  assert.equal(evaluateActivation({...gate,balanceMinor:12000}).reason,'insufficient-credit');
  assert.deepEqual(evaluateActivation(gate),{ok:true,operationKey:'stea:fixture:artemida'});
 });
+
+test('short trip may use a longer current plan, but never one shorter than the stay',()=>{
+ const matches=findMatches({...prefs,purpose:'travel',duration:'7',connection:'either',allowance:'either',device:'ios',devices:1});
+ assert.equal(matches[0].plan.id,'lite-monthly');assert.ok(matches.every(x=>x.plan.days>=7));
+ assert.ok(matches.some(x=>x.plan.id==='unlimited-link-7'&&x.plan.status==='coming-soon'));
+ assert.ok(findMatches({...prefs,purpose:'student',duration:'365',connection:'either',allowance:'either'}).every(x=>x.plan.days>=365));
+ assert.equal(findMatches({...prefs,purpose:'invalid'}).length,0);
+});
