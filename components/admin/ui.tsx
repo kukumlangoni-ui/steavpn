@@ -172,17 +172,17 @@ export function Modal({
   if (!open) return null;
   return (
     <div
-      className="fixed inset-0 z-[80] flex items-start justify-center overflow-y-auto bg-black/70 p-4 backdrop-blur-sm sm:items-center"
+      className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-black/70 p-2 backdrop-blur-sm sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label={tr(title)}
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg rounded-2xl border border-white/10 bg-[#151518] shadow-[0_24px_80px_rgba(0,0,0,0.65)]"
+        className="flex max-h-[calc(100dvh_-_16px)] min-h-0 w-full min-w-0 max-w-lg flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#151518] shadow-[0_24px_80px_rgba(0,0,0,0.65)] sm:max-h-[calc(100dvh_-_32px)]"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-4">
+        <div className="flex shrink-0 items-center justify-between border-b border-white/[0.08] px-5 py-3">
           <h2 className="text-[16px] font-bold text-white">{tr(title)}</h2>
           <button
             type="button"
@@ -193,9 +193,9 @@ export function Modal({
             <X size={16} aria-hidden />
           </button>
         </div>
-        <div className="px-5 py-4">{children}</div>
+        <div data-modal-body className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5">{children}</div>
         {footer ? (
-          <div className="flex justify-end gap-2 border-t border-white/[0.08] px-5 py-4">{footer}</div>
+          <div className="flex shrink-0 flex-wrap justify-end gap-2 border-t border-white/[0.08] px-4 py-3 sm:px-5">{footer}</div>
         ) : null}
       </div>
     </div>

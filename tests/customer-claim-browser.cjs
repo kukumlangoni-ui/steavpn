@@ -8,6 +8,7 @@ const db=new DatabaseSync(':memory:');
 for(const f of ['0001_init.sql','0002_trusted_devices.sql','0003_users_email_verified.sql'])db.exec(fs.readFileSync(path.resolve(__dirname,'../migrations',f),'utf8'));
 db.exec('CREATE TABLE otp_codes (email TEXT PRIMARY KEY, code TEXT NOT NULL, expires_at INTEGER NOT NULL); CREATE TABLE customers (id TEXT PRIMARY KEY, email TEXT, name TEXT, phone TEXT, plan_name TEXT, start_date TEXT, due_date TEXT, status TEXT, vpn_link TEXT, notes TEXT, last_reminder_sent TEXT, created_at TEXT DEFAULT (datetime(\'now\')));');
 db.exec(fs.readFileSync(path.resolve(__dirname,'../migrations/0005_manual_suppliers.sql'),'utf8'));
+db.exec(fs.readFileSync(path.resolve(__dirname,'../migrations/0006_climax_stock.sql'),'utf8'));
 class Statement{
  constructor(sql,values=[]){this.sql=sql;this.values=values}
  bind(...values){return new Statement(this.sql,values)}
@@ -15,7 +16,8 @@ class Statement{
  async all(){return {success:true,results:db.prepare(this.sql).all(...this.values)}}
  async run(){return {success:true,meta:{changes:Number(db.prepare(this.sql).run(...this.values).changes)}}}
 }
-const env={AUTH_SECRET:'isolated-customer-claim-fixture-only-0123456789',ADMIN_API_TOKEN:'fixture-admin-only',RESEND_API_KEY:'fixture-not-a-real-key',DB:{prepare:s=>new Statement(s),batch:async ss=>{db.exec('BEGIN');try{let r=[];for(const s of ss)r.push(await s.run());db.exec('COMMIT');return r}catch(e){db.exec('ROLLBACK');throw e}}}};
+const stockFixtures=Array.from({length:30},(_,i)=>({username:'stock-demo-user-'+(i+1),password:'stock-demo-secret-'+(i+1),plan:'1 month',bought:'2026-12-21',status:'unused'}));
+const env={CLIMAX_STOCK_JSON:JSON.stringify(stockFixtures),AUTH_SECRET:'isolated-customer-claim-fixture-only-0123456789',ADMIN_API_TOKEN:'fixture-admin-only',RESEND_API_KEY:'fixture-not-a-real-key',DB:{prepare:s=>new Statement(s),batch:async ss=>{db.exec('BEGIN');try{let r=[];for(const s of ss)r.push(await s.run());db.exec('COMMIT');return r}catch(e){db.exec('ROLLBACK');throw e}}}};
 buildSync({entryPoints:[path.resolve(__dirname,'../worker/index.ts')],bundle:true,platform:'node',format:'cjs',outfile:path.join(tmp,'worker.cjs')});
 const worker=require(path.join(tmp,'worker.cjs')).default;
 const mail=new Set();global.fetch=async(url,opts)=>{assert.equal(String(url),'https://api.resend.com/emails');let b=JSON.parse(opts.body);mail.add(b.to[0]);return new Response('{}',{status:200})};
@@ -28,6 +30,7 @@ const server=http.createServer(async(req,res)=>{try{
  let u=new URL(req.url,'http://localhost'),route=u.pathname;
  if(route.startsWith('/api/')){
   let body='';for await(const chunk of req)body+=chunk;const headers=new Headers();for(const[k,v]of Object.entries(req.headers))if(typeof v==='string')headers.set(k,v);
+  if(headers.has('origin'))headers.set('origin','https://fixture.invalid');
   const r=await worker.fetch(new Request('https://fixture.invalid'+req.url,{method:req.method,headers,...(body?{body}:{})}),env);
   res.statusCode=r.status;r.headers.forEach((v,k)=>{if(k!=='set-cookie')res.setHeader(k,v)});let cookies=r.headers.getSetCookie();if(cookies.length)res.setHeader('Set-Cookie',cookies);return res.end(await r.text());
  }
@@ -62,9 +65,33 @@ const otp=email=>db.prepare('SELECT code FROM otp_codes WHERE email=?').get(emai
   const record=db.prepare('SELECT id FROM customers WHERE email=?').get(customerC.email);assert(record);
   assert.equal((await api('/api/admin/customers/'+record.id,'PATCH',{name:customerC.name,initial_password:'Different-Password'},{authorization:'Bearer '+env.ADMIN_API_TOKEN})).status,409);
   assert.equal((await api('/api/auth/login','POST',{email:customerC.email,password:'Different-Password'})).status,401);
+  // Existing account password replacement: the clipped modal now has an independently
+  // scrollable body and a fixed header/footer, and the password-only action is explicit.
+  await ap.locator('tr').filter({hasText:customerC.email}).getByRole('button',{name:'Edit'}).click();
+  const dlg=ap.getByRole('dialog');await dlg.waitFor();const bounds=await dlg.evaluate(el=>({outer:el.getBoundingClientRect().height,inner:el.firstElementChild.getBoundingClientRect().height,viewport:innerHeight,header:el.firstElementChild.firstElementChild.getBoundingClientRect().top,footer:el.firstElementChild.lastElementChild.getBoundingClientRect().bottom,scroll:el.querySelector('[data-modal-body]').scrollHeight>el.querySelector('[data-modal-body]').clientHeight}));
+  assert(bounds.header>=0&&bounds.footer<=bounds.viewport&&bounds.inner<=bounds.viewport&&bounds.scroll);
+  const renewed='New-Demo-Password-782';await af.getByLabel('Initial login password (optional)').fill(renewed);
+  await af.getByRole('button',{name:'Save password',exact:true}).click();await af.getByText('This email already has an account. Confirm password replacement or leave it blank.',{exact:true}).waitFor();
+  await af.getByRole('checkbox',{name:/If this email already has an account/}).check();await af.getByRole('button',{name:'Save password',exact:true}).click();await af.getByText('Password saved. The customer can sign in now.',{exact:true}).waitFor();
+  assert.equal((await api('/api/auth/login','POST',{email:customerC.email,password:initial})).status,401);
+  assert.equal((await api('/api/auth/login','POST',{email:customerC.email,password:renewed})).status,200);
+  assert(!mail.has(customerC.email));assert.equal(db.prepare('SELECT vpn_link FROM customers WHERE id=?').get(record.id).vpn_link,customerC.vpn_link);
+  await dlg.getByRole('button',{name:'Close'}).click();
+  console.log('PASS tall admin modal bounded, direct password replacement confirmed and persisted, no email or plan mutation');
+  await ap.goto(origin+'/admin/climax/');await ap.locator('[data-stock-slot="1"]').waitFor();assert.equal(await ap.locator('[data-stock-slot]').count(),30);assert.equal(await ap.getByText(stockFixtures[0].password,{exact:true}).count(),0);
+  await ap.locator('[data-stock-slot="1"]').getByRole('button',{name:'Details'}).click();await ap.getByRole('button',{name:'Inspect unused login'}).click();await ap.getByLabel('Password',{exact:true}).waitFor();assert.equal(await ap.getByLabel('Password',{exact:true}).inputValue(),stockFixtures[0].password);await ap.getByRole('button',{name:'Hide login'}).click();
+  await ap.locator('[data-stock-slot="1"]').getByRole('link',{name:'Assign',exact:true}).click();
+  await ap.getByRole('dialog').waitFor();const cf=ap.locator('#customer-form');await cf.getByLabel('Name',{exact:true}).fill('Climax Demo');await cf.getByLabel('Email',{exact:true}).fill('climax-demo@example.invalid');await cf.getByLabel('Initial login password (optional)').fill('Climax-Portal-Password-1');await cf.getByRole('checkbox',{name:/I confirmed the supplier/}).check();
+  await ap.getByRole('button',{name:'Add Customer',exact:true}).click();await ap.waitForURL(u=>u.pathname.replace(/\/$/, '')==='/admin/climax'&&u.searchParams.has('customer'));const cId=new URL(ap.url()).searchParams.get('customer');
+  await ap.getByRole('button',{name:'Reveal selected login'}).click();assert.equal(await ap.getByLabel('Password',{exact:true}).inputValue(),stockFixtures[0].password);
+  await ap.getByRole('checkbox',{name:/I have delivered/}).check();await ap.getByRole('button',{name:'Mark delivered'}).click();await ap.getByText('Delivered. This slot is locked against reuse.').waitFor();
+  assert.equal(db.prepare('SELECT status FROM customers WHERE id=?').get(cId).status,'Active');
+  const climax=await api('/api/auth/login','POST',{email:'climax-demo@example.invalid',password:'Climax-Portal-Password-1'});assert.equal(climax.status,200);
+  const login=await api('/api/me/climax-login','GET',undefined,{cookie:climax.cookie});assert.equal(login.status,200);assert.equal(login.data.password,stockFixtures[0].password);assert.equal((await api('/api/me/climax-login','GET',undefined,{cookie:signedB.cookie})).status,404);assert(!JSON.stringify(db.prepare('SELECT * FROM climax_stock_assignments').all()).includes(stockFixtures[0].password));
+  console.log('PASS 30-slot inventory, private inspect, one-click new customer reservation, delivery activates matching customer, authenticated credential isolation');
   await admin.close();
   const direct=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block',permissions:['clipboard-read','clipboard-write']});await direct.addInitScript(()=>{localStorage.setItem('stea-locale','en');sessionStorage.setItem('stea-vpn-splash-shown','1')});await direct.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
-  const dp=await direct.newPage();await dp.goto(origin+'/dashboard/');await dp.getByRole('heading',{name:'Customer Login'}).waitFor();assert.equal(new URL(dp.url()).pathname,'/dashboard/');await dp.getByLabel('Email',{exact:true}).fill(customerC.email);await dp.getByLabel('Your password').fill(initial);await dp.getByRole('button',{name:'Sign in',exact:true}).click();await dp.getByRole('heading',{name:'Dashboard',exact:true}).waitFor();await dp.getByText(customerC.name,{exact:true}).waitFor();await dp.getByText(customerC.vpn_link,{exact:true}).waitFor();
+  const dp=await direct.newPage();await dp.goto(origin+'/dashboard/');await dp.getByRole('heading',{name:'Customer Login'}).waitFor();assert.equal(new URL(dp.url()).pathname,'/dashboard/');await dp.getByLabel('Email',{exact:true}).fill(customerC.email);await dp.getByLabel('Your password').fill(renewed);await dp.getByRole('button',{name:'Sign in',exact:true}).click();await dp.getByRole('heading',{name:'Dashboard',exact:true}).waitFor();await dp.getByText(customerC.name,{exact:true}).waitFor();await dp.getByText(customerC.vpn_link,{exact:true}).waitFor();
   assert(!mail.has(customerC.email));assert.equal(await dp.getByText(customerA.vpn_link,{exact:true}).count(),0);await dp.getByRole('button',{name:'Copy VPN access link'}).click();assert.equal(await dp.evaluate(()=>navigator.clipboard.readText()),customerC.vpn_link);await direct.close();
   console.log('PASS real admin add/generate password -> direct customer sign-in -> own plan + link + copy; no email sent');
   const c=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block',permissions:['clipboard-read','clipboard-write']});await c.addInitScript(()=>{localStorage.setItem('stea-locale','en');sessionStorage.setItem('stea-vpn-splash-shown','1')});await c.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());let p=await c.newPage();

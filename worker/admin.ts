@@ -4,7 +4,7 @@ import type { Env, D1PreparedStatement } from './env';
 import { parseCookies, timingSafeEqualStrings } from './auth';
 import { sendReminderEmail } from './email';
 import { validSupplierMethod } from '../lib/vpn-suppliers';
-import { climaxStockHandler } from './climax-stock';
+import { climaxStockHandler,prepareClimaxCustomerReservation } from './climax-stock';
 import { readSupplierOperations } from './supplier-operations';
 import { parseSupplierOffers } from '../lib/admin/supplier-decisions';
 import { readPlanControls, editPlanControl } from './plan-controls';
@@ -335,6 +335,8 @@ async function handleCreateCustomer(request: Request, env: Env): Promise<Respons
   const passwordWrite=await customerPasswordStatements(env,String(fields.email),body);
   if(passwordWrite.error)return json({error:passwordWrite.error},passwordWrite.status);
   const id = crypto.randomUUID();
+  const reservation=await prepareClimaxCustomerReservation(env,id,body,fields);
+  if(reservation.error)return json({error:reservation.error},400);
   const insert = env.DB.prepare(
     `INSERT INTO customers (id, email, name, phone, plan_name, start_date, due_date, status, vpn_link, notes, supplier_id, access_method)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
@@ -353,7 +355,10 @@ async function handleCreateCustomer(request: Request, env: Env): Promise<Respons
       fields.supplier_id ?? null,
       fields.access_method ?? 'link',
     );
-  if(passwordWrite.statements.length)await env.DB.batch([insert,...passwordWrite.statements]);else await insert.run();
+  if(passwordWrite.statements.length||reservation.statement){
+    try{await env.DB.batch([insert,...passwordWrite.statements,...(reservation.statement?[reservation.statement]:[])]);}
+    catch{if(reservation.statement)return json({error:'Account or reference already assigned; refresh inventory'},409);throw Error('Customer could not be saved');}
+  }else await insert.run();
 
   const customer = await env.DB.prepare('SELECT * FROM customers WHERE id = ?')
     .bind(id)
@@ -676,6 +681,18 @@ export async function handleAdminApi(request: Request, env: Env, url: URL): Prom
   }
   if (path === '/api/admin/customers' && method === 'POST') {
     return handleCreateCustomer(request, env);
+  }
+  const initialPasswordMatch=path.match(/^\/api\/admin\/customers\/([^/]+)\/password$/);
+  if(initialPasswordMatch&&method==='POST'){
+    if(request.headers.get('Origin')!==url.origin)return json({error:'Invalid origin.'},403);
+    const body=await readJson(request);
+    if(!body||typeof body.initial_password!=='string'||!body.initial_password.trim())return json({error:'Enter an initial password.'},400);
+    const customer=await env.DB.prepare('SELECT id,email FROM customers WHERE id=?').bind(decodeURIComponent(initialPasswordMatch[1])).first<{id:string;email:string}>();
+    if(!customer)return json({error:'Customer not found.'},404);
+    const write=await customerPasswordStatements(env,customer.email.toLowerCase(),body);
+    if(write.error)return json({error:write.error},write.status);
+    await env.DB.batch(write.statements);
+    return json({ok:true,password_saved:true});
   }
   const customerMatch = path.match(/^\/api\/admin\/customers\/([^/]+)$/);
   if (customerMatch && method === 'PATCH') {
