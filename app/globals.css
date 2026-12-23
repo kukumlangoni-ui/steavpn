@@ -3607,3 +3607,70 @@ html[data-theme="light"] .stea-hero-app-icons {background:transparent;border-rad
 html[data-theme="light"] .stea-hero-location-chip {opacity:1!important}
 
 html[data-theme="light"] [data-stea-install-banner] .relative.overflow-hidden {background:rgba(255,255,255,.98)!important;border-color:#DBD3C9!important;box-shadow:0 12px 30px rgba(55,39,26,.13)!important}
+
+/* Context-aware support and purchase dialog; both themes share the same layout. */
+.stea-contact { color:var(--stea-public-text); background:radial-gradient(ellipse at 15% 0%,rgba(232,138,30,.12),transparent 48%),var(--stea-public-bg); padding:48px 18px 72px; }
+.stea-contact-shell {max-width:1110px;margin:auto}
+.stea-contact-intro{text-align:center;max-width:720px;margin:0 auto 32px}
+.stea-contact-kicker,.stea-checkout-kicker{font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--stea-brand-strong,#E88A1E)}
+.stea-contact-kicker{display:inline-flex;gap:7px;align-items:center;border:1px solid var(--stea-public-border);border-radius:999px;padding:7px 12px;background:var(--stea-public-panel)}
+.stea-contact-intro h1{font-weight:850;font-size:clamp(30px,4.3vw,46px);line-height:1.1;letter-spacing:-.035em;margin:16px 0 10px}
+.stea-contact-intro p,.stea-contact-muted{color:var(--stea-public-text-secondary);line-height:1.65;font-size:14px}
+.stea-contact-back{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;margin-top:12px;color:var(--stea-brand-strong,#E88A1E)}
+.stea-contact-grid{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:18px;align-items:start}
+.stea-contact-panel{border:1px solid var(--stea-public-border);background:var(--stea-public-panel);border-radius:24px;padding:24px;box-shadow:0 16px 50px -35px rgba(0,0,0,.36);min-width:0}
+.stea-contact-panel h2{font-size:23px;font-weight:800;letter-spacing:-.025em;margin-bottom:5px}
+.stea-contact-qr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px}
+.stea-contact-channel{border:1px solid var(--stea-public-border);border-radius:18px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0}
+.stea-contact-channel-title{display:flex;align-items:center;gap:6px;font-weight:800;font-size:14px}
+.stea-contact-channel-title svg{color:#16a34a}
+.stea-contact-qr{background:#fff;border-radius:10px;width:min(100%,190px);padding:4px;aspect-ratio:1}
+.stea-contact-qr img{display:block;width:100%;height:100%;object-fit:contain}
+.stea-contact-channel strong{font-size:12px;overflow-wrap:anywhere;text-align:center;min-height:2.15em;display:grid;place-items:center}
+.stea-contact-channel :is(button,a),.stea-contact-actions :is(button,a){display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--stea-public-border);border-radius:12px;padding:10px 8px;min-height:42px;font-size:12px;font-weight:750;transition:background .18s,border-color .18s;max-width:100%}
+.stea-contact-channel :is(button,a){width:100%}
+.stea-contact-channel :is(button,a):hover,.stea-contact-actions :is(button,a):hover{border-color:#e88a1e}
+.stea-contact-email{margin-top:12px;display:flex;align-items:center;gap:12px;padding:15px;border:1px solid var(--stea-public-border);border-radius:16px}
+.stea-contact-email>svg:first-child{color:#e88a1e;flex-shrink:0}.stea-contact-email>span{flex:1;min-width:0}
+.stea-contact-email small,.stea-contact-plan small{display:block;font-weight:800;letter-spacing:.08em;font-size:10px;color:var(--stea-public-text-muted)}
+.stea-contact-email strong{display:block;font-size:14px;overflow-wrap:anywhere}
+.stea-contact-plan{display:flex;align-items:center;gap:10px;border-radius:15px;border:1px solid rgba(232,138,30,.35);padding:14px;background:rgba(232,138,30,.08);margin:16px 0 12px}
+.stea-contact-plan svg{color:#e88a1e;flex-shrink:0}.stea-contact-plan div{flex:1}.stea-contact-plan strong{font-size:15px}.stea-contact-plan b{font-size:16px}
+.stea-contact-form{margin-top:20px;display:grid;gap:14px}
+.stea-contact-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stea-contact-form label{display:grid;gap:6px;font-weight:650;font-size:13px;min-width:0}
+.stea-contact-form :is(input,textarea){width:100%;min-width:0;border:1px solid var(--stea-public-border);background:var(--stea-public-bg);color:var(--stea-public-text);padding:11px 12px;border-radius:12px;font-size:14px;font-weight:400;line-height:1.5}
+.stea-contact-form textarea{resize:vertical}
+.stea-contact-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.stea-contact-actions a{background:#15803d;color:#fff!important;border-color:#15803d}
+.stea-contact-actions button:last-child{grid-column:1/-1}
+.stea-contact-actions button:disabled{opacity:.5;cursor:not-allowed}
+.stea-contact-status{display:flex;align-items:center;gap:6px;color:var(--stea-public-text-secondary);font-size:12px;min-height:14px}
+.stea-contact-next{display:flex;gap:9px;padding:14px;border-radius:14px;background:var(--stea-public-panel-soft);font-size:13px;line-height:1.6}
+.stea-contact-next svg{color:#e88a1e;flex-shrink:0;margin-top:2px}.stea-contact-next p{color:var(--stea-public-text-secondary);margin-top:3px}
+.stea-checkout-dialog{width:calc(100% - 28px);max-width:455px;max-height:calc(100dvh - 32px);margin:auto;overflow:auto;border:1px solid var(--stea-public-border);border-radius:24px;color:var(--stea-public-text);background:var(--stea-public-panel-strong);box-shadow:0 22px 80px rgba(0,0,0,.35),0 0 32px rgba(232,138,30,.13);padding:0;isolation:isolate}
+.stea-checkout-dialog::backdrop{background:rgba(15,15,20,.63);backdrop-filter:blur(5px)}
+.stea-checkout-inner{padding:24px;position:relative;background:radial-gradient(ellipse at 10% 0%,rgba(232,138,30,.13),transparent 42%)}
+.stea-checkout-dialog[open]{animation:stea-dialog-in .25s ease-out,stea-dialog-glow 3.2s ease-in-out infinite alternate}
+@keyframes stea-dialog-in{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes stea-dialog-glow{to{box-shadow:0 22px 80px rgba(0,0,0,.35),0 0 40px rgba(232,138,30,.30)}}
+.stea-checkout-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px}
+.stea-checkout-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:16px;background:rgba(232,138,30,.12);color:#e88a1e;border:1px solid rgba(232,138,30,.32)}
+.stea-checkout-close{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1px solid var(--stea-public-border);color:var(--stea-public-text)}
+.stea-checkout-inner h2{font-size:25px;font-weight:850;letter-spacing:-.025em;line-height:1.2;margin-top:6px}
+.stea-checkout-price{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px 12px;margin:13px 0;padding:12px 0;border-bottom:1px solid var(--stea-public-border)}
+.stea-checkout-price strong{font-size:34px;font-weight:850;letter-spacing:-.05em}.stea-checkout-price span,.stea-checkout-description,.stea-checkout-footnote{color:var(--stea-public-text-secondary);line-height:1.55;font-size:13px}
+.stea-checkout-choices{display:grid;gap:9px;margin-top:18px}
+.stea-checkout-action{display:flex;align-items:center;gap:10px;width:100%;border-radius:13px;padding:13px 14px;font-size:14px;font-weight:750;min-height:48px;border:1px solid transparent;text-align:left}
+.stea-checkout-action span{flex:1}.stea-checkout-action svg{flex-shrink:0}
+.stea-checkout-card{background:#e88a1e;color:#20150a!important}.stea-checkout-direct{background:#15803d;color:#fff!important}.stea-checkout-secondary{background:var(--stea-public-panel-soft);color:var(--stea-public-text);border-color:var(--stea-public-border)}
+.stea-checkout-action:hover{filter:brightness(1.07)}.stea-checkout-action:disabled{opacity:.5}
+.stea-checkout-footnote{font-size:11px;margin:6px 1px 4px}.stea-checkout-back{font-size:13px;font-weight:650;color:var(--stea-public-text-secondary);margin-top:14px}
+@media(max-width:800px){.stea-contact-grid{grid-template-columns:1fr}.stea-contact-message{order:-1}.stea-contact{padding-top:28px}.stea-contact-panel{padding:18px}}
+@media(max-width:390px){.stea-contact-qr-grid{gap:7px}.stea-contact-channel{padding:8px}.stea-contact-fields{grid-template-columns:1fr}.stea-checkout-inner{padding:18px}}
+@media(prefers-reduced-motion:reduce){.stea-checkout-dialog[open]{animation:none}.stea-contact-channel :is(button,a),.stea-contact-actions :is(button,a){transition:none}}
+html[data-theme="light"] .stea-checkout-direct,
+html[data-theme="light"] .stea-contact-actions a{color:#fff!important}
+.stea-contact-scan-link{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:var(--stea-brand-strong);font-weight:700}
+#contact-codes{scroll-margin-top:86px}
+.stea-contact-intro h1,.stea-contact-panel h2,.stea-checkout-inner h2{color:var(--stea-public-text)!important}

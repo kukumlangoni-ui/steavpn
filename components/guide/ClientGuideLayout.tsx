@@ -61,7 +61,7 @@ function LinkedText({ text }: { text: string }) {
 export default function ClientGuideLayout({ data }: { data: ClientGuideData }) {
   const { locale } = useTranslation();
   const contacts = [
-    { icon: Mail, label: locale === 'zh-CN' ? '邮箱' : 'Email', value: 'ixaiahhanx@gmail.com', href: 'mailto:ixaiahhanx@gmail.com' },
+    { icon: Mail, label: locale === 'zh-CN' ? '邮箱' : 'Email', value: 'kukumlangoni@gmail.com', href: 'mailto:kukumlangoni@gmail.com' },
     { icon: MessageCircle, label: 'WeChat', value: 'ixaiah-iBoY' },
     { icon: Phone, label: 'WhatsApp', value: '+86 197 1585 2043', href: 'https://wa.me/8619715852043' },
   ];
