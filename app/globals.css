@@ -3704,3 +3704,108 @@ html[data-theme="light"] .stea-plan-brand-icon svg[aria-label="TikTok"]{filter:u
 .stea-plan-ad-note svg{color:var(--stea-brand-strong);flex-shrink:0;margin-top:1px}
 .stea-plan-ad-note strong{font-size:11px;font-weight:750;color:var(--stea-public-text)}
 @media(prefers-reduced-motion:reduce){.stea-premium-plan,.stea-plan-client{transition:none}}
+
+/* Golden shop finish. Keep the active white/dark palette, pricing and
+   interactive controls intact. The rim is decorative and never intercepts taps. */
+.stea-shop-page {
+  --shop-gold-line: rgba(240, 165, 65, .54);
+  --shop-gold-bright: #ffcf7b;
+  --shop-gold-shadow: rgba(228, 137, 37, .19);
+  --shop-gold-soft: rgba(232, 138, 30, .10);
+}
+html[data-theme="light"] .stea-shop-page {
+  --shop-gold-line: rgba(173, 109, 33, .42);
+  --shop-gold-bright: #d79137;
+  --shop-gold-shadow: rgba(168, 101, 25, .13);
+  --shop-gold-soft: rgba(232, 138, 30, .055);
+}
+.stea-shop-page .stea-premium-plan {
+  box-shadow: 0 12px 34px -23px var(--shop-gold-shadow), 0 3px 12px -9px rgba(0,0,0,.15);
+  transition: box-shadow .28s ease, border-color .28s ease;
+}
+.stea-shop-page .stea-premium-plan::before {
+  content: "";
+  position: absolute; inset: -1px; z-index: 1;
+  border-radius: inherit; padding: 1px;
+  background: linear-gradient(125deg,var(--shop-gold-bright) 0%,var(--shop-gold-line) 28%,transparent 51%,var(--shop-gold-line) 74%,var(--shop-gold-bright) 100%);
+  background-size: 180% 180%;
+  background-position: 35% 50%;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: .85;
+  transition: opacity .25s ease,background-position .7s ease;
+}
+.stea-shop-page .stea-premium-plan[data-status="coming-soon"]::before { opacity: .25; }
+.stea-shop-page .stea-premium-plan[data-status="inquiry"]::before { opacity: .58; }
+.stea-shop-page .stea-premium-plan:focus-within,
+.stea-shop-page .stea-premium-plan:hover {
+  box-shadow: 0 16px 38px -16px var(--shop-gold-shadow),0 0 17px -7px var(--shop-gold-line);
+}
+.stea-shop-page .stea-premium-plan:focus-within::before,
+.stea-shop-page .stea-premium-plan:hover::before {
+  opacity: 1; background-position: 100% 50%;
+}
+.stea-shop-page .stea-premium-plan > div:first-child > span:first-child {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12),0 4px 15px -9px var(--shop-gold-line);
+}
+.stea-shop-page .stea-shop-filters {
+  box-shadow: 0 8px 24px -20px var(--shop-gold-line);
+}
+.stea-shop-page :is(button,a,select):not(:disabled) {
+  transition: box-shadow .22s ease, border-color .22s ease, color .22s ease, background-color .22s ease;
+}
+.stea-shop-page .stea-plan-client {
+  transition: border-color .22s ease,box-shadow .22s ease,background-color .22s ease;
+}
+.stea-shop-page .stea-plan-client:hover,
+.stea-shop-page .stea-plan-client:focus-visible {
+  border-color: var(--shop-gold-bright);
+  box-shadow: 0 3px 12px -5px var(--shop-gold-shadow);
+}
+.stea-shop-page .stea-plan-client :is(.stea-plan-client-icon,.stea-plan-client-arrow) {
+  transition: transform .22s ease;
+}
+@media (hover:hover) and (pointer:fine) {
+  .stea-shop-page .stea-plan-client:hover .stea-plan-client-icon {transform: translateY(-2px);}
+  .stea-shop-page .stea-plan-client:hover .stea-plan-client-arrow {transform: translate(1px,-1px);}
+}
+.stea-shop-page .stea-shop-primary:not(:disabled) {
+  background-image: linear-gradient(115deg,#ffc46e 0%,#f7a13e 45%,#ee8d2b 100%);
+  color: #24170d !important;
+  box-shadow: 0 5px 15px -6px rgba(197,108,23,.52),inset 0 1px 0 rgba(255,255,255,.38);
+  min-height:44px;
+  transition: filter .22s ease,box-shadow .22s ease,transform .15s ease;
+}
+.stea-shop-page .stea-shop-primary:not(:disabled):hover {
+  filter: brightness(1.055);
+  box-shadow: 0 7px 20px -5px rgba(197,108,23,.50),inset 0 1px 0 rgba(255,255,255,.4);
+}
+.stea-shop-page .stea-shop-primary:not(:disabled):active { transform: scale(.985); }
+.stea-shop-page :is(a,button,select):focus-visible {
+  outline: 2px solid var(--shop-gold-bright);
+  outline-offset: 3px;
+}
+@media(prefers-reduced-motion:no-preference) {
+  html:has(.stea-shop-page) {scroll-behavior:smooth;}
+  @supports (animation-timeline:view()) {
+    .stea-shop-page .stea-premium-plan {
+      animation: stea-shop-card-arrive .35s linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 24%;
+    }
+    @keyframes stea-shop-card-arrive {
+      from { transform: translateY(9px); opacity: .88; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  html:has(.stea-shop-page) {scroll-behavior:auto;}
+  .stea-shop-page .stea-premium-plan::before,
+  .stea-shop-page :is(.stea-premium-plan,.stea-plan-client,.stea-plan-client-icon,.stea-plan-client-arrow,button,a,select) {
+    transition:none !important; animation:none !important;
+  }
+}
