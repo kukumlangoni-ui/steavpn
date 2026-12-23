@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { localizeGuideText } from '@/lib/i18n/guideChinese';
 import { useTranslation } from '@/lib/i18n/I18nProvider';
+import GuideVideo from './GuideVideo';
 
 export interface ClientGuideStep {
   title: string;
@@ -172,6 +173,8 @@ export default function ClientGuideLayout({ data }: { data: ClientGuideData }) {
               <span className="ml-1 text-[11.5px] opacity-70">({data.downloadLabel})</span>
             </a>
           </motion.div>
+
+          <GuideVideo client={data.slug} app={data.appName}/>
 
           <div className="mb-6 md:mb-8">
             <h2 className="mb-4 text-[18px] font-bold tracking-tight text-white md:text-[20px]">

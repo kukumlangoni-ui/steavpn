@@ -5,7 +5,8 @@ import { useTranslation } from '@/lib/i18n/I18nProvider';
 
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { ArrowRight, ShieldCheck } from 'lucide-react';
+import { ArrowRight, ShieldCheck, Video, ExternalLink } from 'lucide-react';
+import { TUTORIAL_CHANNEL } from '@/lib/guide-videos';
 
 const devices = [
   {
@@ -72,6 +73,7 @@ export default function GuidePage() {
             <p className="mx-auto mt-3 max-w-2xl text-[15px] leading-relaxed text-white/70 md:text-[17px]">
               {localizeGuideText('Pick your device. Follow a few short steps.', locale)}
             </p>
+            <a href={TUTORIAL_CHANNEL} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-2 rounded-xl border border-orange-400/30 px-4 py-2 text-sm font-semibold text-orange-300"><Video size={17}/>{locale==='zh-CN'?'更多 YouTube 视频教程':'More tutorials on YouTube'}<ExternalLink size={14}/></a>
           </motion.div>
 
           <div className="grid gap-3.5 sm:grid-cols-2 md:gap-4 lg:grid-cols-5">

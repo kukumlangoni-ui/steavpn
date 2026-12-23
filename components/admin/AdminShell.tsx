@@ -17,6 +17,7 @@ import {
   CreditCard,
   KeyRound,
   Users,
+  Video,
 } from 'lucide-react';
 import { CardsSkeleton, TableSkeleton } from '@/components/admin/ui';
 import { clearAdminCache } from '@/lib/admin/cache';
@@ -36,6 +37,7 @@ const NAV = [
   { href: '/admin/suppliers/', label: 'Suppliers', icon: Network },
   { href: '/admin/climax/', label: 'Climax stock', icon: KeyRound },
   { href: '/admin/reminders/', label: 'Reminders', icon: Bell },
+  { href: '/admin/guides/', label: 'Guide videos', icon: Video },
   { href: '/admin/settings/', label: 'Settings', icon: Settings },
 ];
 

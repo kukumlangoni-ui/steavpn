@@ -26,9 +26,20 @@ export interface AssetsFetcher {
   fetch(input: Request | string): Promise<Response>;
 }
 
+export interface GuideObjectMeta {
+  size:number; etag:string; httpEtag:string; uploaded:Date;
+}
+export interface GuideMediaBucket {
+  head(key:string):Promise<GuideObjectMeta|null>;
+  get(key:string,options?:{range?:{offset:number;length:number}}):Promise<(GuideObjectMeta & {body:ReadableStream<Uint8Array>})|null>;
+  put(key:string,value:ArrayBuffer,options:{httpMetadata:{contentType:string;cacheControl:string}}):Promise<GuideObjectMeta|null>;
+  delete(key:string):Promise<void>;
+}
+
 export interface Env {
   DB: D1DatabaseLike;
   ASSETS: AssetsFetcher;
+  GUIDE_MEDIA?: GuideMediaBucket;
   AUTH_SECRET: string;
   DODO_PAYMENTS_API_KEY?: string;
   DODO_PAYMENTS_ENVIRONMENT?: string;

@@ -3809,3 +3809,5 @@ html[data-theme="light"] .stea-shop-page {
     transition:none !important; animation:none !important;
   }
 }
+
+.stea-guide-video-play{background:radial-gradient(ellipse at center,rgba(232,138,30,.17),transparent 74%),var(--stea-public-panel-soft);transition:box-shadow .25s ease}.stea-guide-video-play:hover{box-shadow:0 0 26px -12px #e88a1e}.stea-guide-video-play:focus-visible{outline:2px solid #e88a1e;outline-offset:3px}@media(prefers-reduced-motion:reduce){.stea-guide-video-play{transition:none}}
