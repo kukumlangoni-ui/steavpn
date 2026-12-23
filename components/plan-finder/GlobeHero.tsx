@@ -144,7 +144,7 @@ export default function PremiumGlobeHero() {
             </a>
 
             <Link
-              href="/pricing/"
+              href="/pricing/?browse=1"
               className="inline-flex min-h-11 items-center justify-center rounded-xl border border-white/15 bg-white/[0.045] px-4 py-2.5 text-sm font-bold text-white transition hover:border-white/28 hover:bg-white/[0.08] sm:min-h-12 sm:px-6 sm:py-3"
             >
               {t.hero.ctaViewPlansPlain}

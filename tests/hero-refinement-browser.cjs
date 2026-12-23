@@ -28,7 +28,7 @@ const server=http.createServer((req,res)=>{
   });
   await p.waitForFunction(()=>[...document.querySelectorAll('#home img')].every(e=>e.complete&&e.naturalWidth>0));
   let data=await inspect();assert.equal(data.overflow,false);assert(data.globeLoaded&&data.appsLoaded&&data.finder&&data.globe.width>100);
-  assert.equal(await p.locator('img[src="/social-optimized.png"]').count(),2,'original app logos in hero and below finder');
+  assert.equal(await p.locator('img[src="/social-optimized.png"]').count(),1,'original app logos appear only in hero');
   assert.match(await p.locator('#home img.stea-hero-app-icons').evaluate(el=>getComputedStyle(el).filter),/stea-light-logo-ink/);
   if(width>=1024)assert(data.h.right<=data.globe.x+12,'hero copy must not cross into the globe');
   else assert(data.h.bottom<data.globe.y,'mobile copy must precede globe');
