@@ -23,8 +23,7 @@ export const SECTIONS: SectionMeta[] = [
   {
     id: 'websites',
     label: 'Websites',
-    href: 'https://sites.stea.africa/',
-    external: true,
+    href: '/websites',
   },
   { id: 'servers', label: 'Servers', href: '/servers' },
   { id: 'pricing', label: 'Pricing', href: '/pricing' },

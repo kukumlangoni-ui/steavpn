@@ -19,7 +19,7 @@ export default function SiteChrome({ children }: { children: React.ReactNode }) 
   // Customer portal (/dashboard): mount the universal Header here (single
   // source of truth for auth state) but no public Footer / PageTransition.
   // The portal pages and CustomerPortalShell must NOT mount their own Header.
-  if (isCustomerPortal) {
+  if (isCustomerPortal || pathname.replace(/\/$/, '') === '/websites') {
     return (
       <>
         <Header />

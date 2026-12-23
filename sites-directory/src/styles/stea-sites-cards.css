@@ -1,0 +1,513 @@
+/* ==========================================================================
+   STEA Websites — canonical card + icon styles
+   --------------------------------------------------------------------------
+   One definition for the website card used by the Websites hub and After Dark.
+   Card dimensions are fixed so an arriving icon, a long name, a long domain or
+   a slow image can never resize a card or move the grid.
+
+   Layout rules that keep the grid honest:
+     • grid columns always use minmax(0, 1fr)  → no track grows past its share
+     • grid-auto-rows: 1fr                     → every row matches
+     • .stea-website-compact-card              → min-width: 0 + overflow: hidden
+   ========================================================================== */
+
+/* ── Card grid ─────────────────────────────────────────────────────────── */
+.sites-category-section-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 12px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+@media (max-width: 1400px) {
+  .sites-category-section-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+@media (max-width: 1100px) {
+  .sites-category-section-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 820px) {
+  .sites-category-section-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+}
+@media (max-width: 560px) {
+  .sites-category-section-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+}
+
+/* ── Card shell ────────────────────────────────────────────────────────── */
+.stea-website-compact-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: stretch;
+  text-align: left;
+  background: #0D101A;
+  background: linear-gradient(180deg, #111422 0%, #0C0E18 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 10px 12px;
+  min-height: 112px;
+  height: 100%;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  cursor: pointer;
+  position: relative;
+  outline: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
+              background 200ms cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 450ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ── Scroll reveal states ──────────────────────────────────────────────── */
+.stea-website-compact-card.is-hidden-before-reveal {
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+}
+.stea-website-compact-card.is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .stea-website-compact-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--gold-soft, rgba(245, 166, 35, 0.25));
+    background: #141829;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  }
+}
+
+/* Mobile / touch press feedback — immediate and subtle. */
+.stea-website-compact-card:active {
+  transform: scale(0.98);
+  transition-duration: 90ms;
+}
+
+.stea-website-compact-card:focus-visible {
+  border-color: #F5A623;
+  box-shadow: 0 0 0 3px rgba(245, 166, 35, 0.25);
+}
+
+/* ── Rows ──────────────────────────────────────────────────────────────── */
+.stea-card-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-width: 0;
+  min-height: 18px;
+  gap: 6px;
+}
+
+.stea-card-trusted-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #C4B5FD;
+  background: rgba(139, 92, 246, 0.22);
+  border: 1px solid rgba(139, 92, 246, 0.38);
+  padding: 2px 7px;
+  border-radius: 9999px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.stea-card-badge-free {
+  color: #6EE7B7 !important;
+  background: rgba(16, 185, 129, 0.20) !important;
+  border: 1px solid rgba(16, 185, 129, 0.38) !important;
+}
+
+.stea-card-badge-spacer {
+  width: 1px;
+  height: 1px;
+  visibility: hidden;
+}
+
+.stea-card-star-btn {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 3px;
+  border-radius: 6px;
+  color: rgba(255, 255, 255, 0.32);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 140ms ease, transform 140ms ease, opacity 140ms ease;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+.stea-card-star-btn:hover { color: #F5A623; transform: scale(1.15); }
+.stea-card-star-btn:active { transform: scale(0.92); }
+.stea-card-star-btn.is-favorite { color: #F5A623; }
+
+.stea-card-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  overflow: hidden;
+}
+
+.stea-card-brand-display {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.stea-card-icon-wrap {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Titles get a fixed two-line box: a one-line name and a two-line name occupy
+   exactly the same space, so the card footprint never changes. */
+.stea-card-title {
+  font-family: 'Bricolage Grotesque', 'Instrument Sans', system-ui, sans-serif;
+  font-size: 13.5px;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  color: #FFFFFF;
+  margin: 0;
+  line-height: 1.25;
+  height: 2.5em;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+}
+
+.stea-card-bottom-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4.5px;
+  width: 100%;
+  min-width: 0;
+  margin-top: auto;
+  padding-top: 2px;
+}
+
+.stea-card-arrow-icon {
+  font-size: 11px;
+  line-height: 1;
+  color: #8B949E;
+  opacity: 0.75;
+  flex-shrink: 0;
+  transition: opacity 140ms ease, transform 140ms ease, color 140ms ease;
+}
+
+.stea-card-domain-text {
+  font-family: 'Instrument Sans', system-ui, -apple-system, sans-serif;
+  font-size: 11px;
+  font-weight: 550;
+  color: #8B949E;
+  max-width: 100%;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 140ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .stea-website-compact-card:hover .stea-card-domain-text { color: #CBD5E1; }
+  .stea-website-compact-card:hover .stea-card-arrow-icon { color: #F5A623; opacity: 1; transform: translate(1px, -1px); }
+  .stea-website-compact-card:hover .stea-card-icon-wrap { transform: scale(1.05); }
+}
+
+.stea-card-icon-wrap { transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1); }
+
+/* ── Stacked variant (After Dark: icon above name) ─────────────────────── */
+.stea-website-compact-card.stea-card--stacked .stea-card-brand-display {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.stea-website-compact-card.stea-card--stacked .stea-card-center {
+  padding: 6px 0;
+}
+
+.stea-website-compact-card.stea-card--stacked .stea-card-title {
+  text-align: center;
+  font-family: 'Instrument Sans', system-ui, -apple-system, sans-serif;
+}
+
+@media (max-width: 600px) {
+  .stea-website-compact-card {
+    padding: 8px 10px;
+    min-height: 108px;
+    border-radius: 14px;
+  }
+  .stea-card-title { font-size: 12.5px; }
+  .stea-website-compact-card.stea-card--stacked { min-height: 122px; }
+}
+
+/* ── Grid entrance (first screen only, subtle stagger) ─────────────────── */
+@keyframes steaCardEnter {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.sites-category-section-grid > .stea-website-compact-card:nth-child(-n+12) {
+  animation: steaCardEnter 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.sites-category-section-grid > .stea-website-compact-card:nth-child(1) { animation-delay: 0ms; }
+.sites-category-section-grid > .stea-website-compact-card:nth-child(2) { animation-delay: 18ms; }
+.sites-category-section-grid > .stea-website-compact-card:nth-child(3) { animation-delay: 36ms; }
+.sites-category-section-grid > .stea-website-compact-card:nth-child(4) { animation-delay: 54ms; }
+.sites-category-section-grid > .stea-website-compact-card:nth-child(5) { animation-delay: 72ms; }
+.sites-category-section-grid > .stea-website-compact-card:nth-child(6) { animation-delay: 90ms; }
+.sites-category-section-grid > .stea-website-compact-card:nth-child(7) { animation-delay: 108ms; }
+.sites-category-section-grid > .stea-website-compact-card:nth-child(8) { animation-delay: 126ms; }
+.sites-category-section-grid > .stea-website-compact-card:nth-child(9) { animation-delay: 144ms; }
+.sites-category-section-grid > .stea-website-compact-card:nth-child(10) { animation-delay: 162ms; }
+.sites-category-section-grid > .stea-website-compact-card:nth-child(11) { animation-delay: 180ms; }
+.sites-category-section-grid > .stea-website-compact-card:nth-child(12) { animation-delay: 198ms; }
+
+/* ── Icon shell: fixed size, premium placeholder, no layout shift ──────── */
+.stea-icon-shell {
+  position: relative;
+  overflow: hidden;
+}
+
+.stea-icon-img {
+  position: relative;
+  z-index: 2;
+  /* Paint as soon as the bytes arrive. The shell's brand glyph sits underneath,
+     so we never gate visibility on a React state flip (a cached favicon could
+     load before the handler attached and stay invisible forever). */
+  opacity: 1;
+  transform: none;
+  transition: opacity 160ms ease-out, transform 160ms ease-out;
+}
+
+.stea-icon-img.is-loaded {
+  opacity: 1;
+  transform: none;
+}
+
+.stea-icon-shimmer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  background-image: linear-gradient(
+    100deg,
+    rgba(255, 255, 255, 0.02) 20%,
+    rgba(255, 255, 255, 0.08) 42%,
+    rgba(255, 255, 255, 0.02) 64%
+  );
+  background-size: 220% 100%;
+  animation: steaIconShimmer 1500ms linear infinite;
+  pointer-events: none;
+}
+
+@keyframes steaIconShimmer {
+  from { background-position: 140% 0; }
+  to   { background-position: -60% 0; }
+}
+
+.stea-icon-letter {
+  font-weight: 900;
+  font-family: 'Bricolage Grotesque', 'Instrument Sans', system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  position: relative;
+  z-index: 1;
+}
+
+.stea-icon-base {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── Skeleton shimmer card ─────────────────────────────────────────────── */
+.stea-website-card-skeleton {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: linear-gradient(180deg, #111422 0%, #0C0E18 100%);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 16px;
+  padding: 10px 12px;
+  min-height: 112px;
+  height: 100%;
+  width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  position: relative;
+  opacity: 0;
+  animation: steaSkelFadeIn 300ms ease-out forwards;
+}
+
+@keyframes steaSkelFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.stea-website-card-skeleton::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.05) 40%,
+    rgba(255, 255, 255, 0.08) 50%,
+    rgba(255, 255, 255, 0.05) 60%,
+    transparent 80%
+  );
+  background-size: 200% 100%;
+  animation: steaSkelShimmer 1.4s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+
+@keyframes steaSkelShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.stea-skel-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 18px;
+  gap: 6px;
+  position: relative;
+  z-index: 2;
+}
+
+.stea-skel-badge {
+  width: 36px;
+  height: 14px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.stea-skel-star {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.05);
+  margin-left: auto;
+}
+
+.stea-skel-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  width: 100%;
+  gap: 8px;
+  position: relative;
+  z-index: 2;
+}
+
+.stea-skel-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.06);
+  flex-shrink: 0;
+}
+
+.stea-skel-title-wrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.stea-skel-title-line {
+  height: 10px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.stea-skel-bottom-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 2px;
+  position: relative;
+  z-index: 2;
+}
+
+.stea-skel-domain-line {
+  height: 9px;
+  width: 50%;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+@media (max-width: 600px) {
+  .stea-website-card-skeleton {
+    padding: 8px 10px;
+    min-height: 108px;
+    border-radius: 14px;
+  }
+}
+
+/* ── Respect reduced-motion ────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .stea-website-compact-card,
+  .stea-card-icon-wrap,
+  .stea-card-star-btn,
+  .stea-card-arrow-icon,
+  .stea-card-domain-text,
+  .stea-icon-img {
+    transition: none !important;
+  }
+  .stea-website-compact-card:hover,
+  .stea-website-compact-card:active {
+    transform: none;
+  }
+  .sites-category-section-grid > .stea-website-compact-card,
+  .stea-icon-shimmer,
+  .stea-website-card-skeleton::before,
+  .stea-website-card-skeleton {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+}
+
+/* Card app icon: the logo is the icon — softer shadow on the light canvas */
+html.light-mode .stea-card-app-icon {
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.16) !important;
+}

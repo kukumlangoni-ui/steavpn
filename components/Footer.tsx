@@ -10,9 +10,9 @@ const ecosystemApps = [
     href: 'https://steacode.com',
   },
   {
-    name: 'STEA Sites',
+    name: 'Websites',
     icon: '/stea-apps/stea-sites.png',
-    href: 'https://sites.stea.africa',
+    href: '/websites',
   },
 ];
 
@@ -35,7 +35,7 @@ export default function Footer() {
               <a
                 key={app.name}
                 href={app.href}
-                target="_blank"
+                target={app.href.startsWith('/') ? undefined : '_blank'}
                 rel="noopener noreferrer"
                 className="group flex min-h-[46px] min-w-0 items-center gap-2 rounded-xl border border-white/[0.08] bg-white/[0.035] px-2.5 py-2 text-white/68 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#E88A1E]/30 hover:bg-white/[0.06] hover:text-white sm:min-w-[148px]"
               >
@@ -56,7 +56,7 @@ export default function Footer() {
                   aria-hidden="true"
                   className="text-[10px] text-white/25 transition group-hover:text-[#E88A1E]"
                 >
-                  ↗
+                  {app.href.startsWith('/') ? '→' : '↗'}
                 </span>
               </a>
             ))}

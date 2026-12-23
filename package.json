@@ -4,6 +4,8 @@
   "version": "1.0.0",
   "scripts": {
     "dev": "next dev",
+    "build:sites": "npm ci --prefix sites-directory --include=dev && npm run build --prefix sites-directory",
+    "prebuild": "npm run build:sites",
     "build": "next build && node scripts/build-offline-sw.js",
     "start": "next start",
     "lint": "eslint --max-warnings 0 \"app/**/*.{ts,tsx}\" \"components/**/*.{ts,tsx}\" \"lib/**/*.{ts,tsx}\" \"services/master-api/**/*.js\" \"scripts/**/*.js\"",
