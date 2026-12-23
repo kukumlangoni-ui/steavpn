@@ -272,6 +272,24 @@ function walk(directory) {
 const files =
   walk(OUT);
 
+// Place the existing root-layout script before any resource tags in static
+// export HTML, so even an early initial JS/CSS failure is captured. The
+// exported script element remains React-owned; just its parse order changes.
+// Use the actual Next build ID as the session retry namespace.
+const buildId = fs.readFileSync(path.join(ROOT,'.next','BUILD_ID'),'utf8').trim();
+if (!/^[A-Za-z0-9_-]{1,128}$/.test(buildId)) throw new Error('Invalid static build ID');
+for (const absolute of files) {
+  if (!absolute.endsWith('.html')) continue;
+  const html=fs.readFileSync(absolute,'utf8');
+  const match=html.match(/<script id="stea-chunk-recovery"[^>]*>[\s\S]*?<\/script>/);
+  if (!match) continue; // e.g. embedded, separately-built Websites directory
+  const original=match[0];
+  const installed=original.replace(/<script[^>]*>/, tag=>tag.replace(/ data-build="[^"]*"/,'').replace(/>$/, ' data-build="'+buildId+'">'));
+  const next=html.replace(original,'').replace('<head>','<head>'+installed);
+  if(next!==html)fs.writeFileSync(absolute,next);
+}
+
+
 const urls = [];
 
 let totalBytes = 0;

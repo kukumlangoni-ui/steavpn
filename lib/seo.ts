@@ -84,6 +84,7 @@ export function basePublicMeta(opts: {
       type: (opts.ogType ?? 'website') as 'website' | 'article',
       url,
       siteName: SITE_NAME,
+      locale: 'en_US',
       title: opts.ogTitle ?? title,
       description: opts.ogDescription ?? description,
       images: ogImage(opts.image),

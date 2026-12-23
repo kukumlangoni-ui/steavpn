@@ -65,7 +65,7 @@ export default function PremiumGlobeHero() {
     >
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0"
+        className="stea-globe-atmosphere pointer-events-none absolute inset-0"
         style={{
           background:
             'radial-gradient(760px 520px at 72% 46%, rgba(232,138,30,0.16), transparent 64%), radial-gradient(580px 420px at 10% 12%, rgba(239,68,68,0.09), transparent 62%), linear-gradient(180deg, #070916 0%, #050713 56%, #070914 100%)',
@@ -80,7 +80,7 @@ export default function PremiumGlobeHero() {
           so it visually bleeds into the right/bottom, never INTO text. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 z-[5] hidden lg:block"
+        className="stea-globe-mask pointer-events-none absolute inset-0 z-[5] hidden lg:block"
         style={{
           background:
             'linear-gradient(100deg, #050713 0%, #050713 28%, rgba(5,7,19,0.72) 50%, rgba(5,7,19,0.28) 72%, rgba(5,7,19,0.05) 100%)',
@@ -178,7 +178,7 @@ export default function PremiumGlobeHero() {
                     x: isActive ? 0 : -4,
                   }}
                   transition={{ duration: reducedMotion ? 0 : 0.35 }}
-                  className={`flex min-w-0 items-center gap-1.5 rounded-lg border-l px-2 py-1.5 text-[11px] font-semibold min-[375px]:gap-2 min-[375px]:px-2.5 min-[375px]:text-xs sm:rounded-none sm:px-3 sm:py-2 sm:text-sm ${
+                  className={`stea-hero-location-chip flex min-w-0 items-center gap-1.5 rounded-lg border-l px-2 py-1.5 text-[11px] font-semibold min-[375px]:gap-2 min-[375px]:px-2.5 min-[375px]:text-xs sm:rounded-none sm:px-3 sm:py-2 sm:text-sm ${
                     isActive
                       ? 'border-stea-primary bg-white/[0.055] text-white sm:bg-transparent'
                       : 'border-white/10 text-white/55'
@@ -232,7 +232,7 @@ export default function PremiumGlobeHero() {
             fetchPriority="high"
             decoding="async"
             aria-hidden="true"
-            className="pointer-events-none select-none mt-0 h-auto w-[min(92vw,360px)] object-contain sm:mt-3 sm:w-[520px] sm:max-w-[520px] lg:mt-4 lg:w-[560px] lg:max-w-[600px] xl:w-[600px]"
+            className="stea-hero-app-icons pointer-events-none select-none mt-0 h-auto w-[min(92vw,360px)] object-contain sm:mt-3 sm:w-[520px] sm:max-w-[520px] lg:mt-4 lg:w-[560px] lg:max-w-[600px] xl:w-[600px]"
           />
           <p className="mt-2 max-w-[340px] text-center text-[10px] leading-4 text-white/60 sm:max-w-[450px]">{locale==='zh-CN'?'图标仅为应用示例，不代表合作关系或保证访问。':'App icons are illustrative; no affiliation or access guarantee.'}</p>
         </div>

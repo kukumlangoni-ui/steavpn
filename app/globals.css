@@ -3532,3 +3532,78 @@ select optgroup {
 select option:disabled {
   color: #667085 !important;
 }
+
+/* Explicit, warm paper light theme. Existing dark rules are never changed.
+ * scripts/theme-palette.cjs scopes the historical color utilities at build
+ * time; these exceptions express new UI intent and artwork boundaries.
+ */
+html[data-theme="light"] {
+  --stea-bg-primary:#F8F6F2;
+  --stea-bg-secondary:#F0EBE4;
+  --stea-bg-white:#FFFFFF;
+  --stea-surface:#F8F6F2;
+  --stea-surface-elevated:#FFFFFF;
+  --stea-surface-sunken:#F0EBE4;
+  --stea-text-primary:#231E1B;
+  --stea-ink:#231E1B;
+  --stea-text:#231E1B;
+  --stea-text-secondary:#4F453F;
+  --stea-text-light:#6D6055;
+  --stea-text-muted:#6D6055;
+  --stea-border:#DBD3C9;
+  --stea-border-subtle:#E6E0D8;
+  --stea-brand-strong:#A14C0A;
+  --stea-public-bg:#F8F6F2;
+  --stea-public-bg-2:#F0EBE4;
+  --stea-public-panel:#FFFFFF;
+  --stea-public-panel-strong:#FFFFFF;
+  --stea-public-panel-soft:#F0EBE4;
+  --stea-public-border:#DBD3C9;
+  --stea-public-border-soft:#E6E0D8;
+  --stea-public-text:#231E1B;
+  --stea-public-text-secondary:#4F453F;
+  --stea-public-text-muted:#6D6055;
+  color-scheme:light;
+  background:#F8F6F2;
+}
+html[data-theme="light"] body { background:#F8F6F2; color:#231E1B; }
+html[data-theme="light"] .stea-theme-icon-dark,
+html[data-theme="dark"] .stea-theme-icon-light {display:none}
+html[data-theme="light"] .stea-theme-icon-light,
+html[data-theme="dark"] .stea-theme-icon-dark {display:block}
+html[data-theme="light"] .stea-globe-atmosphere {
+  background:radial-gradient(760px 520px at 80% 50%,rgba(232,138,30,.18),transparent 69%),radial-gradient(580px 420px at 10% 12%,rgba(232,138,30,.045),transparent 70%),linear-gradient(180deg,#FBF9F6,#F8F6F2) !important;
+}
+html[data-theme="light"] .stea-globe-mask {
+  background:linear-gradient(100deg,#F8F6F2 0%,#F8F6F2 28%,rgba(248,246,242,.72) 50%,rgba(248,246,242,.28) 72%,rgba(248,246,242,.05) 100%) !important;
+}
+html[data-theme="light"] .stea-mobile-menu-atmosphere {
+  background:radial-gradient(620px 420px at 80% 12%,rgba(232,138,30,.12),transparent 64%),linear-gradient(180deg,#FFFDF9,#F8F6F2) !important;
+}
+html[data-theme="light"] header,
+html[data-theme="light"] body:not(:has(.admin-shell)):not(:has(.customer-portal-shell)) header {background:rgba(253,251,248,.97)!important;border-color:#E6E0D8!important;box-shadow:0 4px 18px rgba(55,39,26,.035)}
+html[data-theme="light"] footer,
+html[data-theme="light"] body:not(:has(.admin-shell)):not(:has(.customer-portal-shell)) footer {background:#F0EBE4!important;color:#231E1B;border-color:#DBD3C9!important}
+html[data-theme="light"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) {
+  background:#FFF!important;color:#231E1B!important;border-color:#C9BDAF!important;box-shadow:none;color-scheme:light;
+}
+html[data-theme="light"] :is(input,textarea)::placeholder {color:#796C60 !important;opacity:1}
+html[data-theme="light"] :is(input,textarea,select):focus-visible {outline:2px solid #A14C0A;outline-offset:2px}
+html[data-theme="light"] :is(button,a,[role="button"]):focus-visible {outline:2px solid #A14C0A;outline-offset:3px}
+html[data-theme="light"] :is(input,select,textarea):disabled {background:#EFEAE3!important;color:#6D6055!important}
+html[data-theme="light"] :is(input,select,textarea):focus:enabled {border-color:#A14C0A!important}
+html[data-theme="light"] [data-stea-splash] {background:#F8F6F2!important}
+html[data-theme="light"] .stea-theme-toggle {color:#A14C0A!important;border-color:#DBD3C9!important;background:#fff!important}
+html[data-theme="light"] :is(dialog,[role="alert"],[role="status"]) {color:#231E1B;}
+/* Small dark glass inputs/metric panels are not modal backdrops. */
+html[data-theme="light"] :is([class~="bg-black/20"],[class~="bg-black/25"],[class~="bg-black/30"],[class~="bg-black/40"]):not(.fixed) {background-color:#F0EBE4}
+html[data-theme="light"] iframe {background:#F8F6F2}
+/* Amber primary action keeps its brand color while its foreground is ink. */
+html[data-theme="light"] :is(.bg-stea-primary,.bg-orange-400,.bg-amber-400,[class~="bg-[#E88A1E]"],[class~="bg-[#F97316]"],[class~="bg-[#F7941D]"],[class~="bg-[#D07A16]"]) {color:#24170D!important}
+html[data-theme="light"] :is(.bg-red-600,.bg-red-500,.bg-blue-600,.bg-emerald-700,.bg-green-700) {color:#FFF!important}
+/* The supplied transparent logo art contains white lettermarks; retain the
+ * original art, with a restrained outline for contrast on paper only. */
+html[data-theme="light"] .stea-hero-app-icons {background:#29282B;border-radius:15px;padding:5px 9px;box-shadow:0 6px 20px rgba(55,39,26,.08)}
+html[data-theme="light"] .stea-hero-location-chip {opacity:1!important}
+
+html[data-theme="light"] [data-stea-install-banner] .relative.overflow-hidden {background:rgba(255,255,255,.98)!important;border-color:#DBD3C9!important;box-shadow:0 12px 30px rgba(55,39,26,.13)!important}

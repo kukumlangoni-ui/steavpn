@@ -10,6 +10,7 @@ import type { LucideIcon } from 'lucide-react';
 import { SECTIONS, type SectionId } from '@/lib/animations';
 import Logo from '@/components/Logo';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
+import ThemeToggle from '@/components/ThemeToggle';
 import { useTranslation } from '@/lib/i18n/I18nProvider';
 import { type Locale } from '@/lib/i18n/config';
 import { useCustomerAuth } from '@/lib/customerAuth';
@@ -358,7 +359,7 @@ export default function Header() {
       }`}
     >
       <div className="mx-auto max-w-7xl px-4 pr-4 sm:px-4 lg:px-8">
-        <div className="grid h-14 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 md:h-16 lg:grid-cols-[200px_minmax(0,1fr)_auto] lg:gap-4 xl:grid-cols-[220px_minmax(0,1fr)_auto]">
+        <div className="grid h-14 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 md:h-16 lg:grid-cols-[170px_minmax(0,1fr)_auto] lg:gap-4 xl:grid-cols-[195px_minmax(0,1fr)_auto]">
           {/* Logo */}
           <div className="flex min-w-0 items-center gap-3">
             <Logo href="/" />
@@ -477,6 +478,8 @@ export default function Header() {
               <LanguageSwitcher />
             </div>
 
+            <ThemeToggle className="h-9 w-9 lg:h-10 lg:w-10" />
+
             {/* STEA_MOBILE_HEADER_LANGUAGE_SWITCH_FINAL */}
             <motion.button
               type="button"
@@ -543,7 +546,7 @@ export default function Header() {
             {/* STEA_MOBILE_FULLSCREEN_MENU */}
             <div
               aria-hidden
-              className="pointer-events-none absolute inset-0"
+              className="stea-mobile-menu-atmosphere pointer-events-none absolute inset-0"
               style={{
                 background:
                   'radial-gradient(620px 420px at 80% 12%, rgba(59,130,246,0.18), transparent 64%), radial-gradient(560px 380px at 15% 26%, rgba(232,138,30,0.18), transparent 62%), linear-gradient(180deg, #090b17 0%, #050713 100%)',
