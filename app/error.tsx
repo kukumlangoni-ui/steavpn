@@ -11,6 +11,9 @@ export default function Error({
 }) {
   useEffect(() => {
     try { console.error('[STEA VPN ErrorBoundary]', error); } catch (_) {}
+    // Recovery validates the hashed resource and enforces the session limit;
+    // other errors continue to the regular user-controlled error screen.
+    (window as Window & { __steaRecoverChunk?: (error:unknown)=>boolean }).__steaRecoverChunk?.(error);
   }, [error]);
 
   return (

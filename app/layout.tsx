@@ -10,6 +10,7 @@ import { BRAND, SITE, SOCIAL_IMAGE, SITE_NAME, canonicalUrl, robotsPublic } from
 import LocaleSeo from '@/components/LocaleSeo';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import { THEME_BOOTSTRAP } from '@/lib/theme';
+import { CHUNK_RECOVERY_BOOTSTRAP } from '@/lib/chunk-recovery';
 
 const DEFAULT_TITLE = `${BRAND} — VPN Plans for Travel, Study & Everyday Use`;
 const DEFAULT_DESC =
@@ -94,7 +95,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" data-theme="light" suppressHydrationWarning>
-      <head><meta name="theme-color" content="#F8F6F2" suppressHydrationWarning /><script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} /></head>
+      <head><script id="stea-chunk-recovery" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: CHUNK_RECOVERY_BOOTSTRAP }} /><meta name="theme-color" content="#F8F6F2" suppressHydrationWarning /><script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} /></head>
       <body className="min-h-screen bg-[var(--stea-bg-primary)] font-sans text-[var(--stea-text-primary)] antialiased">
         <I18nProvider>
           <ThemeProvider>
