@@ -6,9 +6,9 @@ const SettingsContext = createContext();
 export function SettingsProvider({ children }) {
   const [theme, setTheme] = useState(() => {
     try {
-      return localStorage.getItem('stea_theme') || 'dark';
+      return localStorage.getItem('stea_theme') === 'dark' ? 'dark' : 'light';
     } catch {
-      return 'dark';
+      return 'light';
     }
   });
   
@@ -23,6 +23,17 @@ export function SettingsProvider({ children }) {
       return 'en';
     }
   });
+
+  useEffect(() => {
+    const syncTheme = (event) => {
+      if (event.key === 'stea_theme' || event.key === null) {
+        try { setTheme(localStorage.getItem('stea_theme') === 'dark' ? 'dark' : 'light'); }
+        catch { /* continue with the current setting */ }
+      }
+    };
+    window.addEventListener('storage', syncTheme);
+    return () => window.removeEventListener('storage', syncTheme);
+  }, []);
 
   useEffect(() => {
     try {

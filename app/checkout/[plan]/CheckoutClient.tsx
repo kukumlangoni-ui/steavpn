@@ -21,6 +21,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import Header from '@/components/Header';
+import { useTheme } from '@/components/ThemeProvider';
 import Footer from '@/components/Footer';
 import SteaBrand from '@/components/stea/SteaBrand';
 import { masterApiFetch } from '@/lib/masterApi';
@@ -256,6 +257,8 @@ function CheckoutInner({ params }: { params: { plan: string } }) {
   const router = useRouter();
   const search = useSearchParams();
   const { t } = useTranslation();
+  const { theme } = useTheme();
+  const light = theme === 'light';
 
   const preferredCheckoutCurrency = useMemo(() => {
     const raw = String(
@@ -637,42 +640,42 @@ function CheckoutInner({ params }: { params: { plan: string } }) {
       clientSecret: stripeIntent.clientSecret,
       loader: 'auto',
       appearance: {
-        theme: 'night',
+        theme: light ? 'stripe' : 'night',
         variables: {
           colorPrimary: STEA_ORANGE,
-          colorBackground: '#0B0D14',
-          colorText: '#F7F7F8',
-          colorTextSecondary: '#9CA3AF',
-          colorDanger: '#EF4444',
+          colorBackground: light ? '#FFFFFF' : '#0B0D14',
+          colorText: light ? '#231E1B' : '#F7F7F8',
+          colorTextSecondary: light ? '#6D6055' : '#9CA3AF',
+          colorDanger: light ? '#A32529' : '#EF4444',
           borderRadius: '14px',
           fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif',
           spacingUnit: '5px',
         },
         rules: {
           '.Input': {
-            backgroundColor: '#151820',
-            border: '1px solid rgba(255,255,255,0.10)',
-            boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.04)',
+            backgroundColor: light ? '#FFFFFF' : '#151820',
+            border: light ? '1px solid #C9BDAF' : '1px solid rgba(255,255,255,0.10)',
+            boxShadow: light ? 'none' : 'inset 0 1px 0 rgba(255,255,255,0.04)',
           },
           '.Input:focus': {
             border: '1px solid #F7941D',
             boxShadow: '0 0 0 2px rgba(247,148,29,0.18)',
           },
           '.Tab': {
-            backgroundColor: '#151820',
-            border: '1px solid rgba(255,255,255,0.10)',
+            backgroundColor: light ? '#FFFFFF' : '#151820',
+            border: light ? '1px solid #C9BDAF' : '1px solid rgba(255,255,255,0.10)',
           },
           '.Tab--selected': {
             border: '1px solid rgba(247,148,29,0.72)',
             boxShadow: '0 0 0 1px rgba(247,148,29,0.10), 0 12px 30px rgba(247,148,29,0.10)',
           },
           '.Label': {
-            color: 'rgba(229,231,235,0.82)',
+            color: light ? '#4F453F' : 'rgba(229,231,235,0.82)',
           },
         },
       },
     };
-  }, [stripeIntent]);
+  }, [stripeIntent, light]);
 
   // PaymentElement-level options (not Elements-level).  These control how
   // payment methods are presented: tabs layout exposes all methods as

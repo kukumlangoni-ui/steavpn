@@ -8,6 +8,8 @@ import { I18nProvider } from '@/lib/i18n/I18nProvider';
 import { CustomerAuthProvider } from '@/lib/customerAuth';
 import { BRAND, SITE, SOCIAL_IMAGE, SITE_NAME, canonicalUrl, robotsPublic } from '@/lib/seo';
 import LocaleSeo from '@/components/LocaleSeo';
+import { ThemeProvider } from '@/components/ThemeProvider';
+import { THEME_BOOTSTRAP } from '@/lib/theme';
 
 const DEFAULT_TITLE = `${BRAND} — VPN Plans for Travel, Study & Everyday Use`;
 const DEFAULT_DESC =
@@ -80,11 +82,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#FAFAFA' },
-    { media: '(prefers-color-scheme: dark)', color: '#050713' },
-    { color: '#E88A1E' },
-  ],
+  themeColor: '#F8F6F2',
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
@@ -96,9 +94,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-theme="light" suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} /></head>
       <body className="min-h-screen bg-[var(--stea-bg-primary)] font-sans text-[var(--stea-text-primary)] antialiased">
         <I18nProvider>
+          <ThemeProvider>
           <CustomerAuthProvider>
             <LocaleSeo />
             <SteaSplash />
@@ -107,6 +107,7 @@ export default function RootLayout({
             {/* FirebaseInit removed: GA/Firebase endpoints are blocked in China and are not needed for the app. */}
             <OfflineRegistrar />
           </CustomerAuthProvider>
+        </ThemeProvider>
         </I18nProvider>
       </body>
     </html>
