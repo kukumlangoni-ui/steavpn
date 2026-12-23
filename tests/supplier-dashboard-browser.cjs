@@ -28,9 +28,13 @@ const server=http.createServer((req,res)=>{
  await page.getByRole('button',{name:'Reset filters'}).click();
  await page.getByRole('button',{name:'Subscription link',exact:true}).click();
  assert.equal(await page.getByRole('heading',{name:'Resell VPN',exact:true}).count(),0);
+ for(const name of ['Trust VPN','RoyalPing','Orris VPN','Lumeraya']) await page.getByRole('heading',{name,exact:true}).waitFor();
+ assert.equal(await page.getByRole('heading',{name:'VPNPROUS',exact:true}).count(),0);
  await page.getByRole('button',{name:'Reset filters'}).click();
  await page.getByLabel('Unlimited data only').check();
  assert.equal(await page.getByRole('heading',{name:'VitaminDATA',exact:true}).count(),0);
+ assert.equal(await page.getByRole('heading',{name:'RoyalPing',exact:true}).count(),0);
+ await page.getByRole('heading',{name:'VPNPROUS',exact:true}).waitFor();
  await page.getByRole('button',{name:'Reset filters'}).click();
  await page.getByLabel('Search suppliers').fill('Resell VPN');
  assert.equal(await page.locator('article').count(),1);

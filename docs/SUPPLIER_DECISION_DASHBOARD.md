@@ -9,3 +9,14 @@ The repo and exported JavaScript are public. Negotiated pricing and corresponden
 ## Verify before release
 
 Run targeted lint, typecheck, node --experimental-strip-types --test tests/supplier-briefs.test.cjs tests/supplier-decisions.test.cjs, production build, browser smoke with desktop/mobile. Verify unauthenticated research endpoint returns 401, authenticated endpoint returns expected updated quotes, and new prices aren't present in static JS. Preserve current Worker deployment and do not merge the unrelated original main branch. No D1 writes.
+
+## 23 December 2026 public research refresh
+
+- VPNPROUS: individual app login or 30-day voucher; advertised 50-credit pack US$15, non-expiring credits. Single US$1 retail voucher does not establish retail resale permission. Android store listing verified, service not tested.
+- Trust VPN: activation keys redeem into individual subscription links, published two-device unlimited-data tariffs in indicative RUB, USD wallet minimum unknown.
+- RoyalPing: independent subscription links from a prepaid shared data pool; metered, not unlimited.
+- Orris VPN: planned wholesale and reseller API, no live commercial access verified.
+- GamersVPN: individual app credentials, Android/Windows and OpenVPN configuration guides, two evaluation credits advertised; large pack and current price need confirmation.
+- Updated existing entries for ProtectedVPN, EnovaVPN, Artemida, Lumeraya without duplicating IDs or changing their existing routing methods. Conditional ten-code Lumeraya pricing remains a research reference, not a quote.
+
+New providers are research-only (`methods: []`), never selectable for customer fulfillment, and do not modify retail plans, order processing, purchase gateways, private replies or production records. Native currency prices and dated CNY conversions are kept separate from actual provider charges. No account has been purchased or tested under this update.

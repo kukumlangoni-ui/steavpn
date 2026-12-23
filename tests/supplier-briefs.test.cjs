@@ -24,3 +24,21 @@ test('comparison categories include all suppliers without permitting research-on
  assert.equal(priceOrder('enova','monthly',undefined),Infinity);assert.equal(priceOrder('sanmao','monthly',undefined),Infinity);
  assert.equal(priceOrder('sanmao','equivalent'),12.99/12);assert.equal(priceOrder('enova','startup'),0);assert.equal(priceOrder('sonnet','startup'),Infinity);
 });
+
+test('new supplier leads are browseable but not available for customer assignment',()=>{
+ const leads=['vpnprous','trustvpn','royalping','orrisvpn','protectedvpn','gamersvpn'];
+ const {validSupplierMethod}=require('../lib/vpn-suppliers.ts');
+ for(const id of leads){
+  assert.equal(VPN_SUPPLIERS.filter(s=>s.id===id).length,1);
+  assert.deepEqual(VPN_SUPPLIERS.find(s=>s.id===id).methods,[]);
+  assert.equal(validSupplierMethod(id,'app'),false);
+  assert.equal(validSupplierMethod(id,'link'),false);
+ }
+ for(const id of ['trustvpn','royalping','orrisvpn','lumeraya']) assert.ok(matchesDelivery(SUPPLIER_COMPARISON[id].delivery,'link'));
+ assert.equal(SUPPLIER_COMPARISON.vpnprous.startup,15*6.7083);
+ assert.equal(MONTHLY_COSTS.vpnprous.yuan,15*6.7083/50);
+ assert.equal(MONTHLY_COSTS.trustvpn.yuan,119/12.3713);
+ assert.equal(SUPPLIER_COMPARISON.royalping.data,'capped');
+ for(const id of ['royalping','orrisvpn','protectedvpn','enova','lumeraya']) assert.equal(estimateGrossMargin(id,19.99),null);
+ assert.equal(SUPPLIER_COMPARISON.trustvpn.startup,undefined);
+});

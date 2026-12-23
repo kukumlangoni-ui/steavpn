@@ -23,7 +23,7 @@ export const SUPPLIER_COMPARISON: Record<string,Comparison> = {
  artemida:{delivery:'link',funding:'wallet',data:'unlimited',equivalent:300/RUB/3,basis:'Published 90-day, two-device partner key; verify unlimited option and wallet minimum'},
  hiddifysales:{delivery:'link',funding:'wallet',data:'unknown'},
  royalnetwork:{delivery:'link',funding:'wallet',data:'unlimited'},
- lumeraya:{delivery:'link',funding:'unknown',data:'unlimited',equivalent:1.99*USD,basis:'Advertised retail monthly plan; wholesale unknown'},
+ lumeraya:{delivery:'link',funding:'bulk',data:'unlimited',equivalent:1.99*USD,basis:'Retail monthly reference; 10+ activation codes with advertised 30–40% discount, conditional wholesale not confirmed'},
  lumsub:{delivery:'link',funding:'wallet',data:'capped',startup:50*USD},
  worldvpn:{delivery:'app',funding:'bulk',data:'unlimited',startup:100*USD,equivalent:USD,basis:'Wholesale PIN; 100-PIN minimum at list price'},
  vox:{delivery:'link',funding:'wallet',data:'unlimited',startup:25*USD,equivalent:1.49*USD,basis:'Advertised monthly partner rate; quote pending'},
@@ -48,6 +48,11 @@ export const SUPPLIER_COMPARISON: Record<string,Comparison> = {
  vpn07:{delivery:'both',funding:'retail',data:'capped',startup:0,equivalent:9.90,basis:'Retail from ¥9.90/month; free affiliate enrollment, not reseller inventory'},
  windscribe:{delivery:'app',funding:'unknown',data:'unknown'},
  fastestvpn:{delivery:'app',funding:'unknown',data:'unknown'},
+ vpnprous:{delivery:'app',funding:'bulk',data:'unlimited',startup:15*USD,equivalent:15*USD/50,basis:'Published 50-credit 30-day voucher/login pack; service and authorized retail sale unverified'},
+ trustvpn:{delivery:'link',funding:'wallet',data:'unlimited',equivalent:1008/RUB/12,basis:'Indicative 360-day, two-device key; actual USD wallet price and deposit pending'},
+ royalping:{delivery:'link',funding:'wallet',data:'capped',basis:'Metered prepaid traffic pool; not a comparable unlimited monthly price'},
+ orrisvpn:{delivery:'link',funding:'unknown',data:'unknown',basis:'Future wholesale and API; not currently verified'},
+ gamersvpn:{delivery:'app',funding:'bulk',data:'unlimited',startup:79.99*GBP,equivalent:79.99*GBP/100*4/12,basis:'Advertised 100-credit pack applied to 12-month plan (2 devices); current pricing unverified'},
  manual:{delivery:'both',funding:'unknown',data:'unknown'},
 };
 export function matchesDelivery(delivery: Delivery, selected: string) {
