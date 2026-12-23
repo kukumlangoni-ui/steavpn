@@ -91,7 +91,18 @@ const otp=email=>db.prepare('SELECT code FROM otp_codes WHERE email=?').get(emai
   console.log('PASS 30-slot inventory, private inspect, one-click new customer reservation, delivery activates matching customer, authenticated credential isolation');
   await admin.close();
   const direct=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block',permissions:['clipboard-read','clipboard-write']});await direct.addInitScript(()=>{localStorage.setItem('stea-locale','en');sessionStorage.setItem('stea-vpn-splash-shown','1')});await direct.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
-  const dp=await direct.newPage();await dp.goto(origin+'/dashboard/');await dp.getByRole('heading',{name:'Customer Login'}).waitFor();assert.equal(new URL(dp.url()).pathname,'/dashboard/');await dp.getByLabel('Email',{exact:true}).fill(customerC.email);await dp.getByLabel('Your password').fill(renewed);await dp.getByRole('button',{name:'Sign in',exact:true}).click();await dp.getByRole('heading',{name:'Dashboard',exact:true}).waitFor();await dp.getByText(customerC.name,{exact:true}).waitFor();await dp.getByText(customerC.vpn_link,{exact:true}).waitFor();
+  const dp=await direct.newPage();await dp.goto(origin+'/dashboard/');await dp.getByRole('heading',{name:'Customer Login'}).waitFor();assert.equal(new URL(dp.url()).pathname,'/dashboard/');
+  for (const width of [1440,390]) {
+    await dp.setViewportSize({width,height:900});
+    for(const theme of ['light','dark']){
+      await dp.evaluate(t=>document.documentElement.setAttribute('data-theme',t),theme);
+      const rect=await dp.locator('[data-dashboard-auth] section > div').evaluate(el=>({left:el.getBoundingClientRect().left,right:el.getBoundingClientRect().right,view:document.documentElement.clientWidth,display:getComputedStyle(el.parentElement).display,overflow:document.documentElement.scrollWidth}));
+      assert(Math.abs((rect.left+rect.right)/2-rect.view/2)<2,JSON.stringify(rect));
+      assert.equal(rect.display,'flex');assert(rect.overflow<=rect.view+1);
+    }
+  }
+  await dp.setViewportSize({width:390,height:844});console.log('PASS dashboard login is centered on desktop/mobile in both themes');
+  await dp.getByLabel('Email',{exact:true}).fill(customerC.email);await dp.getByLabel('Your password').fill(renewed);await dp.getByRole('button',{name:'Sign in',exact:true}).click();await dp.getByRole('heading',{name:'Dashboard',exact:true}).waitFor();await dp.getByText(customerC.name,{exact:true}).waitFor();await dp.getByText(customerC.vpn_link,{exact:true}).waitFor();
   assert(!mail.has(customerC.email));assert.equal(await dp.getByText(customerA.vpn_link,{exact:true}).count(),0);
   assert.equal(await dp.getByRole('link',{name:'Open VPN Access'}).count(),0);
   assert.equal(await dp.locator('[data-dashboard-setup-clients] a').count(),3);
