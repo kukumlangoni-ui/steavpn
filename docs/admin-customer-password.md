@@ -1,0 +1,12 @@
+# Admin-set initial passwords — December 23, 2026
+
+Founder selected manual initial passwords with NO emailed OTP in the admin-provisioned customer path. The authenticated admin can optionally generate, reveal and copy an initial password before saving the customer record. Bcrypt hash and customer data are persisted together; the password is not returned, stored in browser storage, or included in notes. Existing verified account replacement requires explicit confirmation. Existing remembered devices and reset codes are revoked when changing a password; existing short/long-lived session tokens retain their original expiration. The existing optional email-code fallback remains for customers who previously used it, and public signup still verifies email ownership. No OTP is sent when setting or using an admin password.
+
+Dashboard shows the login form without redirect, then the latest admin-managed subscription, name, expiry and copy link; the user sees only records for their authenticated email. The public signup flow no longer stores an attacker-chosen pre-verification password and consumes OTP once. Sensitive customer API responses are no-store.
+
+## Tests and release
+- PR #22 merged at `a0d979d0889432ddb992ac61be4a2495a55c0a39`. 61 automated regressions plus isolated real Worker + SQLite + browser: admin creates synthetic customer and generates credentials, sign-in from dashboard with no mail, correct plan/name/link and clipboard, wrong password refused, cross-account isolation, explicit replacement, existing registration and one-use OTP. Typecheck, targeted lint and 64 route build passed.
+- Preview `8854bc2a-9adf-4a30-b229-cb88a9effbc6` noindex, hosted password-first login form verified; live auth/admin/database writes blocked in preview.
+- Worker `15e2c785-610b-4274-a7a3-a1d212e9e159` deployed 100%, live logged-out dashboard shows email/password login with no private link exposed. Rollback `afa34e3c-34f2-4a5d-b7c9-980b84d5c65b`. Existing production schemas checked read-only; no migration, no production customer test records or email sent, no payment changes.
+
+Tutorial: use synthetic demonstration account, blur/private-link redaction, never film real credentials. Admin can generate and copy the password before saving; then send privately to the rightful customer.
