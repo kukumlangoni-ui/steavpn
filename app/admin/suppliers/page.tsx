@@ -4,6 +4,7 @@ import {useAdminT} from '@/lib/admin/i18n';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowDownUp, CheckCircle2, ChevronDown, CircleDollarSign, Clock3, ExternalLink, Globe2, Link2, MonitorSmartphone, PauseCircle, Search, ShieldCheck, Wallet, Zap } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import SupplierOperations from '@/components/admin/SupplierOperations';
 import AdminShell from '@/components/admin/AdminShell';
 import { inputClass } from '@/components/admin/ui';
 import { VPN_SUPPLIERS } from '@/lib/vpn-suppliers';
@@ -71,6 +72,7 @@ export default function SuppliersPage() {
   const groups = sort==='recommended' ? sectionOrder.map(key=>({key,label:stages[key].label,description:stages[key].description,rows:filtered.filter(v=>v.category===key)})) : [{key:'sorted',label:'Comparison results',description:'Unknown prices are shown last. Retail references are not wholesale offers.',rows:filtered}];
   const reset=()=>{setSearch('');setDelivery('all');setStage('all');setDevice('all');setSort('recommended');setUnlimited(false);};
   return <AdminShell title={tr("VPN suppliers")} description={tr("Compare, test and choose the right provider. No automatic buying.")}>
+    <SupplierOperations/>
     <section className="mb-5 overflow-hidden rounded-2xl border border-orange-400/25 bg-gradient-to-br from-[#21160f] via-[#171719] to-[#111113] p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div><span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-orange-200"><ShieldCheck size={15}/> {tr("Supplier decision center")}</span><h2 className="mt-2 text-2xl font-bold tracking-tight text-white">{tr("Find the right VPN for every customer.")}</h2><p className="mt-2 max-w-xl text-sm leading-6 text-white/75">{tr("Start with free tests and zero-cash opportunities. Compare actual account costs, funding, devices and data. Buy only after confirming reseller rights.")}</p></div>
