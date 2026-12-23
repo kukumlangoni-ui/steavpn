@@ -3693,11 +3693,13 @@ html[data-theme="light"] .stea-contact-actions a{color:#fff!important}
 .stea-plan-client-arrow{position:absolute;right:3px;top:3px;color:var(--stea-public-text-muted)}
 .stea-plan-phone{display:flex;gap:10px;align-items:center}
 .stea-plan-phone-icon{width:44px;height:44px;display:grid;place-items:center;flex-shrink:0;border-radius:12px;color:var(--stea-brand-strong);border:1px solid rgba(232,138,30,.25);background:rgba(232,138,30,.09)}
-.stea-plan-brand-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;align-items:center}
-.stea-plan-brand-icon{width:35px;height:35px;display:grid;place-items:center;border-radius:10px;background:#111321;border:1px solid rgba(255,255,255,.09);overflow:hidden;flex-shrink:0}
-.stea-plan-brand-icon:has(svg[aria-label="Netflix"]){width:49px}
-html[data-theme="light"] .stea-plan-brand-icon{background:#171722;border-color:#171722}
-.stea-plan-brand-icon svg{display:block;overflow:hidden}
+.stea-plan-brand-row{display:flex;flex-wrap:wrap;gap:clamp(4px,1.5vw,8px);margin-top:8px;align-items:center}
+.stea-plan-brand-icon{width:clamp(28px,8vw,32px);height:35px;display:grid;place-items:center;background:transparent;border:0;overflow:hidden;flex-shrink:0}
+.stea-plan-brand-icon:has(svg[aria-label="Netflix"]){width:clamp(44px,13vw,49px)}
+html[data-theme="light"] .stea-plan-brand-icon{background:transparent;border:0}
+html[data-theme="light"] .stea-plan-brand-icon svg[aria-label="ChatGPT"]{filter:brightness(0)}
+html[data-theme="light"] .stea-plan-brand-icon svg[aria-label="TikTok"]{filter:url(#stea-plan-light-logo-ink)}
+.stea-plan-brand-icon svg{display:block;overflow:hidden;max-width:100%}
 .stea-plan-ad-note{display:flex;align-items:flex-start;gap:7px;border:1px solid rgba(232,138,30,.26);border-radius:12px;padding:9px 10px;background:rgba(232,138,30,.07);min-width:0}
 .stea-plan-ad-note svg{color:var(--stea-brand-strong);flex-shrink:0;margin-top:1px}
 .stea-plan-ad-note strong{font-size:11px;font-weight:750;color:var(--stea-public-text)}
