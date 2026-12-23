@@ -11,3 +11,10 @@
 /sites-directory/*
   ! X-Frame-Options
   Content-Security-Policy: frame-ancestors 'self'
+
+/pricing
+  Cache-Control: no-store, must-revalidate
+/pricing/*
+  Cache-Control: no-store, must-revalidate
+/sw.js
+  Cache-Control: no-cache, no-store, must-revalidate
