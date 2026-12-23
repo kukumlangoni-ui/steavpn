@@ -82,7 +82,6 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#F8F6F2',
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
@@ -95,7 +94,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" data-theme="light" suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} /></head>
+      <head><meta name="theme-color" content="#F8F6F2" suppressHydrationWarning /><script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} /></head>
       <body className="min-h-screen bg-[var(--stea-bg-primary)] font-sans text-[var(--stea-text-primary)] antialiased">
         <I18nProvider>
           <ThemeProvider>

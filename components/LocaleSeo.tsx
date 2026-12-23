@@ -203,13 +203,14 @@ function getPageMeta(pathname: string): [string, SeoRecord] | null {
   return null;
 }
 
-function setMeta(key: string, attrs: Record<string, string>) {
+function setMeta(_key: string, attrs: Record<string, string>) {
   const selector=attrs.name ? `meta[name="${CSS.escape(attrs.name)}"]` : `meta[property="${CSS.escape(attrs.property)}"]`;
-  const elements=Array.from(document.head.querySelectorAll<HTMLMetaElement>(selector));
-  let el=elements[0];
-  if(!el){el=document.createElement('meta');el.dataset.seo=key;document.head.appendChild(el);}
-  for(const [k,v] of Object.entries(attrs))if(v)el.setAttribute(k,v);
-  elements.slice(1).forEach(x=>x.remove());
+  // Next owns the document metadata nodes and may reconcile them during
+  // navigation/restoration. Only update existing attributes; do not insert,
+  // detach or deduplicate its elements from an imperative effect.
+  for(const el of document.head.querySelectorAll<HTMLMetaElement>(selector)){
+    for(const [k,v] of Object.entries(attrs))if(v)el.setAttribute(k,v);
+  }
 }
 
 function pageJsonLdId(path: string) {

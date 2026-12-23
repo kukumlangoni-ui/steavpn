@@ -53,11 +53,51 @@ async function sampleTheme(p,theme){
  for(const width of [1440,390]){
   const c=await browser.newContext({viewport:{width,height:900},locale:'en-US',serviceWorkers:'block',colorScheme:'dark'});
   await c.route('**/*',r=>r.request().url().startsWith(origin)||r.request().url().startsWith('data:')?r.continue():r.abort());
-  const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(6500);
+  const p=await c.newPage(),errors=[];p.on('pageerror',e=>{errors.push(e.message);console.error('PAGE ERROR',e.stack||e.message);});p.setDefaultTimeout(6500);
   authed=false;admin=false;await p.goto(origin+'/');await p.locator('[data-stea-splash]').waitFor({state:'hidden'});
   assert.equal((await sampleTheme(p,'light')).theme,'light');
   await p.getByRole('button',{name:'Switch to dark theme'}).click();await sampleTheme(p,'dark');
   const dark=await sampleTheme(p,'dark');assert.match(dark.styles.header.background,/rgba?\((?:[0-9]|1[0-9]),/);
+  // True Next client navigation: a page-lifetime marker catches hard reloads.
+  const marker=await p.evaluate(()=>window.__themeSpaMarker='theme-spa-'+Math.random());
+  const assertSpa=async(theme,path,locale='en')=>{
+   await p.waitForURL(u=>u.pathname.replace(/\/$/,'')===path);
+   await p.waitForFunction(t=>document.querySelector('meta[name=theme-color]')?.content===(t==='dark'?'#050713':'#F8F6F2'),theme);
+   console.log('NAV',width,path,await p.evaluate(()=>({root:document.documentElement.dataset.theme,stored:localStorage.getItem('stea_theme'),meta:document.querySelector('meta[name=theme-color]')?.content,label:document.querySelector('.stea-theme-toggle')?.getAttribute('aria-label'),body:document.body.innerText.slice(0,160)})));
+   await sampleTheme(p,theme);
+   assert.equal(await p.evaluate(()=>window.__themeSpaMarker),marker,'expected SPA navigation, not a hard reload');
+   assert.equal(await p.locator('meta[name=theme-color]').count(),1);
+   assert(!await p.getByText('Application error: a client-side exception has occurred').isVisible());
+   assert.deepEqual(errors,[]);
+   const seo=await p.evaluate(()=>({title:document.title,lang:document.documentElement.lang,description:document.querySelector('meta[name=description]')?.content,canonical:document.querySelector('link[rel=canonical]')?.href,ogLocale:document.querySelector('meta[property="og:locale"]')?.content,titles:document.querySelectorAll('title').length,descriptions:document.querySelectorAll('meta[name=description]').length,canonicals:document.querySelectorAll('link[rel=canonical]').length}));
+   assert.equal(seo.lang,locale);assert.equal(seo.ogLocale,locale==='en'?'en_US':'zh_CN');
+   assert.equal(seo.canonical&&new URL(seo.canonical).pathname.replace(/\/$/,''),path);
+   assert.equal(seo.titles,1);assert.equal(seo.descriptions,1);assert.equal(seo.canonicals,1);
+   assert(seo.title&&seo.description);if(locale!=='en')assert(/[\u3400-\u9fff]/.test(seo.title+seo.description));
+  };
+  const nav=async (name)=>{
+   if(width<1024){
+    await p.getByRole('button',{name:/Open navigation menu|打开导航菜单/}).click();
+    const menu=p.getByRole('dialog',{name:/Mobile navigation|移动端导航/});
+    await menu.getByRole('link',{name,exact:true}).click();
+    await menu.waitFor({state:'hidden'});
+   }else await p.getByRole('link',{name,exact:true}).first().click();
+  };
+  await nav('Shop');await assertSpa('dark','/pricing');
+  await nav('Websites');await assertSpa('dark','/websites');
+  await p.getByRole('button',{name:'Switch to light theme'}).click();
+  await nav('Support');await assertSpa('light','/support');
+  await p.goBack();await assertSpa('light','/websites');
+  await p.goForward();await assertSpa('light','/support');
+  if(width>=1024){await p.getByRole('button',{name:'Change language'}).click();await p.getByRole('option',{name:'简体中文'}).click();}
+  else await p.getByRole('button',{name:'切换到中文'}).click();
+  await p.getByRole('button',{name:'切换到深色主题'}).waitFor();
+  await nav('商店');await assertSpa('light','/pricing','zh-CN');
+  if(width>=1024){await p.getByRole('button',{name:/Change language|切换语言/}).click();await p.getByRole('option',{name:'English'}).click();}
+  else await p.getByRole('button',{name:'Switch language to English'}).click();
+  await p.getByRole('button',{name:'Switch to dark theme'}).waitFor();
+  console.log('PASS real client link navigation/back/forward with persistent metadata in EN and Chinese',width);
+  await p.getByRole('button',{name:'Switch to dark theme'}).click();
   await p.reload();await p.getByRole('button',{name:'Switch to light theme'}).waitFor();await sampleTheme(p,'dark');
   await p.getByRole('button',{name:'Switch to light theme'}).click();
   await p.goto(origin+'/support/');
@@ -78,6 +118,7 @@ async function sampleTheme(p,theme){
   const alertStyle=await alert.evaluate(el=>getComputedStyle(el).color);
   assert(contrast(alertStyle,'rgb(255, 255, 255)')>=4.5,alertStyle);
   console.log('PASS install notification and login error contrast',width,{bannerStyle,buttonStyle,alertStyle});
+  if(process.env.THEME_SPA_ONLY){await c.close();continue;}
   for(const route of publicRoutes){
    await p.goto(origin+route,{waitUntil:'domcontentloaded'});await p.waitForTimeout(150);
    const info=await sampleTheme(p,'light');
