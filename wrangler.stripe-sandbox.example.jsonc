@@ -1,0 +1,17 @@
+// Copy to an untracked local config and replace only the isolated database ID.
+// Never use production database IDs or live Stripe/Dodo credentials.
+{
+  "name": "steavpn-stripe-sandbox",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-05",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": { "directory": "./out", "binding": "ASSETS", "html_handling": "auto-trailing-slash", "not_found_handling": "404-page", "run_worker_first": true },
+  "d1_databases": [{ "binding": "DB", "database_name": "steavpn-stripe-sandbox", "database_id": "REPLACE_WITH_NEW_ISOLATED_TEST_DB_ID", "migrations_dir": "migrations" }],
+  "vars": {
+    "SITE_URL": "https://steavpn-stripe-sandbox.kukumlangoni.workers.dev",
+    "STEA_STRIPE_SANDBOX": "1",
+    "STRIPE_CARD_MODE": "test",
+    "STRIPE_CARD_CHECKOUT_ENABLED": "1"
+  }
+}

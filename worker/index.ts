@@ -666,7 +666,7 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
     case 'GET /api/me/plan':
       return handleMyPlan(request, env);
     case 'GET /api/payment-methods':
-      return json({stripe_card:stripeConfigured(env)&&!(env.STRIPE_CARD_MODE==='test'&&url.hostname==='steavpn.stea.africa')},200,{'Cache-Control':'no-store'});
+      return json({stripe_card:stripeConfigured(env)&&!(env.STRIPE_CARD_MODE==='test'&&url.hostname==='steavpn.stea.africa'),stripe_sandbox:stripeSandbox(env,url)},200,{'Cache-Control':'no-store'});
     case 'POST /api/stripe/create-checkout':
       return handleStripeCheckout(request, env);
     case 'POST /api/webhooks/stripe':
@@ -680,12 +680,34 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
   }
 }
 
+function stripeSandbox(env: Env, url: URL): boolean {
+  return env.STEA_STRIPE_SANDBOX === '1' && env.STRIPE_CARD_MODE === 'test' &&
+    url.origin === 'https://steavpn-stripe-sandbox.kukumlangoni.workers.dev' &&
+    env.SITE_URL === url.origin && !env.DODO_PAYMENTS_API_KEY && !env.DODO_PAYMENTS_WEBHOOK_KEY;
+}
+
 const worker = {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     try {
       // Version previews must never reach production payment, auth, admin or database APIs.
       // The live custom domain is unchanged; staging can use the explicit flag as well.
+      if (stripeSandbox(env,url)) {
+        // Dedicated synthetic-data environment only. No existing checkout, admin,
+        // supplier or production operations are exposed. All responses are noindex.
+        const allowed = new Set(['GET /api/payment-methods','GET /api/auth/me','POST /api/auth/login','POST /api/auth/verify-otp','POST /api/auth/logout','GET /api/orders','GET /api/me/plan','POST /api/stripe/create-checkout','POST /api/webhooks/stripe']);
+        if (url.pathname.startsWith('/api/')) {
+          const route=`${request.method} ${url.pathname.replace(/\/+$/, '')}`;
+          const result=allowed.has(route)?await handleApi(request,env,url):json({error:'Sandbox route disabled.'},403);
+          const response=new Response(result.body,result);
+          response.headers.set('X-Robots-Tag','noindex, nofollow'); response.headers.set('Cache-Control','no-store');
+          return response;
+        }
+        if(url.pathname==='/admin'||url.pathname.startsWith('/admin/')) return json({error:'Sandbox admin disabled.'},403,{'X-Robots-Tag':'noindex, nofollow'});
+        const result=await env.ASSETS.fetch(request);
+        const response=new Response(result.body,result);response.headers.set('X-Robots-Tag','noindex, nofollow');
+        return response;
+      }
       if (env.STEA_PREVIEW === '1' || url.hostname.endsWith('.workers.dev')) {
         if (url.pathname === '/api' || url.pathname.startsWith('/api/') || url.pathname === '/admin' || url.pathname.startsWith('/admin/') || url.pathname === '/dashboard' || url.pathname.startsWith('/dashboard/')) {
           return new Response(JSON.stringify({error:'Preview only: live account and checkout operations disabled.'}),{status:403,headers:{'Content-Type':'application/json','Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow'}});

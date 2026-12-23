@@ -22,6 +22,13 @@ test('Stripe card checkout actual Worker: authenticated catalog, exact amount, s
   assert.equal((await api('/api/payment-methods','GET',undefined,{},'https://steavpn.stea.africa')).data.stripe_card,false);
   assert.equal((await api('/api/stripe/create-checkout','POST',{planId:'lite-monthly'})).response.status,401);
   assert.equal((await api('/api/stripe/create-checkout','POST',{planId:'lite-monthly'}, {},'https://preview.workers.dev')).response.status,403);
+  const sandbox='https://steavpn-stripe-sandbox.kukumlangoni.workers.dev';env.STEA_STRIPE_SANDBOX='1';env.SITE_URL=sandbox;
+  assert.equal((await api('/api/payment-methods','GET',undefined,{},sandbox)).data.stripe_sandbox,true);
+  assert.equal((await api('/api/create-checkout','POST',{productId:'pdt_0NtRkdLOhh4CppcjmyLXS'}, {},sandbox)).response.status,403);
+  assert.equal((await api('/api/admin/orders','GET',undefined,{},sandbox)).response.status,403);
+  assert.equal((await api('/api/payment-methods','GET',undefined,{},'https://other.workers.dev')).response.status,403);
+  env.STRIPE_CARD_MODE='live';assert.equal((await api('/api/payment-methods','GET',undefined,{},sandbox)).response.status,403);env.STRIPE_CARD_MODE='test';env.SITE_URL='https://fixture.invalid';delete env.STEA_STRIPE_SANDBOX;
+
   assert.equal((await api('/api/auth/signup','POST',{email:'fixture@example.invalid',password:'fixture-only-very-safe'})).response.status,200);assert.equal(mails,1);
   const otp=db.prepare('SELECT code FROM otp_codes WHERE email=?').get('fixture@example.invalid').code;
   const logged=await api('/api/auth/verify-otp','POST',{email:'fixture@example.invalid',code:otp,rememberDevice:false});assert.equal(logged.response.status,200);cookie=logged.response.headers.getSetCookie().map(c=>c.split(';')[0]).join('; ');

@@ -47,6 +47,7 @@ export interface Env {
   RESELLPORTAL_API_KEY?: string;
   RESELLPORTAL_API_SECRET?: string;
   STEA_PREVIEW?: string;
+  STEA_STRIPE_SANDBOX?: string;
   SITE_URL?: string;
 }
 
