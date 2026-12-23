@@ -15,7 +15,7 @@ const APP_EXAMPLES = [
   { name:'YouTube', crop:'541 199 135 106', width:32 },
 ] as const;
 const CLIENTS = [
-  { name:'Clash Lite', platform:'iPhone / iPad', zhPlatform:'iPhone / iPad', slug:'ios', img:'ios' },
+  { name:'Clash Plus', platform:'iPhone / iPad', zhPlatform:'iPhone / iPad', slug:'ios', img:'clash-plus' },
   { name:'FlClash', platform:'Android', zhPlatform:'安卓', slug:'android', img:'android' },
   { name:'Clash Verge Rev', platform:'Desktop', zhPlatform:'电脑', slug:'macos', img:'macos' },
 ] as const;

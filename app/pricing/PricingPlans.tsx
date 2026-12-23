@@ -16,7 +16,7 @@ type Currency='CNY'|'USD'|'AED'|'TZS';
 const currencies:Currency[]=['CNY','USD','AED','TZS'];
 const rates:Record<Currency,number>={CNY:1,USD:0.14,AED:0.517,TZS:355};
 function money(v:number,c:Currency){const x=v*rates[c];return c==='CNY'?'¥'+x.toFixed(2):c==='USD'?'$'+x.toFixed(2):c==='AED'?x.toFixed(2)+' AED':'TSh '+Math.round(x).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',');}
-const CLIENT_GUIDE:Partial<Record<Preferences['device'],{name:string;slug:string}>>={android:{name:'FlClash',slug:'android'},ios:{name:'Clash Lite',slug:'ios'},windows:{name:'Clash Verge Rev',slug:'windows'},mac:{name:'Clash Verge Rev',slug:'macos'},linux:{name:'Clash Verge Rev',slug:'linux'}};
+const CLIENT_GUIDE:Partial<Record<Preferences['device'],{name:string;slug:string}>>={android:{name:'FlClash',slug:'android'},ios:{name:'Clash Plus',slug:'ios'},windows:{name:'Clash Verge Rev',slug:'windows'},mac:{name:'Clash Verge Rev',slug:'macos'},linux:{name:'Clash Verge Rev',slug:'linux'}};
 
 function dataLabel(plan:PublicPlan,locale:L){const t=COPY[locale];if(plan.allowance==='unconfirmed')return locale==='en'?'Data allowance: confirm with support':'流量额度：请联系客服确认';return plan.allowance==='unlimited'?(locale==='en'?`Unlimited data during ${plan.days ? 'the '+plan.days+' days' : 'the plan period'}`:`${plan.days ? plan.days+' 天内' : '套餐有效期内'}不限流量`):plan.dataGb?String(plan.dataGb).replace(/\B(?=(\d{3})+(?!\d))/g,',')+' '+(plan.dataPeriod==='monthly'?t.monthlyData:t.totalData):t.oneTime;}
 export default function PricingPlans(){

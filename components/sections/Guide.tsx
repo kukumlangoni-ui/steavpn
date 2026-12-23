@@ -31,7 +31,7 @@ const steps = [
 const setupPortal = 'https://sites.stea.africa/';
 
 const devices = [
-  { label: 'iPhone & iPad', href: setupPortal, icon: Smartphone, desc: 'Clash Lite · App Store' },
+  { label: 'iPhone & iPad', href: setupPortal, icon: Smartphone, desc: 'Clash Plus · App Store' },
   { label: 'Android', href: setupPortal, icon: Smartphone, desc: 'FlClash · APK download' },
   { label: 'Windows', href: setupPortal, icon: MonitorPlay, desc: 'Clash Verge Rev · EXE' },
   { label: 'Mac', href: setupPortal, icon: Laptop, desc: 'Clash Verge Rev · DMG' },
