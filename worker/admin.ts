@@ -7,6 +7,8 @@ import { validSupplierMethod } from '../lib/vpn-suppliers';
 import { climaxStockHandler } from './climax-stock';
 import { readSupplierOperations } from './supplier-operations';
 import { parseSupplierOffers } from '../lib/admin/supplier-decisions';
+import { readPlanControls, editPlanControl } from './plan-controls';
+import { stripeConfigured } from './stripe-checkout';
 
 export const ADMIN_COOKIE = 'stea_admin_session';
 const ADMIN_TTL_SECONDS = 60 * 60 * 12;
@@ -597,6 +599,14 @@ export async function handleAdminApi(request: Request, env: Env, url: URL): Prom
     return json({ error: 'Unauthorized.' }, 401);
   }
 
+  if(path==='/api/admin/plan-controls'&&method==='GET'){try{return json({plans:await readPlanControls(env),cardReady:stripeConfigured(env)});}catch{return json({error:'Plan controls unavailable.'},503);}}
+  const planControlMatch=path.match(/^\/api\/admin\/plan-controls\/([a-z0-9-]+)$/);
+  if(planControlMatch&&method==='PATCH'){
+    const origin=request.headers.get('origin');if(origin&&origin!==url.origin)return json({error:'Invalid origin.'},403);
+    const body=await readJson(request);
+    if(body&&(body.mode==='card'||body.mode==='both')&&!stripeConfigured(env))return json({error:'Card checkout is not configured.'},409);
+    try{const result=await editPlanControl(env,planControlMatch[1],body);return result==='updated'?json({plans:await readPlanControls(env),cardReady:stripeConfigured(env)}):json({error:result==='conflict'?'Plan changed; reload and retry.':'Invalid plan settings.'},result==='conflict'?409:400);}catch{return json({error:'Plan controls unavailable.'},503);}
+  }
   if (path === '/api/admin/climax-stock') return climaxStockHandler(request,env);
 
   if (path === '/api/admin/supplier-operations' && method === 'GET') {

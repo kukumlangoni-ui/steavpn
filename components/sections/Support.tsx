@@ -18,7 +18,7 @@ import {
   Copy,
 } from 'lucide-react';
 import { supportVariants, staggerContainer, cardItemVariants, hashFromSection, type SectionId } from '@/lib/animations';
-import {validPreferences,getCountryName} from '@/lib/plan-finder';
+import {PLANS,validPreferences,getCountryName} from '@/lib/plan-finder';
 import {deviceLabels,durationLabels,connectionLabels,allowanceLabels} from '@/components/plan-finder/copy';
 import { useTranslation } from '@/lib/i18n/I18nProvider';
 import { localizeGuideText } from '@/lib/i18n/guideChinese';
@@ -136,7 +136,11 @@ export default function SupportSection(_props: Props) {
   });
 
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get('plan') === 'android-app-monthly' && !getValues('message')) {
+    const params=new URLSearchParams(window.location.search);
+    const requested=PLANS.find(p=>p.id===params.get('plan')&&p.status==='manual');
+    if (params.get('purchase')==='manual'&&requested&&!getValues('message')) {
+      setValue('message',locale==='zh-CN'?`您好，我想购买 ${requested.zhTitle}。请确认最新价格、可用性和直接付款方式。`:`Hello STEA VPN, I want to order ${requested.title}. Please confirm the current price, availability and direct payment method.`);
+    } else if (new URLSearchParams(window.location.search).get('plan') === 'android-app-monthly' && !getValues('message')) {
       setValue('message', locale === 'zh-CN' ? '您好，我想咨询安卓应用一个月账户。请确认价格、有效期、流量和设备支持。' : 'Hello STEA VPN, I would like to request a one-month Android app login. Please confirm price, validity, data allowance and device support.');
     } else if (new URLSearchParams(window.location.search).get('plan') === 'guided-match' && !getValues('message')) {
       try {

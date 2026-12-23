@@ -6,7 +6,7 @@ const server=http.createServer(async(req,res)=>{
  const route=new URL(req.url,'http://localhost').pathname;
  if(route.startsWith('/api/')){
   res.setHeader('content-type','application/json');
-  if(route==='/api/auth/me')return res.end(JSON.stringify({authenticated:true,user:{id:'fixture',email:'fixture@example.invalid'}}));
+  if(route==='/api/plan-controls')return res.end(JSON.stringify({plans:[{planId:'lite-monthly',amountMinor:599,mode:'legacy',revision:0},{planId:'basic-monthly',amountMinor:999,mode:'legacy',revision:0},{planId:'advanced-monthly',amountMinor:1499,mode:'legacy',revision:0},{planId:'3-months',amountMinor:2799,mode:'legacy',revision:0},{planId:'pro-yearly',amountMinor:4999,mode:'legacy',revision:0},{planId:'ultra-yearly',amountMinor:8999,mode:'legacy',revision:0},{planId:'enterprise-yearly',amountMinor:14999,mode:'legacy',revision:0},{planId:'data-saver',amountMinor:6999,mode:'legacy',revision:0}]}));if(route==='/api/auth/me')return res.end(JSON.stringify({authenticated:true,user:{id:'fixture',email:'fixture@example.invalid'}}));
   if(route==='/api/create-checkout'){let b='';for await(const c of req)b+=c;checkoutRequests.push(JSON.parse(b));return res.end(JSON.stringify({checkout_url:'/success/?test=1'}));}
   res.statusCode=404;return res.end('{}');
  }

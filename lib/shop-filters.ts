@@ -22,13 +22,13 @@ export function matchesFilters(p:PublicPlan,f:ShopFilters):boolean {
  if(f.data.includes(':')) {const [period,gb]=f.data.split(':');if(p.dataPeriod!==period||p.dataGb!==Number(gb))return false;}
  return f.maxPrice===null||(p.priceCny!==undefined&&p.priceCny<=f.maxPrice);
 }
-export function filterShopOptions(p:Preferences,f:ShopFilters):ReturnType<typeof guidedRecommendations> {
+export function filterShopOptions(p:Preferences,f:ShopFilters,catalog:readonly PublicPlan[]=PLANS):ReturnType<typeof guidedRecommendations> {
  const allowance:Allowance=f.data==='any'?'either':f.data==='unlimited'?'unlimited':f.data==='one-time'||f.data.startsWith('total:')?'one-time':'capped';
  // Build compatible candidates without a budget fallback, then apply strict
  // equal terms and exact data values. The filters cannot silently broaden.
- const result=guidedRecommendations({...p,duration:f.duration,allowance,budget:undefined});
+ const result=guidedRecommendations({...p,duration:f.duration,allowance,budget:undefined},catalog);
  // 'Any duration' is an explicit invitation to include one-time offers too.
- const oneTime=f.duration==='flexible'&&(f.data==='any'||allowance==='one-time')?guidedRecommendations({...p,duration:'one-time',allowance:'one-time',budget:undefined}):{available:[],inquiries:[],planned:[]};
+ const oneTime=f.duration==='flexible'&&(f.data==='any'||allowance==='one-time')?guidedRecommendations({...p,duration:'one-time',allowance:'one-time',budget:undefined},catalog):{available:[],inquiries:[],planned:[]};
  const filter=(options:ShopOption[])=>{const seen=new Set<string>();return options.filter(({plan})=>{if(seen.has(plan.id)||!matchesFilters(plan,f))return false;seen.add(plan.id);return true;});};
  const inquiryCandidates=[...result.inquiries,...oneTime.inquiries];
  const inquiries=filter(inquiryCandidates);

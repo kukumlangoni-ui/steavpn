@@ -10,7 +10,7 @@ const server=http.createServer(async(req,res)=>{
   let raw='';for await(const c of req)raw+=c;let body={};try{body=JSON.parse(raw)}catch{};apiLog.push({route,method:req.method});
   res.setHeader('content-type','application/json');
   const json=(status,data)=>{res.statusCode=status;res.end(JSON.stringify(data));};
-  if(route==='/api/auth/me')return json(authed?200:401,authed?{user}:{error:'Not authenticated'});
+  if(route==='/api/plan-controls')return json(200,{plans:[{planId:'lite-monthly',amountMinor:599,mode:'legacy',revision:0},{planId:'basic-monthly',amountMinor:999,mode:'legacy',revision:0},{planId:'advanced-monthly',amountMinor:1499,mode:'legacy',revision:0},{planId:'3-months',amountMinor:2799,mode:'legacy',revision:0},{planId:'pro-yearly',amountMinor:4999,mode:'legacy',revision:0},{planId:'ultra-yearly',amountMinor:8999,mode:'legacy',revision:0},{planId:'enterprise-yearly',amountMinor:14999,mode:'legacy',revision:0},{planId:'data-saver',amountMinor:6999,mode:'legacy',revision:0}]});if(route==='/api/auth/me')return json(authed?200:401,authed?{user}:{error:'Not authenticated'});
   if(route==='/api/auth/signup'){assert.equal(body.email,user.email);assert.ok(body.password.length>=8);return json(200,{otp_required:true,email:user.email});}
   if(route==='/api/auth/request-code')return json(200,{otp_required:true,email:user.email});
   if(route==='/api/auth/verify-otp'){assert.equal(body.code,'123456');authed=true;return json(200,{user});}

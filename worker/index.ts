@@ -18,6 +18,8 @@ import { sendOtpEmail, sendPasswordResetEmail } from './email';
 import { CheckoutNotConfiguredError, DODO_PRODUCTS, createCheckoutUrl, verifyDodoWebhook } from './dodo';
 import { handleAdminApi, hasAdminSession } from './admin';
 import { stripeConfigured, stripePlan, createStripeCheckout, verifyStripeWebhook, recordStripePayment } from './stripe-checkout';
+import { readPlanControls, readPlanControl } from './plan-controls';
+import { liveBasePlans } from '../lib/plan-controls';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -518,8 +520,8 @@ async function handleStripeCheckout(request: Request, env: Env): Promise<Respons
   const body = await readJson(request);
   const planId = str(body?.planId);
   if (!stripePlan(planId)) return json({ error: 'Unknown or unavailable plan.' }, 400);
-  try { return json({ checkout_url: await createStripeCheckout(env, session, planId, str(body?.locale)) }); }
-  catch { return json({ error: 'Unable to start card checkout. Please try again.' }, 502); }
+  try { return json({ checkout_url: await createStripeCheckout(env, session, planId, str(body?.locale), typeof body?.expectedAmount==='number'?body.expectedAmount:undefined) }); }
+  catch(e) { if(e instanceof Error&&['PRICE_CHANGED','UNKNOWN_PLAN'].includes(e.message))return json({error:'Plan changed. Refresh pricing before continuing.'},409);return json({ error: 'Unable to start card checkout. Please try again.' }, 502); }
 }
 
 async function handleStripeWebhook(request: Request, env: Env): Promise<Response> {
@@ -548,7 +550,11 @@ async function handleCreateCheckout(request: Request, env: Env): Promise<Respons
   if (!productId || !(productId in DODO_PRODUCTS)) {
     return json({ error: 'Unknown product.' }, 400);
   }
+  const origin=request.headers.get('origin');if(origin&&origin!==new URL(request.url).origin)return json({error:'Invalid origin.'},403);
   try {
+    const base=liveBasePlans.find(p=>p.productId===productId);
+    const control=base&&await readPlanControl(env,base.id);
+    if(!control||control.mode!=='legacy')return json({error:'Plan changed. Refresh pricing before continuing.'},409);
     const checkoutUrl = await createCheckoutUrl(env, productId, session.email);
     return json({ checkout_url: checkoutUrl });
   } catch (error) {
@@ -665,6 +671,8 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
       return handleOrders(request, env);
     case 'GET /api/me/plan':
       return handleMyPlan(request, env);
+    case 'GET /api/plan-controls':
+      try{return json({plans:await readPlanControls(env)},200,{'Cache-Control':'no-store'});}catch{return json({error:'Pricing temporarily unavailable.'},503,{'Cache-Control':'no-store'});}
     case 'GET /api/payment-methods':
       return json({stripe_card:stripeConfigured(env)&&!(env.STRIPE_CARD_MODE==='test'&&url.hostname==='steavpn.stea.africa'),stripe_sandbox:stripeSandbox(env,url)},200,{'Cache-Control':'no-store'});
     case 'POST /api/stripe/create-checkout':
@@ -695,7 +703,7 @@ const worker = {
       if (stripeSandbox(env,url)) {
         // Dedicated synthetic-data environment only. No existing checkout, admin,
         // supplier or production operations are exposed. All responses are noindex.
-        const allowed = new Set(['GET /api/payment-methods','GET /api/auth/me','POST /api/auth/login','POST /api/auth/verify-otp','POST /api/auth/logout','GET /api/orders','GET /api/me/plan','POST /api/stripe/create-checkout','POST /api/webhooks/stripe']);
+        const allowed = new Set(['GET /api/plan-controls','GET /api/payment-methods','GET /api/auth/me','POST /api/auth/login','POST /api/auth/verify-otp','POST /api/auth/logout','GET /api/orders','GET /api/me/plan','POST /api/stripe/create-checkout','POST /api/webhooks/stripe']);
         if (url.pathname.startsWith('/api/')) {
           const route=`${request.method} ${url.pathname.replace(/\/+$/, '')}`;
           const result=allowed.has(route)?await handleApi(request,env,url):json({error:'Sandbox route disabled.'},403);

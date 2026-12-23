@@ -3,19 +3,19 @@ const root=join(__dirname,'..'),tmp=mkdtempSync(join(tmpdir(),'stea-stripe-'));
 buildSync({entryPoints:[join(root,'worker/index.ts')],bundle:true,platform:'node',format:'cjs',outfile:join(tmp,'worker.cjs')});
 const worker=require(join(tmp,'worker.cjs')).default;
 test('Stripe card checkout actual Worker: authenticated catalog, exact amount, signed webhook, replay/refund and isolation',async()=>{
- const db=new DatabaseSync(':memory:'), originalFetch=global.fetch;let mails=0, stripeCalls=0, checkout;
+ const db=new DatabaseSync(':memory:'), originalFetch=global.fetch;let mails=0, stripeCalls=0, checkout, expected=599;
  class Statement{ constructor(sql,values=[]){this.sql=sql;this.values=values;} bind(...values){return new Statement(this.sql,values)} async first(){return db.prepare(this.sql).get(...this.values)||null} async all(){return{success:true,results:db.prepare(this.sql).all(...this.values)}} async run(){return{success:true,meta:{changes:Number(db.prepare(this.sql).run(...this.values).changes)}}} }
- const env={AUTH_SECRET:'test-only-fixture',RESEND_API_KEY:'fixture-resend',STRIPE_CARD_MODE:'test',STRIPE_CARD_CHECKOUT_ENABLED:'1',STRIPE_SECRET_KEY:'sk_test_fixture-only',STRIPE_WEBHOOK_SECRET:'whsec_fixture-only',SITE_URL:'https://fixture.invalid',DB:{prepare:s=>new Statement(s),batch:async rows=>{db.exec('BEGIN');try{const results=await Promise.all(rows.map(r=>r.run()));db.exec('COMMIT');return results}catch(e){db.exec('ROLLBACK');throw e}}}};
+ const env={AUTH_SECRET:'test-only-fixture',ADMIN_API_TOKEN:'fixture-admin-token',RESEND_API_KEY:'fixture-resend',STRIPE_CARD_MODE:'test',STRIPE_CARD_CHECKOUT_ENABLED:'1',STRIPE_SECRET_KEY:'sk_test_fixture-only',STRIPE_WEBHOOK_SECRET:'whsec_fixture-only',SITE_URL:'https://fixture.invalid',DB:{prepare:s=>new Statement(s),batch:async rows=>{db.exec('BEGIN');try{const results=await Promise.all(rows.map(r=>r.run()));db.exec('COMMIT');return results}catch(e){db.exec('ROLLBACK');throw e}}}};
  let cookie='';
  async function api(path,method='GET',body,moreHeaders={},host='https://fixture.invalid'){const response=await worker.fetch(new Request(host+path,{method,headers:{'Content-Type':'application/json',...(cookie?{cookie}:{}),...moreHeaders},...(body!==undefined?{body:JSON.stringify(body)}:{})}),env);return {response,data:await response.json()}}
  async function signed(event,{secret=env.STRIPE_WEBHOOK_SECRET,age=0}={}){const t=Math.floor(Date.now()/1000)-age;const raw=JSON.stringify(event);const sig=createHmac('sha256',secret).update(`${t}.${raw}`).digest('hex');return api('/api/webhooks/stripe','POST',event,{'stripe-signature':`t=${t},v1=${sig}`});}
  const orders=()=>db.prepare('SELECT * FROM orders ORDER BY created_at').all();
  try{
-  for(const f of ['0001_init.sql','0002_trusted_devices.sql','0003_users_email_verified.sql','0007_stripe_checkout_sessions.sql'])db.exec(readFileSync(join(root,'migrations',f),'utf8'));
+  for(const f of ['0001_init.sql','0002_trusted_devices.sql','0003_users_email_verified.sql','0007_stripe_checkout_sessions.sql','0008_plan_controls.sql'])db.exec(readFileSync(join(root,'migrations',f),'utf8'));
   db.exec("CREATE TABLE otp_codes(email TEXT PRIMARY KEY, code TEXT NOT NULL, expires_at INTEGER NOT NULL); CREATE TABLE customers(id TEXT PRIMARY KEY,email TEXT,name TEXT,phone TEXT,plan_name TEXT,start_date TEXT,due_date TEXT,status TEXT,vpn_link TEXT,supplier_id TEXT,access_method TEXT,created_at TEXT DEFAULT (datetime('now'))); ALTER TABLE orders ADD COLUMN supplier_id TEXT; ALTER TABLE orders ADD COLUMN access_method TEXT DEFAULT 'link';");
   global.fetch=async(input,init)=>{const req=new Request(input,init);const url=new URL(req.url);
    if(url.hostname==='api.resend.com'){mails++;return Response.json({id:'fixture-mail'});}
-   if(url.hostname==='api.stripe.com'&&url.pathname==='/v1/checkout/sessions'){stripeCalls++;assert.equal(req.headers.get('Authorization'),'Bearer sk_test_fixture-only'); checkout=Object.fromEntries(new URLSearchParams(await req.text()));assert.equal(checkout['payment_method_types[0]'],'card');assert.equal(checkout['line_items[0][price_data][unit_amount]'],'599');assert.equal(checkout['line_items[0][price_data][currency]'],'cny');assert.equal(checkout.mode,'payment');assert.equal(checkout.customer_email,'fixture@example.invalid');assert.match(checkout['line_items[0][price_data][product_data][name]'],/STEA VPN/);return Response.json({id:'cs_test_fixture'+stripeCalls,url:'https://checkout.stripe.com/c/pay/cs_test_fixture'+stripeCalls});}
+   if(url.hostname==='api.stripe.com'&&url.pathname==='/v1/checkout/sessions'){stripeCalls++;assert.equal(req.headers.get('Authorization'),'Bearer sk_test_fixture-only'); checkout=Object.fromEntries(new URLSearchParams(await req.text()));assert.equal(checkout['payment_method_types[0]'],'card');assert.equal(checkout['line_items[0][price_data][unit_amount]'],String(expected));assert.equal(checkout['line_items[0][price_data][currency]'],'cny');assert.equal(checkout.mode,'payment');assert.equal(checkout.customer_email,'fixture@example.invalid');assert.match(checkout['line_items[0][price_data][product_data][name]'],/STEA VPN/);return Response.json({id:'cs_test_fixture'+stripeCalls,url:'https://checkout.stripe.com/c/pay/cs_test_fixture'+stripeCalls});}
    if(url.hostname==='api.stripe.com'&&url.pathname==='/v1/payment_intents/pi_refundfirst'){return Response.json({id:'pi_refundfirst',metadata:{integration:'steavpn-card-v1',order_reference:checkout.client_reference_id}})}
    throw Error('Unexpected external call '+url.hostname+url.pathname);};
   assert.equal((await api('/api/payment-methods')).data.stripe_card,true);
@@ -59,5 +59,22 @@ test('Stripe card checkout actual Worker: authenticated catalog, exact amount, s
   assert.equal((await signed(firstRefund)).response.status,200);
   const late=patch({id:'cs_test_fixture2',payment_intent:'pi_refundfirst',client_reference_id:checkout.client_reference_id,metadata:{integration:'steavpn-card-v1',order_reference:checkout.client_reference_id}});
   assert.equal((await signed(late)).response.status,200);assert.equal(db.prepare("SELECT status FROM orders WHERE id='stripe_pi_refundfirst'").get().status,'refunded');
+  const admin={'Authorization':'Bearer fixture-admin-token'};const route='/api/admin/plan-controls/lite-monthly';
+  assert.equal((await api('/api/admin/plan-controls')).response.status,401);
+  assert.equal((await api(route,'PATCH',{amountMinor:2000,mode:'both',revision:0}, {...admin,origin:'https://evil.invalid'})).response.status,403);
+  assert.equal((await api(route,'PATCH',{amountMinor:2000,mode:'both',revision:0},admin)).response.status,200);
+  assert.equal((await api(route,'PATCH',{amountMinor:1000,mode:'card',revision:0},admin)).response.status,409);
+  assert.equal((await api('/api/plan-controls')).data.plans.find(p=>p.planId==='lite-monthly').amountMinor,2000);
+  assert.equal((await api('/api/stripe/create-checkout','POST',{planId:'lite-monthly',expectedAmount:599})).response.status,409);
+  assert.equal((await api('/api/create-checkout','POST',{productId:'pdt_0NtRkdLOhh4CppcjmyLXS'})).response.status,409);
+  expected=2000;assert.equal((await api('/api/stripe/create-checkout','POST',{planId:'lite-monthly',expectedAmount:2000})).response.status,200);
+  const newRef=checkout.client_reference_id;
+  assert.equal((await api(route,'PATCH',{amountMinor:2500,mode:'contact',revision:1},admin)).response.status,200);
+  assert.equal((await api('/api/stripe/create-checkout','POST',{planId:'lite-monthly',expectedAmount:2500})).response.status,409);
+  const newEvent=patch({id:'cs_test_fixture3',payment_intent:'pi_pricechanged',amount_total:2000,client_reference_id:newRef,metadata:{integration:'steavpn-card-v1',order_reference:newRef}});
+  assert.equal((await signed(newEvent)).response.status,200);assert.equal(db.prepare("SELECT amount_cents FROM orders WHERE id='stripe_pi_pricechanged'").get().amount_cents,2000);
+  assert.equal((await api(route,'PATCH',{amountMinor:2500,mode:'paused',revision:2},admin)).response.status,200);
+  assert.equal((await api('/api/admin/plan-controls/android-app-monthly','PATCH',{amountMinor:1299,mode:'card',revision:0},admin)).response.status,400);
+  assert.equal((await api('/api/stripe/create-checkout','POST',{planId:'lite-monthly',expectedAmount:2500})).response.status,409);
  }finally{global.fetch=originalFetch;db.close();rmSync(tmp,{recursive:true,force:true});}
 });
