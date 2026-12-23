@@ -42,3 +42,8 @@ test('all crawlable internal links from sitemap pages resolve to exported files'
   }
  }
 });
+
+test('search engine ownership stays verifiable after static export',()=>{
+ assert.ok(fs.existsSync(path.join(out,'googlea1edb2fddcdbae06.html')),'Google HTML ownership file');
+ assert.equal(get(htmlFor('/'),/<meta name="msvalidate\.01" content="([A-F0-9]+)"/g).length,1,'Bing ownership marker');
+});
