@@ -62,21 +62,33 @@ const server=http.createServer(async(req,res)=>{
   await page.locator('#display-currency').selectOption('CNY');await page.getByRole('button',{name:'Reset filters'}).click();
   await page.getByRole('button',{name:'Switch to dark theme'}).click();assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
   await page.locator('#shop-data').selectOption('unlimited');await page.getByText('No available plan matches these filters',{exact:true}).waitFor();
-  assert.equal(await page.locator('[data-plan-comparison] article').count(),0);assert(await page.locator('[data-plan="unlimited-app-30"]').isVisible());assert.equal(await page.locator('[data-plan-inquiries] article').count(),0);
+  assert.equal(await page.locator('[data-plan-comparison] article').count(),0);assert(await page.locator('[data-plan="unlimited-app-30"]').isVisible());assert.equal(await page.locator('[data-plan-inquiries] article').count(),1);
+  assert(await page.getByText('May fit · confirm data & device limit',{exact:true}).isVisible());
+  const unknown=page.locator('[data-plan-inquiries] [data-plan="android-app-monthly"]');
+  assert(await unknown.getByText('Data allowance: confirm with support',{exact:true}).isVisible());
+  assert.equal(await unknown.getByRole('button').count(),0);
+  assert.equal(await unknown.getByRole('link',{name:'Request Android access'}).getAttribute('href'),'/support/?plan=android-app-monthly');
+  assert(await page.evaluate(()=>document.querySelector('#inquiry-options').compareDocumentPosition(document.querySelector('#future-options'))&Node.DOCUMENT_POSITION_FOLLOWING));
+  await page.locator('#shop-price').selectOption('10');assert.equal(await page.locator('[data-plan-inquiries] article').count(),0);
+  await page.locator('#shop-price').selectOption('20');await unknown.waitFor();
+  await page.locator('#shop-duration').selectOption('90');assert.equal(await page.locator('[data-plan-inquiries] article').count(),0);
+  await page.locator('#shop-duration').selectOption('30');await unknown.waitFor();
+  if(process.env.CAPTURE_INQUIRY){await page.locator('#plans').evaluate(el=>el.scrollIntoView({block:'start'}));await page.waitForTimeout(350);await page.screenshot({path:process.env.CAPTURE_INQUIRY+'-dark-'+width+'.png'});}
   await page.getByRole('button',{name:'Reset filters'}).click();await page.getByRole('button',{name:'Switch to light theme'}).click();
   if(process.env.CAPTURE_COMPARISON){await page.waitForTimeout(350);await page.locator('#plans').evaluate(el=>el.scrollIntoView({block:'start'}));await page.waitForTimeout(350);await page.screenshot({path:process.env.CAPTURE_COMPARISON+'-'+width+'.png'});}
   await page.getByRole('button',{name:'Edit preferences',exact:true}).click();
   const f=page.getByRole('region',{name:'Find your VPN',exact:true});
   await f.getByRole('button',{name:'Continue',exact:true}).click();
+  await f.getByRole('button',{name:'App login',exact:true}).click();
   await f.getByRole('button',{name:'Fine-tune my plan (optional)',exact:true}).click();
   await f.getByRole('button',{name:'No data limit',exact:true}).click();
   await f.getByRole('button',{name:'Show my matches',exact:true}).click();
   await page.getByText('No available plan matches these filters',{exact:true}).waitFor();
-  assert.equal(await page.locator('[data-plan="android-app-monthly"]').count(),0);assert.equal(await page.locator('[data-plan="lite-monthly"]').count(),0);
+  assert.equal(await page.locator('[data-plan="android-app-monthly"]').count(),1);assert.equal(await page.locator('[data-plan="lite-monthly"]').count(),0);await page.locator('#shop-price').selectOption('20');
   assert(await page.locator('[data-plan="unlimited-app-30"]').isVisible());
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   if(width>=1024){await page.getByRole('button',{name:'Change language'}).click();await page.getByRole('option',{name:'简体中文'}).click();}else await page.getByRole('button',{name:'切换到中文'}).click();
-  await page.getByText('没有符合筛选条件的可购买套餐',{exact:true}).waitFor();assert(await page.getByLabel('使用期限').isVisible());assert(await page.getByLabel('流量',{exact:true}).isVisible());
+  await page.getByText('没有符合筛选条件的可购买套餐',{exact:true}).waitFor();assert(await page.getByText('可能适合 · 请确认流量与设备限制',{exact:true}).isVisible());assert.equal(await page.locator('[data-plan-inquiries] article').count(),1);if(process.env.CAPTURE_INQUIRY){await page.locator('#plans').evaluate(el=>el.scrollIntoView({block:'start'}));await page.waitForTimeout(350);await page.screenshot({path:process.env.CAPTURE_INQUIRY+'-zh-'+width+'.png'});}assert(await page.getByLabel('使用期限').isVisible());assert(await page.getByLabel('流量',{exact:true}).isVisible());
   assert.deepEqual(errors,[]);await page.close();console.log('PASS guided-first shop, iPhone 14-day alternative, planned request, dynamic total and Android quote at '+width);
  }}finally{await browser.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;server.close()});

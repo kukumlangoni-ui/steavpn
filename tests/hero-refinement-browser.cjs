@@ -28,11 +28,13 @@ const server=http.createServer((req,res)=>{
   });
   await p.waitForFunction(()=>[...document.querySelectorAll('#home img')].every(e=>e.complete&&e.naturalWidth>0));
   let data=await inspect();assert.equal(data.overflow,false);assert(data.globeLoaded&&data.appsLoaded&&data.finder&&data.globe.width>100);
+  assert.equal(await p.locator('img[src="/social-optimized.png"]').count(),2,'original app logos in hero and below finder');
+  assert.match(await p.locator('#home img.stea-hero-app-icons').evaluate(el=>getComputedStyle(el).filter),/stea-light-logo-ink/);
   if(width>=1024)assert(data.h.right<=data.globe.x+12,'hero copy must not cross into the globe');
   else assert(data.h.bottom<data.globe.y,'mobile copy must precede globe');
   await p.screenshot({path:'/tmp/hero-refined-'+width+'.png'});
   if(width===1440){await p.locator('#plan-finder').scrollIntoViewIfNeeded();await p.screenshot({path:'/tmp/hero-refined-finder.png'});assert(data.secondary.some(x=>x.rect.height>=200&&x.opacity==='1'));}
-  await p.getByRole('button',{name:'Switch to dark theme'}).click();await p.waitForFunction(()=>document.documentElement.dataset.theme==='dark');assert.equal((await inspect()).overflow,false);
+  await p.getByRole('button',{name:'Switch to dark theme'}).click();await p.waitForFunction(()=>document.documentElement.dataset.theme==='dark');assert.equal((await inspect()).overflow,false);assert.equal(await p.locator('#home img.stea-hero-app-icons').evaluate(el=>getComputedStyle(el).filter),'none');
   if(width===1440||width===390){await p.locator('#home').scrollIntoViewIfNeeded();await p.screenshot({path:'/tmp/hero-refined-dark-'+width+'.png'});}
   if(width>=1024){await p.getByRole('button',{name:'Change language'}).click();await p.getByRole('option',{name:'简体中文'}).click();}
   else await p.getByRole('button',{name:'切换到中文'}).click();

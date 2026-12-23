@@ -212,6 +212,23 @@ export default function PremiumGlobeHero() {
               repeat: reducedMotion || !visible ? 0 : Infinity,
             }}
           />
+          {/* The original transparent artwork stays unchanged. Only near-white
+              wordmark ink in the upper row is adapted for the light theme;
+              saturated brand colors and the lower-row icons are preserved. */}
+          <svg width="0" height="0" aria-hidden="true" className="absolute pointer-events-none">
+            <defs>
+              <filter id="stea-light-logo-ink" x="0" y="0" width="1" height="1" primitiveUnits="objectBoundingBox" colorInterpolationFilters="sRGB">
+                <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .2126 .7152 .0722 0 0" result="luminance"/>
+                <feComponentTransfer in="luminance" result="nearWhite">
+                  <feFuncA type="discrete" tableValues="0 0 0 0 0 0 0 0 1 1"/>
+                </feComponentTransfer>
+                <feComposite in="nearWhite" in2="SourceAlpha" operator="in" result="whiteInk"/>
+                <feFlood x="0" y="0" width="1" height=".46" floodColor="#242124" result="upperInk"/>
+                <feComposite in="upperInk" in2="whiteInk" operator="in" result="darkInk"/>
+                <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="darkInk"/></feMerge>
+              </filter>
+            </defs>
+          </svg>
           <img
             src="/social-optimized.png"
             alt="Illustrative social and streaming app icons"

@@ -34,6 +34,11 @@ export default function HomePage() {
     </div>
     <PlanFinder locale={locale} onComplete={go}/>
    </div>
+   <div className="relative mx-auto max-w-7xl border-t border-white/10 px-4 pb-6 pt-4 text-center sm:px-7 sm:pb-8 sm:pt-5">
+    <p className="text-[10px] font-bold uppercase tracking-[.18em] text-white/65">{locale==='zh-CN'?'常见应用示例':'Familiar apps, wherever your day takes you'}</p>
+    <img src="/social-optimized.png" alt={locale==='zh-CN'?'Netflix、Disney+、Prime Video、Max、Hulu、ChatGPT、TikTok、Instagram、WhatsApp、Google、YouTube、Spotify、Snapchat、SonaChat':'Netflix, Disney+, Prime Video, Max, Hulu, ChatGPT, TikTok, Instagram, WhatsApp, Google, YouTube, Spotify, Snapchat, SonaChat'} loading="lazy" decoding="async" className="stea-hero-app-icons mt-1 h-auto max-w-full object-contain"/>
+    <p className="text-[10px] leading-4 text-white/60">{locale==='zh-CN'?'图标仅为应用示例，不代表合作关系或保证访问。':'Illustrative app icons; no affiliation or access guarantee.'}</p>
+   </div>
   </section>
   <section className="mx-auto max-w-7xl px-4 py-8 sm:px-7 sm:py-12">
    <h2 className="text-xl font-bold text-white sm:text-3xl">{j.shortcuts}</h2><p className="mt-2 text-sm text-white/65">{j.shortcutDesc}</p>

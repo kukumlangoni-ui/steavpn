@@ -30,5 +30,18 @@ export function filterShopOptions(p:Preferences,f:ShopFilters):ReturnType<typeof
  // 'Any duration' is an explicit invitation to include one-time offers too.
  const oneTime=f.duration==='flexible'&&(f.data==='any'||allowance==='one-time')?guidedRecommendations({...p,duration:'one-time',allowance:'one-time',budget:undefined}):{available:[],inquiries:[],planned:[]};
  const filter=(options:ShopOption[])=>{const seen=new Set<string>();return options.filter(({plan})=>{if(seen.has(plan.id)||!matchesFilters(plan,f))return false;seen.add(plan.id);return true;});};
- return {available:filter([...result.available,...oneTime.available]),inquiries:filter([...result.inquiries,...oneTime.inquiries]),planned:filter([...result.planned,...oneTime.planned])};
+ const inquiryCandidates=[...result.inquiries,...oneTime.inquiries];
+ const inquiries=filter(inquiryCandidates);
+ // Unknown allowance is never an exact data match or orderable. Keep a
+ // separate confirmation-only alternative if that is the only filter
+ // preventing an otherwise compatible, exact-term Android app inquiry.
+ for(const option of inquiryCandidates){
+  const plan=option.plan;
+  if(plan.id!=='android-app-monthly'||plan.status!=='inquiry'||plan.allowance!=='unconfirmed'||p.device!=='android'||(p.connection!=='app'&&p.connection!=='either'))continue;
+  if(f.duration!==String(plan.days)||!(f.data==='unlimited'||f.data==='capped'||f.data.startsWith('monthly:')))continue;
+  if(!option.differences.includes('unconfirmed-allowance')||option.differences.some(d=>d==='longer'||d==='connection'||d==='budget'))continue;
+  if(!matchesFilters(plan,{...f,data:'any'})||inquiries.some(o=>o.plan.id===plan.id))continue;
+  inquiries.push(option);
+ }
+ return {available:filter([...result.available,...oneTime.available]),inquiries,planned:filter([...result.planned,...oneTime.planned])};
 }
