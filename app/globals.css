@@ -3674,3 +3674,31 @@ html[data-theme="light"] .stea-contact-actions a{color:#fff!important}
 .stea-contact-scan-link{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:var(--stea-brand-strong);font-weight:700}
 #contact-codes{scroll-margin-top:86px}
 .stea-contact-intro h1,.stea-contact-panel h2,.stea-checkout-inner h2{color:var(--stea-public-text)!important}
+
+/* Pricing cards: connection examples use known local client artwork; social
+   icons are illustrative, not a promise of access or included subscriptions. */
+.stea-premium-plan{position:relative;isolation:isolate;border-radius:23px;transition:border-color .2s ease,box-shadow .2s ease}
+.stea-premium-plan:hover{border-color:rgba(232,138,30,.48);box-shadow:0 15px 45px -32px rgba(232,138,30,.35)}
+.stea-plan-apps{display:grid;gap:10px;margin:0 0 12px}
+.stea-plan-client-box,.stea-plan-brand-box{background:var(--stea-public-panel-soft);border:1px solid var(--stea-public-border-soft);padding:10px;border-radius:14px;min-width:0}
+.stea-plan-app-heading{display:flex;gap:6px;align-items:center;color:var(--stea-public-text);font-size:12px;font-weight:750;line-height:1.4}
+.stea-plan-app-heading svg{flex-shrink:0;color:var(--stea-brand-strong)}
+.stea-plan-client-box p,.stea-plan-brand-box p,.stea-plan-ad-note p{color:var(--stea-public-text-muted);font-size:10px;line-height:1.5;margin:4px 0 0}
+.stea-plan-clients{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:9px}
+.stea-plan-client{position:relative;display:flex;align-items:center;flex-direction:column;justify-content:flex-start;gap:3px;min-width:0;padding:7px 3px 6px;border:1px solid var(--stea-public-border);border-radius:11px;background:var(--stea-public-panel-strong);color:var(--stea-public-text);text-align:center;transition:border-color .15s}
+.stea-plan-client:hover{border-color:#e88a1e}
+.stea-plan-client strong{font-size:10px;line-height:1.25;font-weight:750;max-width:100%;overflow-wrap:anywhere}
+.stea-plan-client small{font-size:9px;color:var(--stea-public-text-muted)}
+.stea-plan-client-icon{border-radius:9px;background:#fff;object-fit:contain;display:block;flex-shrink:0}
+.stea-plan-client-arrow{position:absolute;right:3px;top:3px;color:var(--stea-public-text-muted)}
+.stea-plan-phone{display:flex;gap:10px;align-items:center}
+.stea-plan-phone-icon{width:44px;height:44px;display:grid;place-items:center;flex-shrink:0;border-radius:12px;color:var(--stea-brand-strong);border:1px solid rgba(232,138,30,.25);background:rgba(232,138,30,.09)}
+.stea-plan-brand-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;align-items:center}
+.stea-plan-brand-icon{width:35px;height:35px;display:grid;place-items:center;border-radius:10px;background:#111321;border:1px solid rgba(255,255,255,.09);overflow:hidden;flex-shrink:0}
+.stea-plan-brand-icon:has(svg[aria-label="Netflix"]){width:49px}
+html[data-theme="light"] .stea-plan-brand-icon{background:#171722;border-color:#171722}
+.stea-plan-brand-icon svg{display:block;overflow:hidden}
+.stea-plan-ad-note{display:flex;align-items:flex-start;gap:7px;border:1px solid rgba(232,138,30,.26);border-radius:12px;padding:9px 10px;background:rgba(232,138,30,.07);min-width:0}
+.stea-plan-ad-note svg{color:var(--stea-brand-strong);flex-shrink:0;margin-top:1px}
+.stea-plan-ad-note strong{font-size:11px;font-weight:750;color:var(--stea-public-text)}
+@media(prefers-reduced-motion:reduce){.stea-premium-plan,.stea-plan-client{transition:none}}
