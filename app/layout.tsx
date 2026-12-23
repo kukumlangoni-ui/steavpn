@@ -47,6 +47,8 @@ export const metadata: Metadata = {
     canonical: canonicalUrl('/'),
   },
   manifest: '/manifest.json',
+  // Public, site-specific ownership marker for Bing Webmaster Tools.
+  verification: { other: { 'msvalidate.01': '1F36BBE928654122708498A26EA344DE' } },
   icons: {
     icon: [
       { url: '/favicon-16x16.png?v=steavpn2', sizes: '16x16', type: 'image/png' },
