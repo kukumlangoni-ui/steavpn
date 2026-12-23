@@ -26,7 +26,7 @@ test('private and transactional routes have noindex and are absent from sitemap'
 });
 test('retail facts, setup links, and supplier activation state agree across public pages',()=>{
  const china=htmlFor('/vpn-for-china/'),pricing=htmlFor('/pricing/'),home=htmlFor('/'),faq=htmlFor('/faq/'),servers=htmlFor('/servers/');
- assert.ok(china.includes('60GB monthly plan from ¥5.99'));assert.ok(pricing.includes('¥5.99'));assert.ok(!china.includes('200GB monthly plan from ¥9'));
+ assert.ok(china.includes('60GB monthly plan from ¥5.99'));assert.ok(pricing.includes('Find a plan that fits.'));assert.ok(pricing.includes('plan-finder'));assert.ok(!/<article[^>]+data-plan=/.test(pricing)); // The user explicitly requested guide-first. Actual prices are covered by plan-finder and browser tests.assert.ok(!china.includes('200GB monthly plan from ¥9'));
  assert.ok(home.includes('href="/guide/ios/"')&&home.includes('href="/guide/android/"'));assert.ok(!home.includes('Install the official WireGuard app'));
  assert.ok(faq.includes('Dodo Payments'));assert.ok(!faq.includes('All checkout is processed securely by Stripe'));
  assert.ok(!servers.includes('2,000+ users')&&!servers.includes('99.9% Uptime SLA')&&!servers.includes('80+ servers'));

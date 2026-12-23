@@ -347,7 +347,7 @@ const version =
   crypto
     .createHash('sha256')
     .update(
-      'navigation-v2\n' + unique.join('\n')
+      'navigation-v3-verified-script-mime\n' + unique.join('\n')
     )
     .digest('hex')
     .slice(0, 12);
@@ -520,6 +520,18 @@ async function liveNavigationNetworkOnly(
   }
 }
 
+// A 200 HTML fallback is not a valid JavaScript/CSS asset. Never retain
+// it under a hashed URL, including during a deployment propagation window.
+function validStaticAsset(rawUrl, response) {
+  if (!response || !response.ok || response.redirected) return false;
+  const pathname = new URL(rawUrl, self.location.origin).pathname;
+  if (!pathname.startsWith('/_next/static/')) return true;
+  const type = (response.headers.get('content-type') || '').toLowerCase();
+  if (pathname.endsWith('.js')) return type.includes('javascript') || type.includes('ecmascript');
+  if (pathname.endsWith('.css')) return type.includes('text/css');
+  return !type.includes('text/html');
+}
+
 async function safePrecache() {
   const cache =
     await caches.open(CACHE_NAME);
@@ -541,8 +553,7 @@ async function safePrecache() {
             );
 
           if (
-            response &&
-            response.ok && !response.redirected
+            validStaticAsset(url, response)
           ) {
             await cache.put(
               url,
@@ -664,18 +675,16 @@ async function assetResponse(
   const cached =
     await cache.match(request);
 
-  if (cached && !cached.redirected) {
+  if (cached && validStaticAsset(request.url, cached)) {
     return cached;
   }
+  if (cached) { try { await cache.delete(request); } catch {} }
 
   try {
-    const response =
-      await fetch(request);
+    const hashed = new URL(request.url).pathname.startsWith('/_next/static/');
+    const response = await fetch(request, hashed ? { cache: 'reload' } : undefined);
 
-    if (
-      response &&
-      response.ok && !response.redirected
-    ) {
+    if (validStaticAsset(request.url, response)) {
       await cache.put(
         request,
         response.clone()

@@ -18,6 +18,8 @@ import {
   Copy,
 } from 'lucide-react';
 import { supportVariants, staggerContainer, cardItemVariants, hashFromSection, type SectionId } from '@/lib/animations';
+import {validPreferences,getCountryName} from '@/lib/plan-finder';
+import {deviceLabels,durationLabels,connectionLabels,allowanceLabels} from '@/components/plan-finder/copy';
 import { useTranslation } from '@/lib/i18n/I18nProvider';
 import { localizeGuideText } from '@/lib/i18n/guideChinese';
 import { useRouter } from 'next/navigation';
@@ -136,6 +138,14 @@ export default function SupportSection(_props: Props) {
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get('plan') === 'android-app-monthly' && !getValues('message')) {
       setValue('message', locale === 'zh-CN' ? '您好，我想咨询安卓应用一个月账户。请确认价格、有效期、流量和设备支持。' : 'Hello STEA VPN, I would like to request a one-month Android app login. Please confirm price, validity, data allowance and device support.');
+    } else if (new URLSearchParams(window.location.search).get('plan') === 'guided-match' && !getValues('message')) {
+      try {
+        const prefs:unknown=JSON.parse(sessionStorage.getItem('stea-plan-finder')||'null');
+        if(validPreferences(prefs)) {
+          const detail=[getCountryName(prefs.country,locale),deviceLabels[prefs.device][locale],String(prefs.devices),durationLabels[prefs.duration][locale],connectionLabels[prefs.connection][locale],allowanceLabels[prefs.allowance][locale],prefs.budget?'¥'+prefs.budget:''].filter(Boolean).join(' · ');
+          setValue('message',(locale==='zh-CN'?'您好，请帮我确认符合以下需求的套餐：':'Hello STEA VPN, please confirm an option for my preferences: ')+detail);
+        }
+      } catch {}
     }
   }, [getValues, setValue, locale]);
 
