@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -121,6 +121,8 @@ export default function SupportSection(_props: Props) {
     register,
     handleSubmit,
     reset,
+    getValues,
+    setValue,
     formState: { errors },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -130,6 +132,12 @@ export default function SupportSection(_props: Props) {
       message: '',
     },
   });
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('plan') === 'android-app-monthly' && !getValues('message')) {
+      setValue('message', locale === 'zh-CN' ? '您好，我想咨询安卓应用一个月账户。请确认价格、有效期、流量和设备支持。' : 'Hello STEA VPN, I would like to request a one-month Android app login. Please confirm price, validity, data allowance and device support.');
+    }
+  }, [getValues, setValue, locale]);
 
   const copyId = (value: string, key: string) => {
     if (!navigator.clipboard) return;
