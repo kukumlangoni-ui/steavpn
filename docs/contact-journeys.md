@@ -6,3 +6,6 @@
 - Premium theme-aware plan dialog preserves all existing order controls, including disabled preview/Stripe and contact-only modes. The subtle amber glow respects reduced motion, and dialog supports close, Escape and backdrop dismissal.
 - No D1 schema changes, supplier changes, price edits, gateway configuration or payment behavior changes. Previous production version 2b6f7ce3-c96b-4697-9990-2c61a5f6b412 is the rollback point.
 - Verification: 58 automated regressions passed; browser tests cover desktop light English, mobile dark Chinese, 320 px light English, dynamic price fixtures, selected plan/preferences, contact QR assets, general support, direct-payment and compatibility navigation; card/admin plan tests retained. No actual payment or message was submitted.
+
+## Verified production release, 2026-12-23
+PR 14 merged as af9cc4e44b74fc5409e154715ca695c4d6268bab. Noindex preview 694ed86f verified intent-specific messages and both QR images. Production version b939e0f6-e171-4e7f-9b70-c13bb8882bdb served 100% traffic, with live Stripe bindings preserved. Hosted browser verified payment request at real Lite Monthly price ¥5.99, and a guided Tanzania/Android compatibility request retained selected plan and preferences. No payment or external message was sent.

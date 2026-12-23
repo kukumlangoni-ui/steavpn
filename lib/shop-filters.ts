@@ -1,4 +1,4 @@
-import { DURATIONS, PLANS, type Allowance, type Duration, type Preferences, type PublicPlan } from './plan-finder';
+import { DURATIONS, PLANS, type Allowance, type Duration, type Preferences, type PublicPlan, type Device, type Connection } from './plan-finder';
 import { guidedRecommendations, type ShopOption } from './guided-shop';
 
 export type DataFilter='any'|'capped'|'unlimited'|'one-time'|`monthly:${number}`|`total:${number}`;
@@ -44,4 +44,13 @@ export function filterShopOptions(p:Preferences,f:ShopFilters,catalog:readonly P
   inquiries.push(option);
  }
  return {available:filter([...result.available,...oneTime.available]),inquiries,planned:filter([...result.planned,...oneTime.planned])};
+}
+
+// Catalog browsing deliberately does not invent a country, device or user profile.
+export const initialBrowseFilters=():ShopFilters=>({duration:'flexible',data:'any',maxPrice:null});
+export function browseShopOptions(f:ShopFilters,device:Device|'any'='any',connection:Connection='either',catalog:readonly PublicPlan[]=PLANS):ReturnType<typeof guidedRecommendations>{
+ const supportedSetupDevices:Device[]=['android','ios','windows','mac','linux'];
+ const opts:ShopOption[]=catalog.filter(p=>matchesFilters(p,f)&&(connection==='either'||p.connection===connection)&&(device==='any'||(p.platforms?p.platforms.includes(device):p.connection==='link'&&supportedSetupDevices.includes(device)))).map(plan=>({plan,differences:[]}));
+ const price=(a:ShopOption,b:ShopOption)=>(a.plan.priceCny??Infinity)-(b.plan.priceCny??Infinity)||(a.plan.days??Infinity)-(b.plan.days??Infinity);
+ return {available:opts.filter(o=>o.plan.status==='manual').sort(price),inquiries:opts.filter(o=>o.plan.status==='inquiry'),planned:opts.filter(o=>o.plan.status==='coming-soon')};
 }

@@ -42,6 +42,16 @@ export async function climaxStockHandler(request:Request,env:Env):Promise<Respon
   const now=new Date().toISOString();
   if(action==='reserve'){
    if(confirmed!==true||typeof reference!=='string'||!/^[a-zA-Z0-9][a-zA-Z0-9 ._:/#-]{0,99}$/.test(reference.trim()))return response({error:'A verified order or customer reference and confirmation are required'},400);
+   const linked=/^(customer|order):([A-Za-z0-9_-]{1,80})$/.exec(reference.trim());
+   if(linked?.[1]==='customer'){
+    const customer=await env.DB.prepare("SELECT id FROM customers WHERE id=? AND supplier_id='climax' AND access_method='app' AND status IN ('Pending','Active')").bind(linked[2]).first();
+    if(!customer)return response({error:'Selected Climax customer not available'},409);
+   }else if(linked?.[1]==='order'){
+    const order=await env.DB.prepare("SELECT id FROM orders WHERE id=? AND lower(status)='paid'").bind(linked[2]).first();
+    if(!order)return response({error:'Selected paid order not available'},409);
+   }else if(/^(customer|order):/i.test(reference.trim())){
+    return response({error:'Invalid linked record'},400);
+   }
    const result=await env.DB.prepare('INSERT OR IGNORE INTO climax_stock_assignments(stock_id,reference,reserved_at) VALUES (?,?,?)').bind(id,reference.trim(),now).run();
    if(!result.success||result.meta?.changes!==1)return response({error:'Account or reference already assigned; refresh inventory'},409);
    return response({ok:true});

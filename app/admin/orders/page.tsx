@@ -3,6 +3,7 @@ import {useAdminT} from '@/lib/admin/i18n';
 
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { Loader2, RefreshCw, ShoppingBag } from 'lucide-react';
 import AdminShell from '@/components/admin/AdminShell';
 import SupplierPicker from '@/components/admin/SupplierPicker';
@@ -269,6 +270,7 @@ export default function AdminOrdersPage() {
               <p className="text-[11.5px] text-white/40">{activeOrder.email}</p>
             </div>
             <SupplierPicker supplierId={supplierId} method={accessMethod} onChange={(id, method) => {setSupplierId(id); setAccessMethod(method); setHandoffConfirmed(false);}}/>
+            {supplierId==='climax'&&<Link href={'/admin/climax/?order='+encodeURIComponent(activeOrder.id)} className="block rounded-xl border border-orange-400/25 p-3 text-sm font-bold text-orange-300">{tr("Assign or view Climax stock")}</Link>}
             {accessMethod === 'app' ? <div className="rounded-xl border border-amber-400/20 p-3 text-xs leading-5 text-white/70">
               {tr("Deliver the individual app credentials securely outside STEA. No passwords or PINs are stored by this form.")}
               <label className="mt-3 flex items-start gap-2"><input type="checkbox" checked={handoffConfirmed} onChange={e => setHandoffConfirmed(e.target.checked)}/>{tr("I verified resale permission, tested the account and delivered the login separately. Marking fulfilled will remove any old link from this order.")}</label>

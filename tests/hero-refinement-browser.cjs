@@ -28,7 +28,7 @@ const server=http.createServer((req,res)=>{
   });
   await p.waitForFunction(()=>[...document.querySelectorAll('#home img')].every(e=>e.complete&&e.naturalWidth>0));
   let data=await inspect();assert.equal(data.overflow,false);assert(data.globeLoaded&&data.appsLoaded&&data.finder&&data.globe.width>100);
-  assert.equal(await p.locator('img[src="/social-optimized.png"]').count(),2,'original app logos in hero and below finder');
+  assert.equal(await p.locator('img[src="/social-optimized.png"]').count(),1,'original app logos appear only in hero');
   assert.match(await p.locator('#home img.stea-hero-app-icons').evaluate(el=>getComputedStyle(el).filter),/stea-light-logo-ink/);
   if(width>=1024)assert(data.h.right<=data.globe.x+12,'hero copy must not cross into the globe');
   else assert(data.h.bottom<data.globe.y,'mobile copy must precede globe');
@@ -48,7 +48,7 @@ const server=http.createServer((req,res)=>{
  const destination=p.locator('#home').getByText('Find plans for',{exact:true}).locator('..');
  const before=await destination.innerText();await p.waitForTimeout(3500);assert.notEqual(await destination.innerText(),before,'destination rotates');
  await p.getByRole('link',{name:'Find my VPN',exact:true}).click();await p.waitForURL('**/#plan-finder');assert(await p.locator('#plan-finder').isVisible());
- await p.locator('#home').getByRole('link',{name:'View Plans',exact:true}).click();await p.waitForURL('**/pricing/');assert(await p.getByRole('heading',{name:'Find a plan that fits.'}).isVisible());
+ await p.locator('#home').getByRole('link',{name:'View Plans',exact:true}).click();await p.waitForURL(u=>u.pathname.replace(/\/$/,'')==='/pricing'&&u.searchParams.get('browse')==='1');await p.getByRole('heading',{name:'All VPN plans',exact:true}).waitFor();
  console.log('PASS normal motion and both plan entry points');await c.close();
  }finally{await browser.close();server.close();}
 })().catch(e=>{console.error(e);server.close();process.exitCode=1;});

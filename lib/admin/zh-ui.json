@@ -298,5 +298,9 @@
   "No data limit": "不限流量",
   "Email verification required.": "需要邮箱验证。",
   "No account found. Please contact support.": "未找到账户，请联系客服。",
-  "Plans": "套餐管理"
+  "Plans": "套餐管理",
+  "Climax stock": "Climax 库存",
+  "Use Climax Android plan": "使用 Climax 安卓套餐",
+  "Assign or view Climax stock": "分配或查看 Climax 库存",
+  "Save the pending customer first; the stock allocation screen will open automatically.": "先保存待处理客户，之后自动打开库存分配页面。"
 }
