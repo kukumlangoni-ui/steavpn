@@ -15,7 +15,7 @@ const PHONE_LABEL = '+86 197 1585 2043';
 const WECHAT = 'ixaiah-iBoY';
 const EMAIL = 'kukumlangoni@gmail.com';
 type Intent = 'help' | 'compatibility' | 'payment' | 'android';
-type Context = { intent: Intent; planId?: string; prefs?: Preferences };
+type Context = { intent: Intent; planId?: string; prefs?: Preferences; browse?:boolean };
 const defaultContext: Context = { intent: 'help' };
 
 function getContext(): Context {
@@ -28,7 +28,7 @@ function getContext(): Context {
   if (intent !== 'help' && (q.get('match') === '1' || q.get('plan') === 'guided-match')) {
     try { const saved: unknown = JSON.parse(sessionStorage.getItem('stea-plan-finder') || 'null'); if (validPreferences(saved)) prefs = saved; } catch {}
   }
-  return { intent, planId: plan?.id, prefs };
+  return { intent, planId: plan?.id, prefs, browse:q.get('browse')==='1' };
 }
 
 export default function SupportSection(_props: { navigate?: (s: SectionId) => void }) {
@@ -86,7 +86,7 @@ export default function SupportSection(_props: { navigate?: (s: SectionId) => vo
       <div className="stea-contact-intro">
         <span className="stea-contact-kicker"><IntentIcon size={15}/>{payment ? tr('DIRECT PAYMENT', '直接付款') : compatibility ? tr('COMPATIBILITY CHECK', '兼容性检查') : android ? tr('ANDROID ACCESS', '安卓账户') : tr('SUPPORT CENTER', '客服中心')}</span>
         <h1>{heading}</h1><p>{subheading}</p>
-        {isPlanRequest && <Link href="/pricing/?match=1" className="stea-contact-back">{tr('Back to plans', '返回套餐')} <ArrowRight size={14}/></Link>}
+        {isPlanRequest && <Link href={context.browse?"/pricing/?browse=1":"/pricing/?match=1"} className="stea-contact-back">{tr('Back to plans', '返回套餐')} <ArrowRight size={14}/></Link>}
       </div>
       <div className="stea-contact-grid">
         <div className="stea-contact-panel" id="contact-codes">
