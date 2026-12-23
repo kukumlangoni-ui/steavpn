@@ -9,7 +9,7 @@ test('actual Worker existing signup, OTP, session and Dodo cart work against iso
  let cookie='';
  async function api(path,method='GET',body){const response=await worker.fetch(new Request('https://fixture.invalid'+path,{method,headers:{'Content-Type':'application/json',...(cookie?{cookie}:{})},...(body?{body:JSON.stringify(body)}:{})}),env);return {response,data:await response.json()}}
  try{
-  for(const f of ['0001_init.sql','0002_trusted_devices.sql','0003_users_email_verified.sql'])db.exec(readFileSync(join(root,'migrations',f),'utf8'));
+  for(const f of ['0001_init.sql','0002_trusted_devices.sql','0003_users_email_verified.sql','0008_plan_controls.sql'])db.exec(readFileSync(join(root,'migrations',f),'utf8'));
   db.exec('CREATE TABLE otp_codes(email TEXT PRIMARY KEY, code TEXT NOT NULL, expires_at INTEGER NOT NULL); CREATE TABLE customers(id TEXT PRIMARY KEY,email TEXT,name TEXT,phone TEXT,plan_name TEXT,start_date TEXT,due_date TEXT,status TEXT,vpn_link TEXT,supplier_id TEXT,access_method TEXT,created_at TEXT DEFAULT (datetime(\'now\'))); ALTER TABLE orders ADD COLUMN supplier_id TEXT; ALTER TABLE orders ADD COLUMN access_method TEXT DEFAULT \'link\';');
   global.fetch=async(input,init)=>{const req=new Request(input,init);const url=new URL(req.url);const body=await req.json();
    if(url.hostname==='api.resend.com'){mail++;assert.deepEqual(body.to,['fixture@example.invalid']);return Response.json({id:'fixture-mail'});}

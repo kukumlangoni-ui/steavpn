@@ -44,9 +44,9 @@ export function validPreferences(v:unknown):v is Preferences{
  return (p.purpose===undefined||isPurpose(p.purpose))&&typeof p.country==='string'&&COUNTRIES.includes(p.country)&&DEVICES.includes(p.device)&&Number.isInteger(p.devices)&&p.devices>=1&&p.devices<=50&&CONNECTIONS.includes(p.connection)&&ALLOWANCES.includes(p.allowance)&&DURATIONS.includes(p.duration)&&(p.budget===undefined||(Number.isFinite(p.budget)&&p.budget>0&&p.budget<=100000));
 }
 export type Match = {plan:PublicPlan;needsConfirmation:boolean};
-export function findMatches(p:Preferences):Match[]{
+export function findMatches(p:Preferences,catalog:readonly PublicPlan[]=PLANS):Match[]{
  if(!validPreferences(p))return [];
- return PLANS.filter(plan=>{
+ return catalog.filter(plan=>{
   if(plan.status==='inquiry'&&(p.devices!==1||p.allowance!=='either'||(!['30','flexible'].includes(p.duration)&&!(p.purpose==='travel'&&Number(p.duration)<=30))))return false;
   if(p.connection!=='either'&&plan.connection!==p.connection)return false;
   if(p.allowance!=='either'&&plan.allowance!==p.allowance)return false;

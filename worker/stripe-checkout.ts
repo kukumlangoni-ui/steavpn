@@ -1,6 +1,8 @@
 import type { Env, SessionUser } from './env';
 import { timingSafeEqualStrings } from './auth';
 import { PLANS } from '../lib/plan-finder';
+import { hasCard } from '../lib/plan-controls';
+import { readPlanControl } from './plan-controls';
 
 const TAG = 'steavpn-card-v1';
 const CHECKOUT_HOST = 'checkout.stripe.com';
@@ -29,10 +31,13 @@ export function stripePlan(planId: string) {
   return { id: plan.id, name: plan.title, zhName: plan.zhTitle, amount: Math.round(plan.priceCny! * 100), currency: 'cny' };
 }
 
-export async function createStripeCheckout(env: Env, user: SessionUser, planId: string, locale: string): Promise<string> {
+export async function createStripeCheckout(env: Env, user: SessionUser, planId: string, locale: string, expectedAmount?: number): Promise<string> {
   if (!stripeConfigured(env)) throw new Error('STRIPE_DISABLED');
   const plan = stripePlan(planId);
-  if (!plan || !emailPattern.test(user.email)) throw new Error('UNKNOWN_PLAN');
+  const current=await readPlanControl(env,planId);
+  if (!plan || !current || !hasCard(current.mode) || !emailPattern.test(user.email)) throw new Error('UNKNOWN_PLAN');
+  if ((current.revision>0 || expectedAmount!==undefined) && expectedAmount!==current.amountMinor) throw new Error('PRICE_CHANGED');
+  plan.amount=current.amountMinor;
   const reference = crypto.randomUUID();
   const site = (env.SITE_URL ?? 'https://steavpn.stea.africa').replace(/\/+$/, '');
   await env.DB.prepare(`INSERT INTO stripe_checkout_sessions (id,user_id,email,plan_code,plan_name,amount_minor,currency) VALUES (?,?,?,?,?,?,?)`)
