@@ -42,3 +42,12 @@ test('new supplier leads are browseable but not available for customer assignmen
  for(const id of ['royalping','orrisvpn','protectedvpn','enova','lumeraya']) assert.equal(estimateGrossMargin(id,19.99),null);
  assert.equal(SUPPLIER_COMPARISON.trustvpn.startup,undefined);
 });
+
+test('activated suppliers are explicit founder-confirmed manual relationships, not inferred from offers',()=>{
+ const {ACTIVATED_SUPPLIERS,getSupplierActivation}=require('../lib/admin/supplier-activation.ts');
+ assert.deepEqual(Object.keys(ACTIVATED_SUPPLIERS).sort(),['climax','sanmao','vpn07']);
+ assert.equal(getSupplierActivation('sanmao').method,'link');
+ assert.equal(getSupplierActivation('vpn07').method,'link');
+ assert.equal(getSupplierActivation('climax').method,'app');
+ for(const id of ['sonnet','artemida','resellvpn','enova','trustvpn','vpnprous','royalping','orrisvpn','gamersvpn','toString']) assert.equal(getSupplierActivation(id),undefined);
+});

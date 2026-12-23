@@ -17,7 +17,7 @@ test('every sitemap page is unique, crawlable and has its own title, canonical, 
  }
 });
 test('private and transactional routes have noindex and are absent from sitemap',()=>{
- for(const p of ['/login/','/register/','/reset-password/','/change-password/','/dashboard/','/dashboard/orders/','/admin/','/admin/suppliers/','/trial/','/success/','/checkout/lite-monthly/','/checkout/pending/']){
+ for(const p of ['/login/','/register/','/reset-password/','/change-password/','/dashboard/','/dashboard/orders/','/admin/','/admin/suppliers/','/admin/supplier-operations/','/admin/climax/','/trial/','/success/','/checkout/lite-monthly/','/checkout/pending/']){
   assert.match(htmlFor(p),/<meta name="robots" content="noindex, nofollow"/,p);assert.ok(!urls.includes(site+p));
  }
  const robots=fs.readFileSync(path.join(out,'robots.txt'),'utf8');assert.ok(!robots.includes('Disallow: /_next/'),'allow crawlable JS assets');assert.ok(robots.includes('Sitemap: '+site+'/sitemap.xml'));

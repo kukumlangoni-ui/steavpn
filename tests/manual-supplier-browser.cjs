@@ -33,7 +33,9 @@ const server=http.createServer(async (req,res)=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(origin+'/admin/suppliers/');
  await page.getByRole('heading',{name:'VPN suppliers',exact:true}).waitFor();
+ await page.getByRole('button',{name:'Activated suppliers',exact:true}).click();
  await page.getByRole('heading',{name:'Climax VPN',exact:true}).waitFor();
+ await page.getByRole('button',{name:'Available suppliers',exact:true}).click();
  await page.getByLabel('Platform',{exact:true}).selectOption('iOS');
  await page.getByRole('heading',{name:'EnovaVPN'}).waitFor();
  assert.equal(await page.getByRole('heading',{name:'Climax VPN',exact:true}).count(),0);
