@@ -3,12 +3,13 @@
 import {useTranslation} from '@/lib/i18n/I18nProvider';
 import {localizeMessage} from '@/lib/i18n/uiMessages';
 import LocalizedText from '@/components/i18n/LocalizedText';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
+import { GUIDE_CLIENTS } from '@/lib/guide-videos';
 import Link from 'next/link';
 import PremiumAuth from '@/components/auth/PremiumAuth';
 import { supplierApp } from '@/lib/vpn-app-downloads';
 import {
-  AlertCircle,
   ArrowUpRight,
   CalendarClock,
   Check,
@@ -119,6 +120,8 @@ function planStatusOf(order: ApiOrder): PlanStatus {
 
 function planDetails(order: ApiOrder): PlanDetail {
   const name = `${order.plan_name || ''} ${order.plan_code || ''}`.toLowerCase();
+  const explicitAllowance = (order.plan_name || '').trim().match(/^(\d+(?:\.\d+)?)\s*(TB|GB|MB)(?:\s*(?:demo|data|plan))?$/i);
+  if (explicitAllowance) return { dataLimit: `${explicitAllowance[1]} ${explicitAllowance[2].toUpperCase()}`, days: null };
   if (name.includes('data saver')) return { dataLimit: '1TB One-Time', days: null };
   if (name.includes('enterprise')) return { dataLimit: '1000GB/month', days: 365 };
   if (name.includes('ultra')) return { dataLimit: '500GB/month', days: 365 };
@@ -148,7 +151,7 @@ function expiryInfo(order: ApiOrder, locale: string): { label: string; detail: s
     }
   }
   const { days } = planDetails(order);
-  if (days === null) return { label: locale === 'zh-CN' ? '有效期待确认' : 'Validity to confirm', detail: locale === 'zh-CN' ? '一次性流量包，请查看交付条款' : 'One-time data pack; check delivery terms' };
+  if (days === null) return { label: locale === 'zh-CN' ? '有效期待确认' : 'Validity to confirm', detail: locale === 'zh-CN' ? '请查看交付条款' : 'Check delivery terms' };
   const start = parseDate(order.created_at);
   if (!start) return { label: '—', detail: '' };
   const expiry = new Date(start.getTime() + days * 86400000);
@@ -170,6 +173,10 @@ export default function DashboardPage() {
   const [user, setUser] = useState<SessionUser | null>(null);
   const [orders, setOrders] = useState<ApiOrder[]>([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
+  const [plansReady, setPlansReady] = useState(false);
+  const [planError, setPlanError] = useState(false);
+  const refreshing = useRef(false);
+  const refreshedAt = useRef(0);
   const [ordersError, setOrdersError] = useState<string | null>(null);
   /** Plan provisioned by the admin panel (customers table). */
   const [customerPlan, setCustomerPlan] = useState<ApiOrder | null>(null);
@@ -185,10 +192,9 @@ export default function DashboardPage() {
   async function revealClimax(){if(climaxLogin){setClimaxLogin(null);return;}setClimaxBusy(true);setClimaxError(false);try{const r=await fetch('/api/me/climax-login',{credentials:'same-origin',cache:'no-store'});const d=await r.json();if(!r.ok||typeof d.username!=='string'||typeof d.password!=='string')throw Error();setClimaxLogin({username:d.username,password:d.password});}catch{setClimaxError(true);}finally{setClimaxBusy(false);}}
 
   const loadOrders = useCallback(async () => {
-    setOrdersLoading(true);
     setOrdersError(null);
     try {
-      const response = await fetch('/api/orders', { credentials: 'same-origin' });
+      const response = await fetch('/api/orders', { credentials: 'same-origin', cache: 'no-store' });
       const data = (await response.json().catch(() => null)) as
         | { orders?: ApiOrder[]; error?: string }
         | null;
@@ -202,8 +208,6 @@ export default function DashboardPage() {
       setOrdersError(
         error instanceof Error && error.message ? error.message : 'Unable to load your orders.',
       );
-    } finally {
-      setOrdersLoading(false);
     }
   }, []);
 
@@ -211,7 +215,7 @@ export default function DashboardPage() {
     let cancelled = false;
     (async () => {
       try {
-        const response = await fetch('/api/auth/me', { credentials: 'same-origin' });
+        const response = await fetch('/api/auth/me', { credentials: 'same-origin', cache: 'no-store' });
         if (cancelled) return;
         if (response.status === 401) {
           setAuthRequired(true);
@@ -239,17 +243,14 @@ export default function DashboardPage() {
   // Admin-provisioned customers have no order row, so their plan is read from
   // the customers table via the session email.
   const loadCustomerPlan = useCallback(async () => {
+    setPlanError(false);
     try {
       const response = await fetch('/api/me/plan', {
         credentials: 'same-origin',
         cache: 'no-store',
       });
-      if (!response.ok) {
-        setCustomerPlan(null);
-        setCustomerPhone(null);
-        setCustomerName(null);
-        return;
-      }
+      if (response.status === 401) { setAuthRequired(true); return; }
+      if (!response.ok) throw new Error('Unable to refresh your plan.');
       const data = (await response.json().catch(() => null)) as
         | {
             customer?: {
@@ -266,7 +267,8 @@ export default function DashboardPage() {
             } | null;
           }
         | null;
-      const c = data?.customer;
+      if (!data || !('customer' in data)) throw new Error('Invalid plan response.');
+      const c = data.customer;
       setCustomerPhone(c?.phone || null);
       setCustomerName(c?.name || null);
       if (!c || !c.plan_name) {
@@ -287,17 +289,27 @@ export default function DashboardPage() {
         currency: null,
       });
     } catch {
-      setCustomerPlan(null);
-      setCustomerPhone(null);
-      setCustomerName(null);
+      // Keep the last successful plan visible during temporary network errors.
+      setPlanError(true);
     }
   }, []);
 
+  const refreshPlans = useCallback(async (force = false) => {
+    if (refreshing.current || (!force && Date.now() - refreshedAt.current < 1500)) return;
+    refreshing.current = true;
+    setOrdersLoading(true);
+    try { await Promise.all([loadOrders(), loadCustomerPlan()]); }
+    finally {
+      refreshedAt.current = Date.now();
+      refreshing.current = false;
+      setOrdersLoading(false);
+      setPlansReady(true);
+    }
+  }, [loadOrders,loadCustomerPlan]);
+
   useEffect(() => {
-    if (!user) return;
-    void loadOrders();
-    void loadCustomerPlan();
-  }, [user, loadOrders, loadCustomerPlan]);
+    if (user) void refreshPlans(true);
+  }, [user, refreshPlans]);
 
   // Refresh when the tab regains focus so a purchase completed in another
   // tab (or after returning from checkout) replaces the empty state with the
@@ -306,8 +318,7 @@ export default function DashboardPage() {
     if (!user) return;
     const onVisible = () => {
       if (document.visibilityState === 'visible') {
-        void loadOrders();
-        void loadCustomerPlan();
+        void refreshPlans();
       }
     };
     document.addEventListener('visibilitychange', onVisible);
@@ -316,7 +327,7 @@ export default function DashboardPage() {
       document.removeEventListener('visibilitychange', onVisible);
       window.removeEventListener('focus', onVisible);
     };
-  }, [user, loadOrders, loadCustomerPlan]);
+  }, [user, refreshPlans]);
 
   async function copyVpnLink(order: ApiOrder) {
     if (!order.vpn_link) return;
@@ -338,12 +349,12 @@ export default function DashboardPage() {
   }
 
   if (authRequired) {
-    return <main className="min-h-screen bg-[#0A0A0C] pt-14 text-white md:pt-16">
+    return <main className="customer-portal-shell min-h-screen bg-[#0A0A0C] pt-14 text-white md:pt-16">
       <PremiumAuth redirectTo="/dashboard/" mode="login"/>
     </main>;
   }
 
-  if (!booted || !user) {
+  if (!booted || !user || !plansReady) {
     return (
       <main className="customer-portal-shell min-h-screen bg-[#0A0A0C] pt-14 text-white md:pt-16">
         <div className="flex min-h-[70vh] items-center justify-center">
@@ -364,7 +375,8 @@ export default function DashboardPage() {
   const activeStatus = activePlan ? planStatusOf(activePlan) : null;
   const pendingHandoff = Boolean(manualApp && activePlan && !hasDeliveredAccess(activePlan) && activeStatus !== 'Expired');
   const activeExpiry = activePlan ? expiryInfo(activePlan, locale) : null;
-  const activeAccess = customerPlan?.supplier_id || customerPlan?.access_method === 'app'
+  const dataAllowance = activeDetails && activeDetails.dataLimit !== '—' ? dataLabel(activeDetails.dataLimit) : (locale === 'zh-CN' ? '待确认' : 'Not specified');
+  const activeAccess = customerPlan
     ? (hasDeliveredAccess(customerPlan) && planStatusOf(customerPlan) !== 'Expired' ? 1 : 0)
     : orders.filter(o => hasDeliveredAccess(o) && planStatusOf(o) !== 'Expired').length;
 
@@ -403,10 +415,10 @@ export default function DashboardPage() {
                 </span>
               </div>
               <p className="mt-2 text-[26px] font-extrabold leading-none text-white">
-                {activeAccess}
+                {!activePlan && (ordersError || planError) ? "—" : activeAccess}
               </p>
               <p className="mt-1.5 text-[11.5px] leading-4 text-white/40">
-                {activeAccess > 0 ? <LocalizedText en={"Currently active"} zh={"当前有效"} /> : <LocalizedText en={"Buy a plan to activate service"} zh={"购买套餐以激活服务"} />}
+                {activeAccess > 0 ? <LocalizedText en={"Currently active"} zh={"当前有效"} /> : !activePlan && (ordersError || planError) ? <LocalizedText en="Could not load status" zh="无法加载状态"/> : pendingHandoff ? <LocalizedText en="Awaiting delivery" zh="等待交付"/> : <LocalizedText en={"No active service"} zh={"暂无有效服务"} />}
               </p>
             </div>
             <div className="rounded-2xl border border-white/[0.08] bg-[#151518] p-4 sm:p-5">
@@ -423,7 +435,7 @@ export default function DashboardPage() {
                     : 'text-[13px] font-semibold text-white/45'
                 }`}
               >
-                {activeDetails ? dataLabel(activeDetails.dataLimit) : <LocalizedText en={"No data allowance"} zh={"暂无流量额度"} />}
+                {activeDetails ? dataAllowance : <LocalizedText en={"No data allowance"} zh={"暂无流量额度"} />}
               </p>
             </div>
             <div className="rounded-2xl border border-white/[0.08] bg-[#151518] p-4 sm:p-5">
@@ -434,7 +446,7 @@ export default function DashboardPage() {
                 </span>
               </div>
               <p className="mt-2.5">
-                {activeStatus === 'Active' ? (
+                {activeStatus === 'Active' && !pendingHandoff ? (
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-emerald-300">
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden />
                     <LocalizedText en={"Active"} zh={"有效"} />
@@ -442,7 +454,7 @@ export default function DashboardPage() {
                 ) : pendingHandoff || activeStatus === 'Expiring Soon' ? (
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/25 bg-amber-400/10 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-amber-300">
                     <span className="h-1.5 w-1.5 rounded-full bg-amber-400" aria-hidden />
-                    <LocalizedText en={"Expiring Soon"} zh={"即将到期"} />
+                    {pendingHandoff ? <LocalizedText en="Pending handoff" zh="待交付"/> : <LocalizedText en="Expiring Soon" zh="即将到期"/>}
                   </span>
                 ) : activeStatus === 'Expired' ? (
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-red-400/25 bg-red-400/10 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-red-300">
@@ -459,19 +471,8 @@ export default function DashboardPage() {
           </div>
 
           <section className="mt-6" aria-live="polite">
-            {ordersLoading && orders.length === 0 ? (
-              <div className="flex items-center justify-center rounded-3xl border border-white/10 bg-[#151518]/60 py-16">
-                <Loader2 size={24} className="animate-spin text-[#E88A1E]" aria-hidden />
-              </div>
-            ) : ordersError ? (
-              <div
-                role="alert"
-                className="flex items-start gap-2 rounded-2xl border border-red-400/25 bg-red-400/10 p-4 text-[13px] text-red-300"
-              >
-                <AlertCircle size={15} className="mt-0.5 shrink-0" aria-hidden />
-                {localizeMessage(ordersError, locale)}
-              </div>
-            ) : activePlan && activeDetails && activeExpiry ? (
+            {(ordersError || planError) && <div role="status" className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-400/25 bg-amber-400/10 p-3 text-sm text-white/75"><span><LocalizedText en="Could not refresh all account details. Your last loaded details are kept below." zh="部分账户信息刷新失败，以下保留上次加载的信息。"/></span><button type="button" disabled={ordersLoading} onClick={()=>void refreshPlans(true)} className="inline-flex items-center gap-1 font-semibold text-[#E88A1E]"><RefreshCw size={14}/><LocalizedText en="Retry" zh="重试"/></button></div>}
+            {activePlan && activeDetails && activeExpiry ? (
               <article className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#151518]/80 p-6 backdrop-blur-xl sm:p-8">
                 <div
                   aria-hidden
@@ -521,7 +522,7 @@ export default function DashboardPage() {
                       </span>
                     </div>
                     <p className="mt-1.5 text-[17px] font-extrabold text-white">
-                      {manualApp ? <LocalizedText en={"As confirmed with your plan"} zh={"以确认的套餐为准"} /> : dataLabel(activeDetails.dataLimit)}
+                      {manualApp ? <LocalizedText en={"As confirmed with your plan"} zh={"以确认的套餐为准"} /> : dataAllowance}
                     </p>
                   </div>
                   <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4">
@@ -579,20 +580,21 @@ export default function DashboardPage() {
                       )}
                     </button>
                   </div>
-                  <div className="mt-3">
-                    <a
-                      href={activePlan.vpn_link ?? undefined}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex h-11 items-center gap-1.5 rounded-xl bg-[#E88A1E] px-5 text-[13.5px] font-bold text-white transition-all hover:bg-[#D07A16]"
-                    >
-                      <LocalizedText en={"Open VPN Access"} zh={"打开 VPN 访问"} />
-                      <ExternalLink size={14} aria-hidden />
-                    </a>
+                  <div className="mt-5 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+                    <h3 className="text-sm font-bold text-white"><LocalizedText en="Connect your device" zh="连接您的设备"/></h3>
+                    <p className="mt-1 text-xs leading-5 text-white/60"><LocalizedText en="Copy your private setup link, then choose your device and follow its guide. Never share the link." zh="复制您的私人设置链接，选择设备并按照指南操作。请勿分享该链接。"/></p>
+                    <div className="mt-3 grid gap-2 sm:grid-cols-3" data-dashboard-setup-clients>
+                      {GUIDE_CLIENTS.map(client=><Link key={client.id} href={`/guide/${client.id}/`} className="flex min-w-0 items-center gap-3 rounded-xl border border-white/10 p-3 transition-colors hover:border-[#E88A1E]/60">
+                        <Image src={`/clients/${client.id==='ios'?'clash-plus':client.id}.webp`} width={38} height={38} alt="" className="shrink-0 object-contain"/>
+                        <span className="min-w-0 flex-1"><span className="block text-sm font-bold text-white">{client.app}</span><span className="block text-xs text-white/55">{locale==='zh-CN'?client.zhPlatform:client.platform}</span></span>
+                        <ArrowUpRight size={14} className="shrink-0 text-[#E88A1E]" aria-hidden/>
+                      </Link>)}
+                    </div>
+                    <Link href="/guide/" className="mt-3 inline-flex text-xs font-semibold text-[#E88A1E]"><LocalizedText en="All device guides, including Windows and Linux" zh="查看全部设备指南（含 Windows 和 Linux）"/></Link>
                   </div>
                 </div> : <p className="mt-6 text-sm text-white/60"><LocalizedText en={"Your VPN access link has not been delivered yet."} zh={"您的 VPN 访问链接尚未交付。"} /></p>}
               </article>
-            ) : (
+            ) : (ordersError || planError) ? null : (
               <article className="rounded-3xl border border-white/10 bg-[#151518]/80 p-10 text-center backdrop-blur-xl">
                 <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-white/45">
                   <Package size={22} aria-hidden />
@@ -619,7 +621,7 @@ export default function DashboardPage() {
                 <h2 className="text-[18px] font-bold tracking-tight text-white"><LocalizedText en={"Order History"} zh={"订单记录"} /></h2>
                 <button
                   type="button"
-                  onClick={() => void loadOrders()}
+                  onClick={() => void refreshPlans(true)}
                   className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-3 text-[12.5px] font-bold text-white/75 transition-colors hover:border-white/25 hover:text-white"
                 >
                   <RefreshCw size={13} className={ordersLoading ? 'animate-spin' : ''} aria-hidden />
