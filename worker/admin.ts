@@ -9,6 +9,7 @@ import { readSupplierOperations } from './supplier-operations';
 import { parseSupplierOffers } from '../lib/admin/supplier-decisions';
 import { readPlanControls, editPlanControl } from './plan-controls';
 import { stripeConfigured } from './stripe-checkout';
+import {readGuideVideos,writeGuideVideo} from './guide-videos';
 
 export const ADMIN_COOKIE = 'stea_admin_session';
 const ADMIN_TTL_SECONDS = 60 * 60 * 12;
@@ -629,6 +630,18 @@ export async function handleAdminApi(request: Request, env: Env, url: URL): Prom
 
   if (!(await requireAdmin(env, request))) {
     return json({ error: 'Unauthorized.' }, 401);
+  }
+
+  if(path==='/api/admin/guide-videos'&&method==='GET'){
+    try{return json({videos:await readGuideVideos(env),configured:!!env.GUIDE_MEDIA});}catch{return json({error:'Guide videos unavailable.'},503);}
+  }
+  const guideVideoMatch=path.match(/^\/api\/admin\/guide-videos\/([a-z]+)$/);
+  if(guideVideoMatch&&(method==='PUT'||method==='DELETE')){
+    const origin=request.headers.get('origin');if(origin&&origin!==url.origin)return json({error:'Invalid origin.'},403);
+    try{
+      const result=await writeGuideVideo(env,guideVideoMatch[1],request);if(result.error)return json({error:result.error},result.status);
+      return json({videos:await readGuideVideos(env)});
+    }catch{return json({error:'Guide videos unavailable.'},503);}
   }
 
   if(path==='/api/admin/plan-controls'&&method==='GET'){try{return json({plans:await readPlanControls(env),cardReady:stripeConfigured(env)});}catch{return json({error:'Plan controls unavailable.'},503);}}

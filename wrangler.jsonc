@@ -12,6 +12,7 @@
     "not_found_handling": "404-page",
     "run_worker_first": ["/api/*", "/dashboard", "/dashboard/*", "/admin", "/admin/*"]
   },
+  "r2_buckets": [{"binding":"GUIDE_MEDIA","bucket_name":"steavpn-guide"}],
   "d1_databases": [
     {
       "binding": "DB",

@@ -19,6 +19,7 @@ import { CheckoutNotConfiguredError, DODO_PRODUCTS, createCheckoutUrl, verifyDod
 import { handleAdminApi, hasAdminSession } from './admin';
 import { stripeConfigured, stripePlan, createStripeCheckout, verifyStripeWebhook, recordStripePayment } from './stripe-checkout';
 import { readPlanControls, readPlanControl } from './plan-controls';
+import { readGuideVideos,streamGuideVideo } from './guide-videos';
 import { liveBasePlans } from '../lib/plan-controls';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -642,6 +643,8 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
   if (url.pathname === '/api/admin' || url.pathname.startsWith('/api/admin/')) {
     return handleAdminApi(request, env, url);
   }
+  const guideMatch=url.pathname.match(/^\/api\/guide-videos\/([a-z]+)\/?$/);
+  if(guideMatch&&(request.method==='GET'||request.method==='HEAD'))return streamGuideVideo(env,guideMatch[1],request);
   const route = `${request.method} ${url.pathname.replace(/\/+$/, '')}`;
   switch (route) {
     case 'POST /api/auth/signup':
@@ -666,6 +669,8 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
       return handleOrders(request, env);
     case 'GET /api/me/plan':
       return handleMyPlan(request, env);
+    case 'GET /api/guide-videos':
+      try{return json({videos:await readGuideVideos(env)},200,{'Cache-Control':'no-store'});}catch{return json({videos:[]},503,{'Cache-Control':'no-store'});}
     case 'GET /api/plan-controls':
       try{return json({plans:await readPlanControls(env)},200,{'Cache-Control':'no-store'});}catch{return json({error:'Pricing temporarily unavailable.'},503,{'Cache-Control':'no-store'});}
     case 'GET /api/payment-methods':
