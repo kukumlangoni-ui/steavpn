@@ -3,7 +3,7 @@ import {localizeMessage} from '@/lib/i18n/uiMessages';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowRight, CheckCircle2, Clock3, Database, Globe2, Infinity as InfinityIcon, Link2, MonitorSmartphone, ShieldCheck, Smartphone, Wallet, Zap } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Clock3, CreditCard, Database, Globe2, Infinity as InfinityIcon, Link2, MonitorSmartphone, ShieldCheck, Smartphone, Wallet, Zap } from 'lucide-react';
 import PlanFinder from '@/components/plan-finder/PlanFinder';
 import { COPY, connectionLabels, deviceLabels, durationLabels, journeyCopy,purposeLabels,type L } from '@/components/plan-finder/copy';
 import { DURATIONS, PLANS, checkoutProduct, getCountryName, validPreferences,isPurpose, type Purpose, type Preferences, type PublicPlan, type Duration } from '@/lib/plan-finder';
@@ -29,27 +29,31 @@ export default function PricingPlans(){
  const [error,setError]=useState('');
  const [confirm,setConfirm]=useState<PublicPlan|null>(null);
  const [preview,setPreview]=useState(false);
+ const [stripeAvailable,setStripeAvailable]=useState(false);
+ const [stripeSandbox,setStripeSandbox]=useState(false);
+ const checkoutLock=useRef(false);
  const dialog=useRef<HTMLDialogElement>(null);
  const futureOptions=useRef<HTMLDetailsElement>(null);
  useEffect(()=>{setPreview(window.location.hostname.endsWith('.workers.dev'));try{const c=localStorage.getItem('stea-shop-currency') as Currency;if(currencies.includes(c))setCurrency(c);}catch{}},[]);
+ useEffect(()=>{const controller=new AbortController();fetch('/api/payment-methods',{cache:'no-store',signal:controller.signal}).then(r=>r.ok?r.json():null).then(data=>{setStripeAvailable(data?.stripe_card===true);if(data?.stripe_sandbox===true){setStripeSandbox(true);setPreview(false);}}).catch(()=>{});return()=>controller.abort();},[]);
  useEffect(()=>{if(confirm&&dialog.current&&!dialog.current.open)dialog.current.showModal();},[confirm]);
  function closeDialog(){dialog.current?.close();setConfirm(null);}
  useEffect(()=>{try{const params=new URL(window.location.href).searchParams;const use=params.get('use');const plan=params.get('plan');if(PLANS.some(p=>p.id===plan&&p.status!=='coming-soon'))setSelectedPlan(plan);if(isPurpose(use))setPreset(use);if(params.get('match')==='1'){const raw=sessionStorage.getItem('stea-plan-finder');if(raw){const saved:unknown=JSON.parse(raw);if(validPreferences(saved)){setPrefs(saved);const rawFilters=sessionStorage.getItem('stea-shop-filters');const stored=rawFilters?JSON.parse(rawFilters):null;setFilters(validShopFilters(stored)?stored:initialShopFilters(saved));}}}}catch{}},[]);
  function apply(p:Preferences){setPrefs(p);setFilters(initialShopFilters(p));setEdit(false);history.replaceState(history.state,'','/pricing/?match=1');try{sessionStorage.setItem('stea-plan-finder',JSON.stringify(p));sessionStorage.setItem('stea-shop-filters',JSON.stringify(initialShopFilters(p)));}catch{};}
  function clear(){setPrefs(null);setFilters(null);setEdit(false);setSelectedPlan(null);setPreset(undefined);history.replaceState(history.state,'','/pricing/');try{sessionStorage.removeItem('stea-plan-finder');sessionStorage.removeItem('stea-shop-filters');}catch{};}
- async function checkout(plan:PublicPlan){
-   const productId=checkoutProduct(plan);if(!productId||paying||preview)return;
-   setError('');setPaying(plan.id);
+ async function checkout(plan:PublicPlan, method:'stripe'|'existing'='existing'){
+   const productId=checkoutProduct(plan);if(!productId||paying||checkoutLock.current||preview||(method==='stripe'&&!stripeAvailable))return;
+   checkoutLock.current=true;setError('');setPaying(plan.id);
    try{
     const me=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store'});
     if(me.status===401){window.location.href='/login/?next='+encodeURIComponent(prefs?'/pricing/?match=1':'/pricing/')+'&notice=purchase';return;}
     if(!me.ok)throw Error(t.checkoutError);
-    const response=await fetch('/api/create-checkout',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({productId})});
+    const response=await fetch(method==='stripe'?'/api/stripe/create-checkout':'/api/create-checkout',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(method==='stripe'?{planId:plan.id,locale}:{productId})});
     const data=await response.json().catch(()=>null);
     if(response.status===401&&data?.login_required){window.location.href='/login/?next='+encodeURIComponent(prefs?'/pricing/?match=1':'/pricing/')+'&notice=purchase';return;}
     if(!response.ok||!data?.checkout_url)throw Error(t.checkoutError);
     window.location.href=data.checkout_url;
-   }catch(e){setError(e instanceof Error&&e.message?e.message:t.checkoutError);setPaying(null);}
+   }catch(e){setError(e instanceof Error&&e.message?e.message:t.checkoutError);setPaying(null);checkoutLock.current=false;}
  }
  const activeFilters=filters??(prefs?initialShopFilters(prefs):null);
  const result=prefs&&activeFilters?filterShopOptions(prefs,activeFilters):null;
@@ -82,7 +86,7 @@ export default function PricingPlans(){
    </div>
   </section>
   {selecting&&<section id="plans" className="scroll-mt-24 mx-auto max-w-6xl px-4 pb-14 pt-6 sm:px-7 sm:pt-8">
-   {preview&&<p role="status" className="mb-4 rounded-xl border border-orange-400/25 bg-orange-400/10 p-3 text-xs font-bold text-orange-200">{tr('Preview only: checkout and live account changes disabled.','仅供预览：已禁用支付与正式账户变更。')}</p>}
+   {stripeSandbox&&<p role="status" className="mb-4 rounded-xl border border-orange-400/25 bg-orange-400/10 p-3 text-xs font-bold text-orange-200">{tr('Stripe sandbox: test cards only. No real purchase or VPN delivery.','Stripe 测试环境：仅限测试卡，不会真实扣款或交付 VPN。')}</p>}{preview&&<p role="status" className="mb-4 rounded-xl border border-orange-400/25 bg-orange-400/10 p-3 text-xs font-bold text-orange-200">{tr('Preview only: checkout and live account changes disabled.','仅供预览：已禁用支付与正式账户变更。')}</p>}
    <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-bold text-white">{tr('Compare your options','比较适合你的套餐')}</h2>{activeFilters&&<button type="button" onClick={()=>updateFilters(initialShopFilters(prefs!))} className="text-xs font-bold text-orange-200 underline underline-offset-4">{tr('Reset filters','重置筛选')}</button>}</div>
    {activeFilters&&<div className="mt-3 rounded-2xl border border-white/15 bg-[#141720] p-3 sm:p-4" aria-label={tr('Filter plans','筛选套餐')}><div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
     <label className="min-w-0 text-xs font-bold text-white/75">{tr('Duration','使用期限')}<select id="shop-duration" aria-label={tr('Duration','使用期限')} className={filterClass} value={activeFilters.duration} onChange={e=>updateFilters({...activeFilters,duration:e.target.value as Duration})}>{DURATIONS.map(d=><option key={d} value={d}>{durationName(d)}</option>)}</select></label>
@@ -101,7 +105,7 @@ export default function PricingPlans(){
    {client&&<Link href={'/guide/'+client.slug+'/'} className="mt-5 flex w-fit items-center gap-2 rounded-lg border border-white/15 bg-white/[.04] px-3 py-2 text-xs text-white/85"><Image src={'/clients/'+client.slug+'.webp'} width={24} height={24} alt="" className="rounded-md"/><span>{tr('Setup guide example: ','设置指南示例：')}<strong>{client.name}</strong></span><ArrowRight size={14}/></Link>}
    <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-[#11141c] p-5"><div><h2 className="font-bold text-white">{t.help}</h2><p className="mt-2 max-w-xl text-xs leading-5 text-white/70">{t.helpText}</p></div><div className="flex gap-2"><button type="button" onClick={clear} className="rounded-xl border border-white/15 px-3 py-2 text-xs font-bold text-white/80">{tr('Start again','重新选择')}</button><Link href="/support/?plan=guided-match" className="rounded-xl border border-orange-400/30 px-3 py-2 text-xs font-semibold text-orange-200">{t.support}</Link></div></div>
   </section>}
-  {confirm&&<dialog ref={dialog} onCancel={e=>{e.preventDefault();if(!paying)closeDialog();}} onClick={e=>{if(e.target===dialog.current&&!paying)closeDialog();}} aria-labelledby="checkout-confirm-title" className="w-[calc(100%-2rem)] max-w-md rounded-2xl border border-white/20 bg-[#151822] p-6 text-white backdrop:bg-black/70"><h2 id="checkout-confirm-title" className="text-xl font-bold text-white">{locale==='en'?confirm.title:confirm.zhTitle}</h2><p className="mt-3 text-sm leading-6 text-white/75">{t.confirmCheck}</p>{confirmOption&&differences(confirmOption).map(x=><p key={x} className="mt-2 text-xs text-amber-200">{x}</p>)}{confirm.group==='one-time'&&<p className="mt-2 text-xs leading-5 text-orange-200">{t.dataSaverNote}</p>}<p className="mt-4 text-2xl font-bold">{money(confirm.priceCny??0,currency)}</p>{error&&<p role="alert" className="mt-2 text-sm text-red-200">{localizeMessage(error, locale)}</p>}<div className="mt-5 flex flex-wrap gap-2"><Link href="/support/" className="rounded-xl border border-white/15 px-4 py-3 text-sm font-semibold text-white">{t.check}</Link><button type="button" disabled={!!paying} onClick={()=>checkout(confirm)} className="flex-1 rounded-xl bg-orange-400 px-4 py-3 text-sm font-bold text-black disabled:opacity-50">{paying?t.loading:t.buy}</button></div><button type="button" disabled={!!paying} onClick={closeDialog} className="mt-4 text-sm text-white/75">{t.back}</button></dialog>}
+  {confirm&&<dialog ref={dialog} onCancel={e=>{e.preventDefault();if(!paying)closeDialog();}} onClick={e=>{if(e.target===dialog.current&&!paying)closeDialog();}} aria-labelledby="checkout-confirm-title" className="w-[calc(100%-2rem)] max-w-md rounded-2xl border border-white/20 bg-[#151822] p-6 text-white backdrop:bg-black/70"><h2 id="checkout-confirm-title" className="text-xl font-bold text-white">{locale==='en'?confirm.title:confirm.zhTitle}</h2><p className="mt-3 text-sm leading-6 text-white/75">{t.confirmCheck}</p>{confirmOption&&differences(confirmOption).map(x=><p key={x} className="mt-2 text-xs text-amber-200">{x}</p>)}{confirm.group==='one-time'&&<p className="mt-2 text-xs leading-5 text-orange-200">{t.dataSaverNote}</p>}<p className="mt-4 text-2xl font-bold">{money(confirm.priceCny??0,currency)}</p>{error&&<p role="alert" className="mt-2 text-sm text-red-200">{localizeMessage(error, locale)}</p>}{stripeAvailable&&<div className="mt-4 space-y-2 rounded-xl border border-white/15 p-3"><button type="button" disabled={!!paying} onClick={()=>checkout(confirm,'stripe')} className="flex w-full items-center justify-center gap-2 rounded-xl bg-orange-400 px-4 py-3 text-sm font-bold text-black disabled:opacity-50"><CreditCard size={18}/>{paying?t.loading:tr('Pay by card','银行卡付款')} · ¥{confirm.priceCny?.toFixed(2)}</button><p className="text-[11px] leading-5 text-white/70">{tr('Secure Stripe checkout. One-time CNY payment; no automatic renewal. Access is delivered after payment confirmation.','Stripe 安全结账。人民币一次性付款，不自动续订。付款确认后交付。')}</p>{currency!=='CNY'&&<p className="text-[11px] text-white/60">{tr('Displayed exchange amounts are estimates. Your card issuer may charge conversion fees.','显示的汇率金额为估算值，发卡行可能收取换汇费。')}</p>}</div>}<div className="mt-5 flex flex-wrap gap-2"><Link href="/support/" className="rounded-xl border border-white/15 px-4 py-3 text-sm font-semibold text-white">{t.check}</Link>{!stripeSandbox&&<button type="button" disabled={!!paying} onClick={()=>checkout(confirm)} className={'flex-1 rounded-xl px-4 py-3 text-sm font-bold disabled:opacity-50 '+(stripeAvailable?'border border-white/15 text-white':'bg-orange-400 text-black')}>{paying?t.loading:stripeAvailable?tr('Existing checkout','原有结账方式'):t.buy}</button>}</div><button type="button" disabled={!!paying} onClick={closeDialog} className="mt-4 text-sm text-white/75">{t.back}</button></dialog>}
  </div>;
 }
 

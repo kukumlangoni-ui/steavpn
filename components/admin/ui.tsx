@@ -245,6 +245,7 @@ export function orderState(order: Pick<AdminOrder, 'status'>): { label: string; 
   if (value === 'paid') return { label: 'Paid — processing', tone: 'amber' };
   if (value === 'pending') return { label: 'Pending', tone: 'amber' };
   if (value === 'processing') return { label: 'Processing', tone: 'amber' };
+  if (value === 'payment_review') return { label: 'Payment review', tone: 'red' };
   if (value === 'failed' || value === 'cancelled' || value === 'refunded') {
     return { label: order.status, tone: 'red' };
   }

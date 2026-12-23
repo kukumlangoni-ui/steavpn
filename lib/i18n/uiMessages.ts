@@ -28,7 +28,7 @@ const messages: Record<string, string> = {
   'Unknown product.': '未知套餐。',
   'Unable to load your orders.': '无法加载订单。',
   'Active': '有效', 'Expiring Soon': '即将到期', 'Expired': '已到期',
-  'Delivered': '已交付', 'Paid — processing': '已付款，处理中', 'Pending': '待处理',
+  'Delivered': '已交付', 'Paid — processing': '已付款，处理中', 'Payment review': '付款审核中', 'Pending': '待处理',
   'failed': '失败', 'cancelled': '已取消', 'refunded': '已退款',
 };
 export function localizeMessage(message: string, locale: string) {
