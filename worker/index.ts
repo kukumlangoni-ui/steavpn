@@ -17,6 +17,7 @@ import {
 import { sendOtpEmail, sendPasswordResetEmail } from './email';
 import { CheckoutNotConfiguredError, DODO_PRODUCTS, createCheckoutUrl, verifyDodoWebhook } from './dodo';
 import { handleAdminApi, hasAdminSession } from './admin';
+import { stripeConfigured, stripePlan, createStripeCheckout, verifyStripeWebhook, recordStripePayment } from './stripe-checkout';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -508,6 +509,34 @@ async function handleResetPassword(request: Request, env: Env): Promise<Response
   return json({ ok: true });
 }
 
+async function handleStripeCheckout(request: Request, env: Env): Promise<Response> {
+  const session = await getSession(env, request);
+  if (!session) return json({ error: 'Please log in to complete your purchase.', login_required: true }, 401);
+  if (!stripeConfigured(env) || (env.STRIPE_CARD_MODE==='test' && new URL(request.url).hostname==='steavpn.stea.africa')) return json({ error: 'Card checkout is not available.' }, 503);
+  const origin = request.headers.get('origin');
+  if (origin && origin !== new URL(request.url).origin) return json({ error: 'Invalid origin.' }, 403);
+  const body = await readJson(request);
+  const planId = str(body?.planId);
+  if (!stripePlan(planId)) return json({ error: 'Unknown or unavailable plan.' }, 400);
+  try { return json({ checkout_url: await createStripeCheckout(env, session, planId, str(body?.locale)) }); }
+  catch { return json({ error: 'Unable to start card checkout. Please try again.' }, 502); }
+}
+
+async function handleStripeWebhook(request: Request, env: Env): Promise<Response> {
+  // A paused checkout must keep accepting already-issued, signed payment events.
+  if (!env.STRIPE_WEBHOOK_SECRET || !['live','test'].includes(env.STRIPE_CARD_MODE ?? '')) return json({ error: 'Webhook not configured.' }, 503);
+  if (env.STRIPE_CARD_MODE === 'test' && new URL(request.url).hostname === 'steavpn.stea.africa') return json({ error: 'Test events disabled.' }, 403);
+  const raw = await request.text();
+  if (raw.length > 1000000 || !(await verifyStripeWebhook(env.STRIPE_WEBHOOK_SECRET, request.headers.get('stripe-signature') ?? '',raw))) return json({error:'Invalid webhook signature.'},401);
+  let event:unknown;
+  try { event=JSON.parse(raw); } catch { return json({error:'Invalid event.'},400); }
+  try {
+    const result=await recordStripePayment(env,event);
+    if (result==='mismatch') return json({error:'Payment verification mismatch.'},400);
+    return json({received:true});
+  } catch { return json({error:'Payment recording failed; retry required.'},500); }
+}
+
 async function handleCreateCheckout(request: Request, env: Env): Promise<Response> {
   const session = await getSession(env, request);
   if (!session) {
@@ -636,6 +665,12 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
       return handleOrders(request, env);
     case 'GET /api/me/plan':
       return handleMyPlan(request, env);
+    case 'GET /api/payment-methods':
+      return json({stripe_card:stripeConfigured(env)&&!(env.STRIPE_CARD_MODE==='test'&&url.hostname==='steavpn.stea.africa')},200,{'Cache-Control':'no-store'});
+    case 'POST /api/stripe/create-checkout':
+      return handleStripeCheckout(request, env);
+    case 'POST /api/webhooks/stripe':
+      return handleStripeWebhook(request,env);
     case 'POST /api/create-checkout':
       return handleCreateCheckout(request, env);
     case 'POST /api/webhooks/dodo':

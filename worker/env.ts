@@ -33,6 +33,10 @@ export interface Env {
   DODO_PAYMENTS_API_KEY?: string;
   DODO_PAYMENTS_ENVIRONMENT?: string;
   DODO_PAYMENTS_WEBHOOK_KEY?: string;
+  STRIPE_CARD_CHECKOUT_ENABLED?: string;
+  STRIPE_CARD_MODE?: string;
+  STRIPE_SECRET_KEY?: string;
+  STRIPE_WEBHOOK_SECRET?: string;
   RESEND_API_KEY?: string;
   RESEND_FROM?: string;
   ADMIN_API_TOKEN?: string;

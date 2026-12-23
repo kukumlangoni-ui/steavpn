@@ -207,6 +207,7 @@ export default function AdminOrdersPage() {
                         <p className="text-[13px] font-semibold text-white">{order.plan_name}</p>
                         <p className="text-[11.5px] text-white/35">
                           {order.plan_code || order.id.slice(0, 8)}
+                          {order.id.startsWith('stripe_pi_')&&<span className="mt-1 block text-orange-300" title={order.id.slice(7)}>Stripe · {order.id.slice(7)}</span>}
                           {findSupplier(order.supplier_id) && <span className="block text-orange-300">{findSupplier(order.supplier_id)?.name}</span>}
                         </p>
                       </td>
@@ -224,7 +225,8 @@ export default function AdminOrdersPage() {
                         <button
                           type="button"
                           onClick={() => openFulfill(order)}
-                          className={smallButton}
+                          disabled={!['paid','delivered','fulfilled'].includes(order.status.toLowerCase())}
+                          className={smallButton+' disabled:opacity-50 disabled:cursor-not-allowed'}
                         >
                           {order.status.toLowerCase() === 'delivered' ? 'Update' : tr("Fulfill Order")}
                         </button>
