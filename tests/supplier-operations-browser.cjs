@@ -11,6 +11,7 @@ const server=http.createServer((req,res)=>{
   if(req.method!=='GET'){res.statusCode=403;return res.end('{}');}
   if(route==='/api/admin/auth/status')return res.end('{"authenticated":true}');
   if(route==='/api/admin/supplier-operations'){reads++;if(fails){res.statusCode=503;return res.end('{}');}return res.end(JSON.stringify(snapshot()));}
+  if(route==='/api/admin/climax-stock')return res.end('{"configured":true,"rows":[],"retiredAssignments":0}');
   if(route==='/api/admin/supplier-research')return res.end('{"configured":true,"offers":{}}');
   res.statusCode=404;return res.end('{}');
  }
@@ -30,6 +31,15 @@ const server=http.createServer((req,res)=>{
   const area=p.getByRole('region',{name:'Live business records'});
   await area.getByText('Last updated:',{exact:false}).waitFor();
   assert.equal(await area.getByText('Not connected',{exact:true}).count(),1);
+  assert.equal(await p.getByRole('link',{name:'Climax stock',exact:true}).count(),0);
+  await p.getByRole('region',{name:'Climax account inventory'}).waitFor();
+  for(const id of ['climax','vpn07','sanmao','artemida','resellvpn','unassigned'])assert.equal(await area.getByLabel('Choose supplier').locator('option[value="'+id+'"]').count(),1);
+  assert.equal(await area.getByLabel('Choose supplier').locator('option[value="vpnprous"]').count(),0);
+  await area.getByLabel('Choose supplier').selectOption('sanmao');
+  assert.equal(await p.getByRole('region',{name:'Climax account inventory'}).count(),0);
+  await p.getByRole('region',{name:'Supplier actions'}).getByRole('link',{name:'Manage customers'}).waitFor();
+  await p.reload();await area.getByLabel('Choose supplier').waitFor();assert.equal(await area.getByLabel('Choose supplier').inputValue(),'sanmao');
+  await area.getByLabel('Choose supplier').selectOption('climax');
   assert.equal(await area.getByText('Not available',{exact:true}).count(),4);
   assert.equal(await area.getByText(/5\.99/).count(),1);assert.equal(await area.getByText(/2\.00/).count(),1);
   await area.getByLabel('Choose supplier').selectOption('artemida');

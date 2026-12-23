@@ -2,6 +2,9 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { Activity, CircleDollarSign, Clock3, RefreshCw, Unplug, Wallet } from 'lucide-react';
+import Link from 'next/link';
+import ClimaxWorkspace from '@/components/admin/ClimaxWorkspace';
+import { getSupplierActivation } from '@/lib/admin/supplier-activation';
 import { VPN_SUPPLIERS } from '@/lib/vpn-suppliers';
 import { useTranslation } from '@/lib/i18n/I18nProvider';
 import { emptySupplierRow, type CurrencyAmount, type SupplierOperationsSnapshot } from '@/lib/admin/supplier-operations';
@@ -12,6 +15,32 @@ export default function SupplierOperations() {
   const [snapshot,setSnapshot]=useState<SupplierOperationsSnapshot|null>(null);
   const [state,setState]=useState<'loading'|'ready'|'failed'>('loading');
   const [selected,setSelected]=useState('climax');
+  const [queryReady,setQueryReady]=useState(false);
+  const [reference,setReference]=useState(''),[initialSlot,setInitialSlot]=useState('');
+  useEffect(()=>{
+    const readQuery=()=>{
+      const q=new URLSearchParams(window.location.search);
+      const supplier=q.get('supplier');
+      setSelected(supplier==='unassigned'||VPN_SUPPLIERS.some(v=>v.id===supplier)?supplier!:'climax');
+      const customer=q.get('customer'),order=q.get('order'),slot=q.get('stock');
+      const id=customer||order;
+      setReference(id&&/^[0-9a-zA-Z_-]{1,80}$/.test(id)?(customer?'customer:':'order:')+id:'');
+      setInitialSlot(slot&&/^[a-f0-9]{64}$/.test(slot)?slot:'');
+      setQueryReady(true);
+    };
+    readQuery();window.addEventListener('popstate',readQuery);
+    return ()=>window.removeEventListener('popstate',readQuery);
+  },[]);
+  const chooseSupplier=(id:string)=>{
+    if(id===selected)return;
+    setSelected(id);setReference('');setInitialSlot('');
+    const next=new URLSearchParams({supplier:id});
+    window.history.replaceState(window.history.state,'','/admin/supplier-operations/?'+next.toString());
+  };
+  const operationalSuppliers=VPN_SUPPLIERS.filter(s=>getSupplierActivation(s.id)||s.id===selected||snapshot?.rows.some(r=>r.supplierId===s.id&&(r.orders>0||r.customers>0))||['connected','connection-failed'].includes(snapshot?.connections[s.id]?.state??''));
+  const selectedProvider=VPN_SUPPLIERS.find(s=>s.id===selected);
+  const activation=getSupplierActivation(selected);
+
   const load=useCallback(async(signal?:AbortSignal)=>{
     setState('loading');
     try {
@@ -31,7 +60,8 @@ export default function SupplierOperations() {
   const activeCurrency=(value:number,currency:string)=>new Intl.NumberFormat(locale,{style:'currency',currency}).format(value);
   const amounts=(values:CurrencyAmount[])=>values.length?values.map(item=><span key={item.currency} className="block text-lg font-bold text-white">{activeCurrency(item.amountCents/100,item.currency)} <span className="text-[11px] font-normal text-white/60">{item.ordersWithAmount} {tr('orders','笔订单')}</span></span>):<span className="text-white/65">—</span>;
   const unavailable=tr('Not available','暂无数据');
-  return <section aria-labelledby="supplier-operations-heading" className="mb-5 rounded-2xl border border-orange-400/20 bg-[#151517] p-4 sm:p-5">
+  return <>
+  <section aria-labelledby="supplier-operations-heading" className="mb-5 rounded-2xl border border-orange-400/20 bg-[#151517] p-4 sm:p-5">
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div className="min-w-0">
         <p className="flex items-center gap-2 text-xs font-bold text-orange-200"><Activity size={16}/>{tr('Supplier control center','供应商控制中心')}</p>
@@ -46,14 +76,15 @@ export default function SupplierOperations() {
     </div>}
     <div className="mt-4 flex flex-wrap items-end gap-3">
       <label className="min-w-[180px] flex-1 text-xs font-semibold text-white/80">{tr('Choose supplier','选择供应商')}
-        <select value={selected} onChange={e=>setSelected(e.target.value)} className="mt-1.5 block min-h-11 w-full min-w-0 rounded-xl border border-white/15 bg-[#0b0b0d] px-3 text-sm text-white [color-scheme:dark]">
-          {VPN_SUPPLIERS.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}
+        <select value={selected} onChange={e=>chooseSupplier(e.target.value)} className="mt-1.5 block min-h-11 w-full min-w-0 rounded-xl border border-white/15 bg-[#0b0b0d] px-3 text-sm text-white [color-scheme:dark]">
+          {operationalSuppliers.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}
           <option value="unassigned">{tr('Unassigned / unknown supplier','未分配或未知供应商')}</option>
         </select>
       </label>
       {snapshot&&<p className="max-w-xs text-xs leading-5 text-amber-200">{tr('Unassigned:','未分配：')} {unassigned?.orders??0} {tr('orders','笔订单')}, {unassigned?.customers??0} {tr('customers','位客户')}</p>}
     </div>
     <div className="mt-3 rounded-xl border border-white/10 bg-black/20 p-3">
+      <h3 className="mb-2 text-base font-bold text-white">{selectedProvider?.name??tr('Unassigned records','未分配记录')}</h3>
       <div className="flex flex-wrap items-center gap-2">
         <Unplug size={16} className={connected?'text-emerald-300':'text-white/55'}/>
         <strong className="text-sm text-white">{!snapshot?tr('Connection status unavailable','连接状态暂无数据'):selected==='unassigned'?tr('No supplier assigned','未分配供应商'):connection?.state==='connection-failed'?tr('Connection failed','连接失败'):connected?tr('Connected · Balance only','已连接 · 仅余额查询'):tr('Not connected','未连接')}</strong>
@@ -70,5 +101,12 @@ export default function SupplierOperations() {
       <p className="mt-2 text-[11px] leading-5 text-white/60">{tr('Missing amount or currency:','缺少金额或币种：')} {row.missingAmounts} {tr('qualifying orders. Amounts are recorded order values, not payment settlements. Currencies are never combined.','笔相关订单。金额为订单记录，并非资金结算，不同币种不合并。')}</p></>}
       <p className="mt-3 text-[11px] leading-5 text-white/60">{tr('Activation and renewal event totals are not tracked separately. Delivered orders and active customer status are internal records, not live provider account activity. Expenses and profit require verified cost and settlement records.','当前没有单独记录激活和续费次数。已交付订单和有效客户状态仅为内部记录，不代表实时供应商账户状态。实际支出和利润需要已核实的成本和结算记录。')}</p>
     </div>
-  </section>;
+  </section>
+  {queryReady&&selected==='climax'&&<ClimaxWorkspace key={reference+':'+initialSlot} reference={reference} initialSlot={initialSlot}/>}
+  {queryReady&&selected!=='climax'&&selected!=='unassigned'&&<section aria-label={tr('Supplier actions','供应商操作')} className="mb-5 rounded-2xl border border-orange-400/20 bg-[#151517] p-4 sm:p-5">
+    <h2 className="text-lg font-bold text-white">{selectedProvider?.name} · {tr('Supplier actions','供应商操作')}</h2>
+    <p className="mt-2 text-sm text-white/75">{activation?.method==='link'?tr('Manage subscription links through the customer record. Verify each order and supplier access before delivery.','通过客户记录管理订阅链接。交付前核实订单及供应商访问权限。'):tr('Use existing verified access and internal customer records. Automatic purchasing or account activation is not enabled.','使用已验证的访问权限和内部客户记录。尚未启用自动购买或账户激活。')}</p>
+    <div className="mt-4 flex flex-wrap gap-2"><Link href="/admin/customers/" className="rounded-lg bg-orange-400 px-4 py-2.5 text-sm font-bold text-black">{tr('Manage customers','管理客户')}</Link><Link href="/admin/orders/" className="rounded-lg border border-white/15 px-4 py-2.5 text-sm font-bold text-white">{tr('Review orders','查看订单')}</Link>{selectedProvider?.portal&&<a href={selectedProvider.portal} target="_blank" rel="noreferrer" className="rounded-lg border border-white/15 px-4 py-2.5 text-sm text-white">{tr('Supplier portal','供应商后台')} ↗</a>}</div>
+  </section>}
+  </>;
 }

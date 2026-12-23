@@ -16,7 +16,6 @@ import {
   Network,
   BarChart3,
   CreditCard,
-  KeyRound,
   Users,
   Video,
 } from 'lucide-react';
@@ -37,7 +36,6 @@ const NAV = [
   { href: '/admin/plans/', label: 'Plans', icon: CreditCard },
   { href: '/admin/suppliers/', label: 'Suppliers', icon: Network },
   { href: '/admin/supplier-operations/', label: 'Supplier operations', icon: BarChart3 },
-  { href: '/admin/climax/', label: 'Climax stock', icon: KeyRound },
   { href: '/admin/reminders/', label: 'Reminders', icon: Bell },
   { href: '/admin/guides/', label: 'Guide videos', icon: Video },
   { href: '/admin/settings/', label: 'Settings', icon: Settings },

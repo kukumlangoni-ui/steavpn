@@ -374,5 +374,7 @@
   "Founder-used supplier with manual delivery. Keep commercial resale and promotion terms separate from retail and referral offers.": "创办人当前使用的人工交付供应商。商业转售和优惠条款需与零售及推荐优惠区分。",
   "Existing manual Android account workflow; no automatic provisioning or verified paid customer delivery is implied.": "现有的 Android 账户人工交付流程，不代表自动开通或已核验的付费客户交付。",
   "Supplier operations": "供应商运营",
-  "Read-only business records and supplier balances. No purchasing or credential assignment.": "只读业务记录和供应商余额。不进行购买或凭据分配。"
+  "Read-only business records and supplier balances. No purchasing or credential assignment.": "只读业务记录和供应商余额。不进行购买或凭据分配。",
+  "Manage activated suppliers, live business records and manual account inventory.": "管理已启用供应商、实时业务记录和人工账户库存。",
+  "Manage operations": "管理运营"
 }

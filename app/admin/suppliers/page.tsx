@@ -1,5 +1,6 @@
 'use client';
 import {useTranslation} from '@/lib/i18n/I18nProvider';
+import Link from 'next/link';
 import {useAdminT} from '@/lib/admin/i18n';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowDownUp, CheckCircle2, ChevronDown, CircleDollarSign, Clock3, ExternalLink, Globe2, Link2, MonitorSmartphone, PauseCircle, Search, ShieldCheck, Wallet, Zap } from 'lucide-react';
@@ -131,6 +132,7 @@ export default function SuppliersPage() {
             {locale==='zh-CN'&&<p className="mt-2 text-xs text-white/50">{tr("Original supplier research and replies")}</p>}<dl className="mt-3 space-y-3 text-xs leading-5 text-white/80">{[['Next step',brief.next],['Price',brief.wholesale],['Payment requirements',brief.startup],['Devices',brief.devices],['Data',brief.data],['Activation & renewal',brief.fulfillment],['Trial / quality',brief.trial],['Evidence',brief.evidence]].map(([label,value])=><div key={label}><dt className="font-bold text-white">{tr(label)}</dt><dd className="mt-0.5 break-words">{value}</dd></div>)}</dl>
             <div className="mt-3 flex flex-wrap gap-2">{links.slice(1).map(link=><a key={link.url} href={link.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-orange-200 hover:underline">{tr(link.label)}<ExternalLink size={12}/></a>)}</div>
           </details>
+          {activation&&<Link href={'/admin/supplier-operations/?supplier='+encodeURIComponent(s.id)} className="mt-3 mr-2 inline-flex items-center gap-2 rounded-lg bg-orange-400 px-3 py-2 text-xs font-bold text-black">{tr("Manage operations")}</Link>}
           {links[0]&&<a href={links[0].url} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-2 rounded-lg border border-orange-400/30 px-3 py-2 text-xs font-bold text-orange-200 hover:bg-orange-400/10">{tr("Visit supplier")} <ExternalLink size={13}/></a>}
         </article>;
       })}</div>
