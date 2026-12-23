@@ -92,7 +92,31 @@ const otp=email=>db.prepare('SELECT code FROM otp_codes WHERE email=?').get(emai
   await admin.close();
   const direct=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block',permissions:['clipboard-read','clipboard-write']});await direct.addInitScript(()=>{localStorage.setItem('stea-locale','en');sessionStorage.setItem('stea-vpn-splash-shown','1')});await direct.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
   const dp=await direct.newPage();await dp.goto(origin+'/dashboard/');await dp.getByRole('heading',{name:'Customer Login'}).waitFor();assert.equal(new URL(dp.url()).pathname,'/dashboard/');await dp.getByLabel('Email',{exact:true}).fill(customerC.email);await dp.getByLabel('Your password').fill(renewed);await dp.getByRole('button',{name:'Sign in',exact:true}).click();await dp.getByRole('heading',{name:'Dashboard',exact:true}).waitFor();await dp.getByText(customerC.name,{exact:true}).waitFor();await dp.getByText(customerC.vpn_link,{exact:true}).waitFor();
-  assert(!mail.has(customerC.email));assert.equal(await dp.getByText(customerA.vpn_link,{exact:true}).count(),0);await dp.getByRole('button',{name:'Copy VPN access link'}).click();assert.equal(await dp.evaluate(()=>navigator.clipboard.readText()),customerC.vpn_link);await direct.close();
+  assert(!mail.has(customerC.email));assert.equal(await dp.getByText(customerA.vpn_link,{exact:true}).count(),0);
+  assert.equal(await dp.getByRole('link',{name:'Open VPN Access'}).count(),0);
+  assert.equal(await dp.locator('[data-dashboard-setup-clients] a').count(),3);
+  for(const id of ['ios','android','macos'])assert.equal(await dp.locator('[data-dashboard-setup-clients] a[href="/guide/'+id+'/"]').count(),1);
+  assert.equal(await dp.getByText('Currently active',{exact:true}).count(),1);
+  assert.equal(await dp.getByText('1 TB',{exact:true}).count(),2);
+  assert(await dp.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  // Manual customers have no order rows. Focus/visibility refreshes previously
+  // removed the plan card and replaced it with a spinner on each event.
+  await dp.evaluate(()=>{window.__planCard=document.querySelector('[data-dashboard-setup-clients]');});
+  let refreshCalls=0;let failPlan=true;
+  await dp.route('**/api/orders',async r=>{refreshCalls++;await new Promise(resolve=>setTimeout(resolve,400));await r.continue();});
+  await dp.route('**/api/me/plan',async r=>{await new Promise(resolve=>setTimeout(resolve,400));if(failPlan)await r.fulfill({status:503,contentType:'application/json',body:'{"error":"temporary"}'});else await r.continue();});
+  await dp.waitForTimeout(1600);
+  await dp.evaluate(()=>{window.dispatchEvent(new Event('focus'));document.dispatchEvent(new Event('visibilitychange'));window.dispatchEvent(new Event('focus'));});
+  await dp.waitForTimeout(100);
+  assert.equal(await dp.getByText(customerC.vpn_link,{exact:true}).count(),1);
+  await dp.getByText('Could not refresh all account details.',{exact:false}).waitFor();
+  assert.equal(refreshCalls,1);assert(await dp.evaluate(()=>window.__planCard===document.querySelector('[data-dashboard-setup-clients]')));
+  failPlan=false;await dp.getByRole('button',{name:'Retry',exact:true}).click();await dp.getByText('Could not refresh all account details.',{exact:false}).waitFor({state:'hidden'});
+  assert(await dp.evaluate(()=>window.__planCard===document.querySelector('[data-dashboard-setup-clients]')));
+  await dp.setViewportSize({width:1440,height:900});assert(await dp.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  await dp.setViewportSize({width:390,height:844});
+  console.log('PASS manual dashboard plan count and allowance, three guide cards, stable card during duplicate focus and transient error, retry recovery');
+  await dp.getByRole('button',{name:'Copy VPN access link'}).click();assert.equal(await dp.evaluate(()=>navigator.clipboard.readText()),customerC.vpn_link);await direct.close();
   console.log('PASS real admin add/generate password -> direct customer sign-in -> own plan + link + copy; no email sent');
   const c=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block',permissions:['clipboard-read','clipboard-write']});await c.addInitScript(()=>{localStorage.setItem('stea-locale','en');sessionStorage.setItem('stea-vpn-splash-shown','1')});await c.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());let p=await c.newPage();
   await p.goto(origin+'/register/');await p.getByLabel('Email',{exact:true}).fill('FIRST@example.invalid');await p.getByLabel('Password (8–72 characters)').fill(password);await p.getByRole('button',{name:'Continue',exact:true}).click();
