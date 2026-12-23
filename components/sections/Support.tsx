@@ -1,530 +1,133 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { useForm } from 'react-hook-form';
-import { z } from 'zod';
-import { zodResolver } from '@hookform/resolvers/zod';
-import {
-  Mail,
-  MessageCircle,
-  Smartphone,
-  CheckCircle2,
-  Sparkles,
-  User,
-  FileText,
-  ArrowRight,
-  ExternalLink,
-  Copy,
-} from 'lucide-react';
-import { supportVariants, staggerContainer, cardItemVariants, hashFromSection, type SectionId } from '@/lib/animations';
-import {PLANS,validPreferences,getCountryName} from '@/lib/plan-finder';
-import {deviceLabels,durationLabels,connectionLabels,allowanceLabels} from '@/components/plan-finder/copy';
+import { useEffect, useState, type FormEvent } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { ArrowRight, CheckCircle2, Copy, CreditCard, ExternalLink, Mail, MessageCircle, ShieldCheck, Smartphone, Sparkles } from 'lucide-react';
+import { PLANS, validPreferences, getCountryName, type Preferences } from '@/lib/plan-finder';
+import { deviceLabels, durationLabels, connectionLabels, allowanceLabels } from '@/components/plan-finder/copy';
 import { useTranslation } from '@/lib/i18n/I18nProvider';
-import { localizeGuideText } from '@/lib/i18n/guideChinese';
-import { useRouter } from 'next/navigation';
+import type { SectionId } from '@/lib/animations';
+import { buildCatalog, type PlanControl } from '@/lib/plan-controls';
 
-interface Props {
-  navigate?: (s: SectionId) => void;
+const PHONE = '8619715852043';
+const PHONE_LABEL = '+86 197 1585 2043';
+const WECHAT = 'ixaiah-iBoY';
+const EMAIL = 'kukumlangoni@gmail.com';
+type Intent = 'help' | 'compatibility' | 'payment' | 'android';
+type Context = { intent: Intent; planId?: string; prefs?: Preferences };
+const defaultContext: Context = { intent: 'help' };
+
+function getContext(): Context {
+  const q = new URLSearchParams(window.location.search);
+  const plan = PLANS.find(p => p.id === q.get('plan') && p.status === 'manual');
+  const intent: Intent = q.get('plan') === 'android-app-monthly' ? 'android'
+    : plan && q.get('purchase') === 'manual' ? 'payment'
+    : q.get('plan') === 'guided-match' || (plan && q.get('intent') === 'compatibility') ? 'compatibility' : 'help';
+  let prefs: Preferences | undefined;
+  if (intent !== 'help' && (q.get('match') === '1' || q.get('plan') === 'guided-match')) {
+    try { const saved: unknown = JSON.parse(sessionStorage.getItem('stea-plan-finder') || 'null'); if (validPreferences(saved)) prefs = saved; } catch {}
+  }
+  return { intent, planId: plan?.id, prefs };
 }
 
-type ContactPreference = 'whatsapp' | 'email';
-
-const schema = z.object({
-  name: z
-    .string()
-    .min(2, { message: 'Name must be at least 2 characters.' })
-    .max(60, { message: 'Name is too long.' }),
-  email: z
-    .string()
-    .min(1, { message: 'Email is required.' })
-    .email({ message: 'Please enter a valid email address.' }),
-  message: z
-    .string()
-    .min(8, { message: 'Message should be at least 8 characters.' })
-    .max(2000, { message: 'Message is too long.' }),
-});
-
-type FormValues = z.infer<typeof schema>;
-
-/* ---------------- Contact channels (exact values from spec) ---------------- */
-
-const WA_NUMBER_RAW = '8619715852043';
-const WA_DISPLAY = '+86 197 1585 2043';
-const WECHAT_ID = 'ixaiah-iBoY';
-const EMAIL = 'ixaiahhanx@gmail.com';
-
-function waLink(name: string, email: string, message: string) {
-  const text =
-    `Hello STEA VPN, I need help with:\n\n` +
-    `Name: ${name}\n` +
-    `Email: ${email}\n` +
-    `Message: ${message}`;
-  return `https://wa.me/${WA_NUMBER_RAW}?text=${encodeURIComponent(text)}`;
-}
-
-function mailtoLink(name: string, email: string, message: string) {
-  const subject = `STEA VPN Support Request - ${name}`;
-  const body = `Name: ${name}\nEmail: ${email}\nMessage: ${message}`;
-  const params = new URLSearchParams({
-    subject,
-    body,
-  });
-  return `mailto:${EMAIL}?${params.toString()}`;
-}
-
-export default function SupportSection(_props: Props) {
-  const { t, locale } = useTranslation();
-  const router = useRouter();
-  const [sent, setSent] = useState<null | ContactPreference>(null);
-  const [copied, setCopied] = useState<string | null>(null);
-
-  const channels = [
-    {
-      key: 'email' as const,
-      icon: Mail,
-      label: t.support.channels.email.label,
-      value: EMAIL,
-      description: t.support.channels.email.description,
-      response: '~24h',
-      accent: '#E88A1E',
-      href: `mailto:${EMAIL}?subject=${encodeURIComponent('STEA VPN Support')}`,
-      cta: t.support.channels.email.cta,
-      fast: false,
-    },
-    {
-      key: 'wechat' as const,
-      icon: MessageCircle,
-      label: t.support.channels.wechat.label,
-      value: WECHAT_ID,
-      description: t.support.channels.wechat.description,
-      response: '~4h',
-      accent: '#22C55E',
-      cta: t.support.channels.wechat.cta,
-      fast: true,
-      copyable: WECHAT_ID,
-    },
-    {
-      key: 'whatsapp' as const,
-      icon: Smartphone,
-      label: t.support.channels.whatsapp.label,
-      value: WA_DISPLAY,
-      description: t.support.channels.whatsapp.description,
-      response: '~2h',
-      accent: '#3B82F6',
-      href: `https://wa.me/${WA_NUMBER_RAW}`,
-      cta: t.support.channels.whatsapp.cta,
-      fast: true,
-      highlight: true,
-    },
-  ];
-
-  const {
-    register,
-    handleSubmit,
-    reset,
-    getValues,
-    setValue,
-    formState: { errors },
-  } = useForm<FormValues>({
-    resolver: zodResolver(schema),
-    defaultValues: {
-      name: '',
-      email: '',
-      message: '',
-    },
-  });
-
+export default function SupportSection(_props: { navigate?: (s: SectionId) => void }) {
+  const { locale } = useTranslation();
+  const tr = (en: string, zh: string) => locale === 'zh-CN' ? zh : en;
+  const [context, setContext] = useState<Context>(defaultContext);
+  const [controls, setControls] = useState<PlanControl[] | null>(null);
+  const [draft, setDraft] = useState<string | null>(null);
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [notice, setNotice] = useState('');
   useEffect(() => {
-    const params=new URLSearchParams(window.location.search);
-    const requested=PLANS.find(p=>p.id===params.get('plan')&&p.status==='manual');
-    if (params.get('purchase')==='manual'&&requested&&!getValues('message')) {
-      setValue('message',locale==='zh-CN'?`您好，我想购买 ${requested.zhTitle}。请确认最新价格、可用性和直接付款方式。`:`Hello STEA VPN, I want to order ${requested.title}. Please confirm the current price, availability and direct payment method.`);
-    } else if (new URLSearchParams(window.location.search).get('plan') === 'android-app-monthly' && !getValues('message')) {
-      setValue('message', locale === 'zh-CN' ? '您好，我想咨询安卓应用一个月账户。请确认价格、有效期、流量和设备支持。' : 'Hello STEA VPN, I would like to request a one-month Android app login. Please confirm price, validity, data allowance and device support.');
-    } else if (new URLSearchParams(window.location.search).get('plan') === 'guided-match' && !getValues('message')) {
-      try {
-        const prefs:unknown=JSON.parse(sessionStorage.getItem('stea-plan-finder')||'null');
-        if(validPreferences(prefs)) {
-          const detail=[getCountryName(prefs.country,locale),deviceLabels[prefs.device][locale],String(prefs.devices),durationLabels[prefs.duration][locale],connectionLabels[prefs.connection][locale],allowanceLabels[prefs.allowance][locale],prefs.budget?'¥'+prefs.budget:''].filter(Boolean).join(' · ');
-          setValue('message',(locale==='zh-CN'?'您好，请帮我确认符合以下需求的套餐：':'Hello STEA VPN, please confirm an option for my preferences: ')+detail);
-        }
-      } catch {}
-    }
-  }, [getValues, setValue, locale]);
-
-  const copyId = (value: string, key: string) => {
-    if (!navigator.clipboard) return;
-    navigator.clipboard
-      .writeText(value)
-      .then(() => {
-        setCopied(key);
-        window.setTimeout(() => setCopied(null), 1800);
-      })
+    setContext(getContext());
+    const controller = new AbortController();
+    fetch('/api/plan-controls', { cache: 'no-store', signal: controller.signal })
+      .then(r => r.ok ? r.json() : null)
+      .then(data => { if (Array.isArray(data?.plans)) setControls(data.plans); })
       .catch(() => {});
-  };
-
-  const submitVia = async (values: FormValues, pref: ContactPreference) => {
-    const url = pref === 'whatsapp'
-      ? waLink(values.name, values.email, values.message)
-      : mailtoLink(values.name, values.email, values.message);
-
-    try {
-      window.open(url, pref === 'whatsapp' ? '_blank' : '_self');
-    } catch {
-      window.location.href = url;
-    }
-
-    setSent(pref);
-    reset();
-    window.setTimeout(() => setSent(null), 5000);
-  };
-
-  return (
-    <motion.section
-      id="support"
-      variants={supportVariants}
-      initial="initial"
-      whileInView="animate"
-      viewport={{ once: true }}
-      className="relative pb-16 md:pb-20 w-full bg-[#07070A] overflow-hidden stea-dark-support"
-    >
-      {/* decorative soft gradients */}
-      <div
-        className="pointer-events-none absolute inset-0 opacity-100"
-        aria-hidden
-        style={{
-          background:
-            'radial-gradient(600px 460px at 10% 0%, rgba(232,138,30,0.08) 0%, transparent 60%), radial-gradient(600px 420px at 100% 85%, rgba(34,197,94,0.07) 0%, transparent 60%)',
-        }}
-      />
-
-      <div className="relative w-full pt-5 sm:pt-6 md:pt-7 pb-7 md:pb-9 px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-[1220px]">
-          {/* ----- Header ----- */}
-          <div className="text-center max-w-2xl mx-auto mb-5 md:mb-4">
-            <motion.div
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45 }}
-              className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/10 text-[#E88A1E] text-[12.5px] font-bold mb-4"
-            >
-              <Sparkles size={13} />
-              {t.support.eyebrow}
-            </motion.div>
-            <motion.h1
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.05 }}
-              className="text-display-h2 text-white mb-3"
-            >
-              {t.support.title}{' '}
-              <span className="stea-brand-text-gradient-tri">
-                {t.support.titleAccent}
-              </span>
-            </motion.h1>
-            <motion.p
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.1 }}
-              className="text-[15px] md:text-[17px] text-white/55"
-            >
-              {t.support.subtitle}
-            </motion.p>
+    return () => controller.abort();
+  }, []);
+  const { intent, prefs, planId } = context;
+  const basePlan = PLANS.find(p => p.id === planId);
+  const currentPlan = controls ? buildCatalog(controls).find(p => p.id === planId) : undefined;
+  const planName = basePlan ? tr(basePlan.title, basePlan.zhTitle) : '';
+  const price = currentPlan?.priceCny != null ? '¥' + currentPlan.priceCny.toFixed(2) : null;
+  const guidedSummary = prefs ? [
+    getCountryName(prefs.country, locale), deviceLabels[prefs.device][locale],
+    String(prefs.devices) + tr(' device(s)', ' 台设备'),
+    durationLabels[prefs.duration][locale], connectionLabels[prefs.connection][locale],
+    allowanceLabels[prefs.allowance][locale], prefs.budget ? tr('Budget ', '预算 ') + '¥' + prefs.budget : '',
+  ].filter(Boolean).join(' · ') : '';
+  const payment = intent === 'payment', compatibility = intent === 'compatibility', android = intent === 'android';
+  const isPlanRequest = intent !== 'help';
+  const heading = payment ? tr('Arrange your payment', '安排您的付款') : compatibility ? tr('Check your VPN compatibility', '检查 VPN 兼容性') : android ? tr('Request Android access', '咨询安卓账户') : tr('How can we help?', '我们能帮您什么？');
+  const subheading = payment ? tr('Confirm your plan and ask us for the available direct payment options.', '确认您的套餐，向我们咨询可用的直接付款方式。')
+    : compatibility ? tr('Share your device and destination. We’ll help confirm whether the plan suits your needs before you pay.', '告诉我们您的设备和目的地，付款前我们会帮您确认套餐是否适合。')
+    : android ? tr('Tell us what you need so we can confirm account availability and device support.', '告诉我们您的需求，以便确认账户可用性和设备支持。')
+    : tr('Choose the easiest way to reach STEA VPN. We’re here for setup, account and billing questions.', '选择最方便的联系方式。我们可以协助您解决设置、账户和账单问题。');
+  const initialMessage = payment ? tr('Hello STEA VPN, I want to order ' + planName + (price ? ' (listed price ' + price + ')' : '') + '. Please confirm the current price, availability and direct payment method.', '您好，我想购买 ' + planName + (price ? '（标价 ' + price + '）' : '') + '。请确认最新价格、可用性和直接付款方式。')
+    : compatibility ? tr('Hello STEA VPN, please check compatibility' + (planName ? ' for ' + planName : '') + ' before I purchase. Can you confirm device support and availability?', '您好，请在我购买前确认' + (planName ? ' ' + planName + ' ' : '') + '的兼容性、设备支持和可用性。')
+    : android ? tr('Hello STEA VPN, I would like to request a one-month Android app login. Please confirm price, validity, data allowance and device support.', '您好，我想咨询安卓应用一个月账户。请确认价格、有效期、流量和设备支持。') : '';
+  const message = draft ?? (initialMessage + (guidedSummary ? '\n' + tr('My preferences: ', '我的需求：') + guidedSummary : ''));
+  const fullMessage = [message.trim(), name.trim() && tr('Name: ', '姓名：') + name.trim(), email.trim() && tr('Email: ', '邮箱：') + email.trim()].filter(Boolean).join('\n');
+  const subject = payment ? tr('STEA VPN Payment Request', 'STEA VPN 付款咨询') : compatibility ? tr('STEA VPN Compatibility Request', 'STEA VPN 兼容性咨询') : android ? tr('STEA VPN Android Access', 'STEA VPN 安卓账户') : tr('STEA VPN Support', 'STEA VPN 客服');
+  const whatsappUrl = 'https://wa.me/' + PHONE + (fullMessage ? '?text=' + encodeURIComponent(fullMessage) : '');
+  const mailto = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(fullMessage);
+  async function copy(text: string, label: string) {
+    try { await navigator.clipboard.writeText(text); setNotice(label); }
+    catch { setNotice(tr('Copy unavailable. Select the text manually.', '无法自动复制，请手动选择文字。')); }
+  }
+  function submit(e: FormEvent) { e.preventDefault(); if (fullMessage) window.location.href = mailto; }
+  const IntentIcon = payment ? CreditCard : compatibility ? ShieldCheck : android ? Smartphone : MessageCircle;
+  return <section id="support" className="stea-contact">
+    <div className="stea-contact-shell">
+      <div className="stea-contact-intro">
+        <span className="stea-contact-kicker"><IntentIcon size={15}/>{payment ? tr('DIRECT PAYMENT', '直接付款') : compatibility ? tr('COMPATIBILITY CHECK', '兼容性检查') : android ? tr('ANDROID ACCESS', '安卓账户') : tr('SUPPORT CENTER', '客服中心')}</span>
+        <h1>{heading}</h1><p>{subheading}</p>
+        {isPlanRequest && <Link href="/pricing/?match=1" className="stea-contact-back">{tr('Back to plans', '返回套餐')} <ArrowRight size={14}/></Link>}
+      </div>
+      <div className="stea-contact-grid">
+        <div className="stea-contact-panel" id="contact-codes">
+          <h2>{tr('Get in touch', '联系我们')}</h2>
+          <p className="stea-contact-muted">{tr('Scan a contact code or open a chat.', '扫描联系二维码或打开聊天。')}</p>
+          <div className="stea-contact-qr-grid">
+            <article className="stea-contact-channel">
+              <span className="stea-contact-channel-title"><MessageCircle size={20}/>{tr('WeChat', '微信')}</span>
+              <div className="stea-contact-qr"><Image src="/contact/wechat.png" alt={tr('STEA VPN WeChat contact QR code', 'STEA VPN 微信联系二维码')} width={688} height={688} unoptimized priority /></div>
+              <strong>{WECHAT}</strong><button type="button" onClick={() => copy(WECHAT, tr('WeChat ID copied.', '微信号已复制。'))}><Copy size={14}/>{tr('Copy ID', '复制微信号')}</button>
+            </article>
+            <article className="stea-contact-channel">
+              <span className="stea-contact-channel-title"><Smartphone size={20}/>{tr('WhatsApp', 'WhatsApp')}</span>
+              <div className="stea-contact-qr"><Image src="/contact/whatsapp.png" alt={tr('STEA VPN WhatsApp Business contact QR code', 'STEA VPN WhatsApp 商业账户二维码')} width={456} height={456} unoptimized priority /></div>
+              <strong>{PHONE_LABEL}</strong><a href={whatsappUrl} target="_blank" rel="noopener noreferrer">{tr('Open chat', '打开聊天')} <ExternalLink size={14}/></a>
+            </article>
           </div>
-
-          {/* STEA_COMPACT_SUPPORT_WORKSPACE */}
-          <motion.div
-            variants={staggerContainer}
-            initial="initial"
-            whileInView="animate"
-            viewport={{ once: true }}
-            className="grid grid-cols-1 lg:grid-cols-[minmax(0,0.39fr)_minmax(0,0.61fr)] gap-4 max-w-[1220px] mx-auto"
-          >
-            <motion.aside
-              variants={cardItemVariants}
-              className="rounded-2xl bg-white/[0.03] border border-white/10 shadow-[0_18px_55px_rgba(0,0,0,0.20)] p-4 sm:p-5 md:p-6 backdrop-blur-xl"
-            >
-              <div className="flex items-center justify-between gap-3 mb-4">
-                <h3 className="text-[19px] md:text-[21px] font-extrabold text-white leading-tight">
-                  {localizeGuideText('Quick Contact', locale)}
-                </h3>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#22C55E]/10 border border-[#22C55E]/20">
-                  <span className="relative flex w-2 h-2">
-                    <span className="absolute inline-flex w-full h-full rounded-full bg-[#22C55E] opacity-60 animate-ping-dot" />
-                    <span className="relative inline-flex w-2 h-2 rounded-full bg-[#22C55E]" />
-                  </span>
-                  <span className="text-[10.5px] font-extrabold tracking-wider uppercase text-[#22C55E] leading-none">
-                    {t.support.online}
-                  </span>
-                </span>
-              </div>
-
-              <div className="space-y-3">
-                {channels.map((c) => {
-                  const Icon = c.icon;
-                  const isWechat = c.key === 'wechat';
-                  const Wrapper: any = c.href ? motion.a : motion.div;
-                  const wrapperProps = c.href
-                    ? {
-                        href: c.href,
-                        target: c.key === 'whatsapp' ? '_blank' : undefined,
-                        rel: c.key === 'whatsapp' ? 'noopener noreferrer' : undefined,
-                      }
-                    : {};
-
-                  return (
-                    <Wrapper
-                      key={c.key}
-                      {...wrapperProps}
-                      className="group flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.035] p-3 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#E88A1E]/35 hover:bg-white/[0.055]"
-                    >
-                      <div
-                        className="w-11 h-11 rounded-[12px] flex items-center justify-center flex-shrink-0"
-                        style={{ backgroundColor: `${c.accent}14`, color: c.accent }}
-                      >
-                        <Icon size={20} strokeWidth={2.1} />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2 mb-0.5">
-                          <span className="text-[12px] uppercase tracking-[0.13em] font-extrabold text-white/45">
-                            {c.label}
-                          </span>
-                          {c.fast ? (
-                            <span className="rounded-full bg-[#22C55E]/10 border border-[#22C55E]/20 px-2 py-0.5 text-[9.5px] font-extrabold uppercase tracking-wider text-[#22C55E]">
-                              {localizeGuideText('Fast', locale)}
-                            </span>
-                          ) : null}
-                        </div>
-                        <div className="text-[14px] md:text-[15px] font-bold text-white leading-snug break-all">
-                          {c.value}
-                        </div>
-                      </div>
-                      {isWechat ? (
-                        <button
-                          type="button"
-                          onClick={() => copyId(c.copyable!, c.key)}
-                          className={`h-10 px-3 rounded-[12px] inline-flex items-center justify-center gap-1.5 text-[12px] font-bold transition-all border flex-shrink-0 ${
-                            copied === c.key
-                              ? 'bg-[#22C55E] text-white border-[#22C55E]'
-                              : 'bg-white/[0.045] text-white/75 border-white/10 hover:border-[#E88A1E]/40 hover:text-[#E88A1E]'
-                          }`}
-                          title={copied === c.key ? t.support.channels.wechat.copied : t.support.channels.wechat.copyId}
-                        >
-                          {copied === c.key ? (
-                            <>
-                              <CheckCircle2 size={13} strokeWidth={2.4} />
-                              <span className="hidden sm:inline">{t.support.channels.wechat.copied}</span>
-                            </>
-                          ) : (
-                            <>
-                              <Copy size={12.5} />
-                              <span className="hidden sm:inline">{t.support.channels.wechat.copyId}</span>
-                            </>
-                          )}
-                        </button>
-                      ) : (
-                        <span
-                          className={`h-10 px-3 rounded-[12px] inline-flex items-center justify-center gap-1.5 text-[12px] font-bold border transition-colors flex-shrink-0 ${
-                            c.highlight
-                              ? 'bg-[#E88A1E] text-white border-[#E88A1E] group-hover:bg-[#D07A16] group-hover:border-[#D07A16]'
-                              : 'bg-white/[0.045] text-[#E88A1E] border-[#E88A1E]/40 group-hover:bg-[#E88A1E]/10'
-                          }`}
-                        >
-                          <span className="hidden sm:inline">{c.cta}</span>
-                          <ExternalLink size={12.5} />
-                        </span>
-                      )}
-                    </Wrapper>
-                  );
-                })}
-              </div>
-
-              <p className="mt-3 text-[12px] leading-relaxed text-white/45">
-                {localizeGuideText('Fastest replies during business hours · GMT+8', locale)}
-              </p>
-            </motion.aside>
-
-            <motion.div
-              variants={cardItemVariants}
-              className="rounded-2xl bg-white/[0.03] border border-white/10 shadow-[0_18px_55px_rgba(0,0,0,0.20)] overflow-hidden backdrop-blur-xl"
-            >
-              <div className="p-4 sm:p-5 md:p-6 w-full">
-                <div className="mb-4">
-                  <h3 className="text-[21px] md:text-[24px] font-extrabold leading-tight mb-1.5 text-white">
-                    {localizeGuideText('Send us a message', locale)}
-                  </h3>
-                  <p className="text-[13.5px] md:text-[14px] text-white/55 leading-relaxed">
-                    {localizeGuideText("Tell us what you need and choose how you'd like us to reply.", locale)}
-                  </p>
-                </div>
-
-              <AnimatePresence mode="wait">
-                {sent ? (
-                  <motion.div
-                    key="success"
-                    initial={{ opacity: 0, y: 8, scale: 0.98 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                    className="rounded-[12px] bg-[#22C55E]/10 border border-[#22C55E]/25 p-6 md:p-7 text-center"
-                  >
-                    <motion.div
-                      initial={{ scale: 0.7, opacity: 0 }}
-                      animate={{ scale: 1, opacity: 1 }}
-                      transition={{ delay: 0.1, type: 'spring', stiffness: 260, damping: 18 }}
-                      className="mx-auto w-14 h-14 rounded-[12px] bg-[#22C55E] flex items-center justify-center mb-4 shadow-[0_0_0_6px_rgba(34,197,94,0.12)]"
-                    >
-                      <CheckCircle2 size={28} className="text-white" strokeWidth={2.5} />
-                    </motion.div>
-                    <h4 className="text-[19px] md:text-[20px] font-bold text-white mb-1.5">
-                      {sent === 'whatsapp'
-                        ? t.support.form.openingWhatsapp
-                        : t.support.form.openingEmail}
-                    </h4>
-                    <p className="text-[13.5px] md:text-[14px] text-white/55 max-w-sm mx-auto leading-relaxed">
-                      {sent === 'whatsapp'
-                        ? t.support.form.whatsappDesc
-                        : t.support.form.emailDesc}
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        router.push('/');
-                      }}
-                      className="mt-4 h-12 px-6 rounded-[12px] bg-[#E88A1E] text-white text-[14px] font-semibold shadow-[0_4px_12px_rgba(0,0,0,0.06)] hover:bg-[#D07A16] inline-flex items-center gap-1.5"
-                    >
-                      {t.support.form.backHome}
-                      <ArrowRight size={14} />
-                    </button>
-                  </motion.div>
-                ) : (
-                  <motion.form
-                    key="form"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.3 }}
-                    className="space-y-3"
-                  >
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      {/* Name */}
-                      <div>
-                        <label className="block text-[13px] font-semibold text-white mb-1.5">
-                          {t.support.form.name}
-                        </label>
-                        <div className="relative">
-                          <User
-                            size={15}
-                            strokeWidth={2}
-                            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/35"
-                          />
-                          <input
-                            {...register('name')}
-                            placeholder={t.support.form.namePlaceholder}
-                            className={`w-full h-11 rounded-[12px] bg-white/[0.045] border pl-10 pr-3.5 text-[14px] text-white placeholder:text-white/35 focus:outline-none transition-all ${
-                              errors.name
-                                ? 'border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-400/20'
-                                : 'border-white/10 focus:border-[#E88A1E] focus:ring-2 focus:ring-[#E88A1E]/20'
-                            }`}
-                          />
-                        </div>
-                        {errors.name && (
-                          <p className="mt-1.5 text-[12px] text-red-400 font-medium">
-                            {errors.name.message}
-                          </p>
-                        )}
-                      </div>
-
-                      {/* Email */}
-                      <div>
-                        <label className="block text-[13px] font-semibold text-white mb-1.5">
-                          {t.support.form.email}
-                        </label>
-                        <div className="relative">
-                          <Mail
-                            size={15}
-                            strokeWidth={2}
-                            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/35"
-                          />
-                          <input
-                            type="email"
-                            {...register('email')}
-                            placeholder={t.support.form.emailPlaceholder}
-                            className={`w-full h-11 rounded-[12px] bg-white/[0.045] border pl-10 pr-3.5 text-[14px] text-white placeholder:text-white/35 focus:outline-none transition-all ${
-                              errors.email
-                                ? 'border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-400/20'
-                                : 'border-white/10 focus:border-[#E88A1E] focus:ring-2 focus:ring-[#E88A1E]/20'
-                            }`}
-                          />
-                        </div>
-                        {errors.email && (
-                          <p className="mt-1.5 text-[12px] text-red-400 font-medium">
-                            {errors.email.message}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Message */}
-                    <div>
-                      <label className="block text-[13px] font-semibold text-white mb-1.5">
-                        {t.support.form.message}
-                      </label>
-                      <div className="relative">
-                        <FileText
-                          size={15}
-                          strokeWidth={2}
-                          className="absolute left-3.5 top-3.5 text-white/35"
-                        />
-                        <textarea
-                          rows={3}
-                          {...register('message')}
-                          placeholder={t.support.form.messagePlaceholder}
-                          className={`w-full min-h-[84px] rounded-[12px] bg-white/[0.045] border pl-10 pr-3.5 py-3.5 text-[14px] text-white placeholder:text-white/35 focus:outline-none transition-all resize-none ${
-                            errors.message
-                              ? 'border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-400/20'
-                              : 'border-white/10 focus:border-[#E88A1E] focus:ring-2 focus:ring-[#E88A1E]/20'
-                          }`}
-                        />
-                      </div>
-                      {errors.message && (
-                        <p className="mt-1.5 text-[12px] text-red-400 font-medium">
-                          {errors.message.message}
-                        </p>
-                      )}
-                    </div>
-
-                    {/* Submit Buttons - Two options side by side */}
-                    <div className="pt-1 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <button
-                        type="button"
-                        onClick={handleSubmit((v) => submitVia(v, 'email'))}
-                        className="h-11 rounded-[12px] bg-white/[0.045] border border-[#E88A1E]/45 text-[#E88A1E] text-[14px] font-semibold hover:bg-[#E88A1E]/10 transition-colors inline-flex items-center justify-center gap-1.5"
-                      >
-                        {t.support.form.submitEmail}
-                        <Mail size={15} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={handleSubmit((v) => submitVia(v, 'whatsapp'))}
-                        className="h-11 rounded-[12px] bg-[#E88A1E] text-white text-[14px] font-semibold hover:bg-[#D07A16] transition-colors inline-flex items-center justify-center gap-1.5 shadow-[0_10px_28px_rgba(232,138,30,0.22)]"
-                      >
-                        {t.support.form.submitWhatsApp}
-                        <Smartphone size={15} />
-                      </button>
-                    </div>
-                    <p className="text-[10.5px] leading-relaxed text-white/40 text-center pt-0.5">
-                      {t.support.form.privacy}
-                    </p>
-                  </motion.form>
-                )}
-              </AnimatePresence>
+          <a className="stea-contact-email" href={mailto}><Mail size={22}/><span><small>{tr('EMAIL', '电子邮箱')}</small><strong>{EMAIL}</strong></span><ExternalLink size={16}/></a>
+          <p className="stea-contact-muted text-xs mt-4">{tr('These are contact QR codes, not payment codes. Confirm the correct payment instructions in chat before sending money.', '这些是联系二维码，不是付款码。转账前请在聊天中确认正确付款信息。')}</p>
+        </div>
+        <div className="stea-contact-panel stea-contact-message">
+          <h2>{payment ? tr('Your order request', '您的订购请求') : compatibility ? tr('Your compatibility request', '您的兼容性请求') : android ? tr('Your account request', '您的账户请求') : tr('Send us a message', '给我们留言')}</h2>
+          {basePlan && <div className="stea-contact-plan"><ShieldCheck size={22}/><div><small>{tr('SELECTED PLAN', '已选套餐')}</small><strong>{planName}</strong></div><b>{price ?? tr('Confirm price', '确认价格')}</b></div>}
+          {guidedSummary && <p className="stea-contact-muted text-xs">{guidedSummary}</p>}
+          <form className="stea-contact-form" onSubmit={submit}>
+            <div className="stea-contact-fields">
+              <label>{tr('Name (optional)', '姓名（选填）')}<input value={name} maxLength={60} autoComplete="name" placeholder={tr('Your name', '您的姓名')} onChange={e=>setName(e.target.value)}/></label>
+              <label>{tr('Email (optional)', '邮箱（选填）')}<input value={email} type="email" maxLength={254} autoComplete="email" placeholder="you@example.com" onChange={e=>setEmail(e.target.value)}/></label>
             </div>
-            </motion.div>
-          </motion.div>
+            <label>{tr('Message', '留言')}<textarea rows={isPlanRequest ? 5 : 4} value={message} maxLength={2000} onChange={e=>setDraft(e.target.value)} placeholder={tr('Tell us what you need…', '告诉我们您的需求…')}/></label>
+            <div className="stea-contact-actions">
+              <button type="button" onClick={()=>copy(fullMessage, tr('Message copied. Paste it into WeChat.', '留言已复制，请粘贴到微信聊天。'))} disabled={!message.trim()}><Copy size={16}/>{tr('Copy for WeChat', '复制到微信')}</button>
+              <a href={whatsappUrl} target="_blank" rel="noopener noreferrer"><MessageCircle size={17}/>{tr('Chat on WhatsApp', 'WhatsApp 聊天')}</a>
+              <button type="submit" disabled={!message.trim()}><Mail size={16}/>{tr('Open email draft', '打开邮件草稿')}</button>
+            </div>
+            <a href="#contact-codes" className="stea-contact-scan-link">{tr('Scan the WeChat or WhatsApp contact code', '扫描微信或 WhatsApp 联系二维码')} <ArrowRight size={14}/></a>
+            <div role="status" className="stea-contact-status">{notice && <><CheckCircle2 size={15}/>{notice}</>}</div>
+          </form>
+          <div className="stea-contact-next"><Sparkles size={18}/><div><strong>{tr('What happens next?', '下一步是什么？')}</strong><p>{payment ? tr('Send this request using your preferred contact channel. We’ll confirm the plan, availability and payment instructions. Your access is delivered after payment is confirmed.', '通过您喜欢的渠道发送此请求。我们会确认套餐、可用性和付款信息。付款确认后交付。') : compatibility || android ? tr('Send the prepared message. We’ll check availability and setup instructions before you decide whether to purchase.', '发送准备好的留言。我们会确认可用性及设置方法，之后您再决定是否购买。') : tr('Send your message in WhatsApp or email, or copy it into WeChat. You can include the plan or issue if relevant.', '通过 WhatsApp 或邮件发送留言，或复制到微信。您也可以提供相关套餐或问题。')}</p></div></div>
         </div>
       </div>
-    </motion.section>
-  );
+    </div>
+  </section>;
 }
