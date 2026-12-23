@@ -4,11 +4,10 @@ import {useAdminT} from '@/lib/admin/i18n';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowDownUp, CheckCircle2, ChevronDown, CircleDollarSign, Clock3, ExternalLink, Globe2, Link2, MonitorSmartphone, PauseCircle, Search, ShieldCheck, Wallet, Zap } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import ClimaxStock from '@/components/admin/ClimaxStock';
-import SupplierOperations from '@/components/admin/SupplierOperations';
 import AdminShell from '@/components/admin/AdminShell';
 import { inputClass } from '@/components/admin/ui';
 import { VPN_SUPPLIERS } from '@/lib/vpn-suppliers';
+import { getSupplierActivation } from '@/lib/admin/supplier-activation';
 import { SUPPLIER_BRIEFS, SUPPLIER_FX_NOTE, MONTHLY_COSTS } from '@/lib/vpn-supplier-briefs';
 import { SUPPLIER_COMPARISON, DELIVERY_LABELS, FUNDING_LABELS, DATA_LABELS, matchesDelivery } from '@/lib/vpn-supplier-filters';
 import { defaultStage, margin, parseSupplierOffers, rankSupplier, stages, type SupplierOffers, type SupplierStage } from '@/lib/admin/supplier-decisions';
@@ -38,6 +37,7 @@ export default function SuppliersPage() {
   const {locale}=useTranslation();
   const [offers,setOffers] = useState<SupplierOffers>({});
   const [offerState,setOfferState] = useState<'loading'|'ready'|'unavailable'>('loading');
+  const [section,setSection] = useState<'available'|'activated'>('available');
   const [search,setSearch] = useState('');
   const [delivery,setDelivery] = useState<string>('all');
   const [stage,setStage] = useState<'all'|SupplierStage>('all');
@@ -61,21 +61,29 @@ export default function SuppliersPage() {
     const meta={...SUPPLIER_COMPARISON[s.id],...offer?.comparison};
     const monthly=offer?.monthly??MONTHLY_COSTS[s.id];
     const category=offer?.stage??defaultStage(s.id,brief.focus);
-    return {supplier:s,brief,meta,monthly,category,offer,platforms:offer?.platforms??s.platforms};
+    return {supplier:s,brief,meta,monthly,category,offer,platforms:offer?.platforms??s.platforms,activation:getSupplierActivation(s.id)};
   }),[offers]);
-  const filtered = all.filter(a=>(stage==='all'||a.category===stage)&&matchesDelivery(a.meta.delivery,delivery)&&(!unlimited||a.meta.data==='unlimited')&&(device==='all'||a.platforms.some(p=>p.toLowerCase().startsWith(device.toLowerCase())))&&(!search.trim()||[a.supplier.name,...a.platforms].join(' ').toLowerCase().includes(search.trim().toLowerCase())))
+  const available=all.filter(a=>!a.activation);
+  const activated=all.filter(a=>Boolean(a.activation));
+  const listed=section==='available'?available:activated;
+  const filtered = listed.filter(a=>(stage==='all'||a.category===stage)&&matchesDelivery(a.activation?.method??a.meta.delivery,delivery)&&(!unlimited||a.meta.data==='unlimited')&&(device==='all'||a.platforms.some(p=>p.toLowerCase().startsWith(device.toLowerCase())))&&(!search.trim()||[a.supplier.name,...a.platforms].join(' ').toLowerCase().includes(search.trim().toLowerCase())))
     .sort((a,b)=>{
       if(sort==='monthly')return (a.monthly?.yuan??Infinity)-(b.monthly?.yuan??Infinity)||rankSupplier(a.supplier.id,a.category)-rankSupplier(b.supplier.id,b.category);
       if(sort==='startup')return (a.meta.startup??Infinity)-(b.meta.startup??Infinity)||rankSupplier(a.supplier.id,a.category)-rankSupplier(b.supplier.id,b.category);
       if(sort==='equivalent')return (a.meta.equivalent??Infinity)-(b.meta.equivalent??Infinity)||rankSupplier(a.supplier.id,a.category)-rankSupplier(b.supplier.id,b.category);
       return rankSupplier(a.supplier.id,a.category)-rankSupplier(b.supplier.id,b.category);
     });
-  const groups = sort==='recommended' ? sectionOrder.map(key=>({key,label:stages[key].label,description:stages[key].description,rows:filtered.filter(v=>v.category===key)})) : [{key:'sorted',label:'Comparison results',description:'Unknown prices are shown last. Retail references are not wholesale offers.',rows:filtered}];
+  const groups = section==='activated' ? [{key:'activated',label:'Founder-confirmed active suppliers',description:'Manual supplier relationships only. API access is not implied.',rows:filtered}] : sort==='recommended' ? sectionOrder.map(key=>({key,label:stages[key].label,description:stages[key].description,rows:filtered.filter(v=>v.category===key)})) : [{key:'sorted',label:'Comparison results',description:'Unknown prices are shown last. Retail references are not wholesale offers.',rows:filtered}];
   const reset=()=>{setSearch('');setDelivery('all');setStage('all');setDevice('all');setSort('recommended');setUnlimited(false);};
+  const switchSection=(value:'available'|'activated')=>{if(value!==section){setSection(value);reset();}};
   return <AdminShell title={tr("VPN suppliers")} description={tr("Compare, test and choose the right provider. No automatic buying.")}>
-    <ClimaxStock/>
-    <SupplierOperations/>
     <section className="mb-5 overflow-hidden rounded-2xl border border-orange-400/25 bg-gradient-to-br from-[#21160f] via-[#171719] to-[#111113] p-5 sm:p-6">
+      <div className="mb-5 grid grid-cols-2 gap-2 sm:gap-3" role="group" aria-label={tr("Supplier categories")}>
+        {([['available','Available suppliers',available.length,Search],['activated','Activated suppliers',activated.length,CheckCircle2]] as const).map(([value,label,count,Icon])=><button key={value} type="button" aria-label={tr(label)} aria-pressed={section===value} onClick={()=>switchSection(value)} className={`min-w-0 rounded-xl border px-3 py-3 text-left transition sm:px-4 ${section===value?'border-orange-400/70 bg-orange-400/15 text-orange-200':'border-white/15 bg-white/[0.045] text-white/85 hover:border-orange-400/45'}`}>
+          <span className="flex items-center gap-2 text-sm font-extrabold"><Icon size={17} className="shrink-0" aria-hidden/><span className="min-w-0 break-words">{tr(label)}</span></span><span aria-hidden className="mt-1 block text-xs text-white/70">{count} {tr("providers")}</span>
+        </button>)}
+      </div>
+      <p className="mb-4 text-sm leading-5 text-white/75">{section==='available'?tr("Research candidates only. Availability, quality and commercial terms must be verified before activation."):tr("Suppliers confirmed by the founder as currently used. Manual delivery does not mean an API is connected.")}</p>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div><span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-orange-200"><ShieldCheck size={15}/> {tr("Supplier decision center")}</span><h2 className="mt-2 text-2xl font-bold tracking-tight text-white">{tr("Find the right VPN for every customer.")}</h2><p className="mt-2 max-w-xl text-sm leading-6 text-white/75">{tr("Start with free tests and zero-cash opportunities. Compare actual account costs, funding, devices and data. Buy only after confirming reseller rights.")}</p></div>
         <div className="w-full max-w-[250px] rounded-xl border border-orange-400/20 bg-black/30 p-3">
@@ -84,7 +92,7 @@ export default function SuppliersPage() {
           <p className="mt-2 text-[11px] text-white/60">{tr("For gross profit estimates only. Checkout prices unchanged.")}</p>
         </div>
       </div>
-      <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">{sectionOrder.map(key=>{const {Icon,badge}=stageStyle[key];return <button type="button" aria-pressed={stage===key} key={key} onClick={()=>setStage(stage===key?'all':key)} className={`rounded-xl border p-3 text-left transition hover:border-white/50 ${stage===key?'border-orange-300 bg-orange-300/10':'border-white/10 bg-white/[0.035]'}`}><Icon size={17} className={badge.split(' ').find(x=>x.startsWith('text-'))}/><p className="mt-2 text-lg font-bold text-white">{all.filter(a=>a.category===key).length}</p><p className="text-xs text-white/75">{tr(stages[key].label)}</p></button>;})}</div>
+      {section==='available'&&<div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">{sectionOrder.map(key=>{const {Icon,badge}=stageStyle[key];return <button type="button" aria-pressed={stage===key} key={key} onClick={()=>setStage(stage===key?'all':key)} className={`rounded-xl border p-3 text-left transition hover:border-white/50 ${stage===key?'border-orange-300 bg-orange-300/10':'border-white/10 bg-white/[0.035]'}`}><Icon size={17} className={badge.split(' ').find(x=>x.startsWith('text-'))}/><p className="mt-2 text-lg font-bold text-white">{listed.filter(a=>a.category===key).length}</p><p className="text-xs text-white/75">{tr(stages[key].label)}</p></button>;})}</div>}
       <p className="mt-3 text-xs text-white/65" role="status">{offerState==='loading'?tr("Loading private supplier replies…"):offerState==='ready'?tr("Private supplier replies loaded securely."):tr("Private supplier replies unavailable; showing public research only.")}</p>
     </section>
     <section className="mb-6 rounded-2xl border border-white/10 bg-[#141416] p-4">
@@ -94,21 +102,22 @@ export default function SuppliersPage() {
         <label className="text-xs font-semibold text-white/75"><span className="mb-1.5 flex items-center gap-1"><MonitorSmartphone size={13}/> {tr("Device")}</span><select className={filterClass} aria-label={tr("Platform")} value={device} onChange={e=>setDevice(e.target.value)}><option value="all">{tr("Any device")}</option>{['Android','iOS','Windows','macOS','Linux'].map(x=><option key={x}>{x}</option>)}</select></label>
         <label className="text-xs font-semibold text-white/75"><span className="mb-1.5 flex items-center gap-1"><ArrowDownUp size={13}/> {tr("Sort by")}</span><select className={filterClass} aria-label={tr("Sort suppliers")} value={sort} onChange={e=>setSort(e.target.value)}><option value="recommended">{tr("Recommended")}</option><option value="monthly">{tr("Lowest monthly wholesale")}</option><option value="startup">{tr("Lowest starting cash")}</option><option value="equivalent">{tr("Lowest advertised equivalent")}</option></select></label>
       </div>
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-3"><label className="inline-flex items-center gap-2 text-sm text-white/80"><input type="checkbox" className="accent-orange-400" checked={unlimited} onChange={e=>setUnlimited(e.target.checked)}/> {tr("Unlimited data only")}</label><span aria-live="polite" className="text-xs text-white/70">{filtered.length} {tr("of")} {all.length} {tr("providers")}</span><button type="button" onClick={reset} className="text-xs font-semibold text-orange-300 hover:text-white">{tr("Reset filters")}</button></div>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3"><label className="inline-flex items-center gap-2 text-sm text-white/80"><input type="checkbox" className="accent-orange-400" checked={unlimited} onChange={e=>setUnlimited(e.target.checked)}/> {tr("Unlimited data only")}</label><span aria-live="polite" className="text-xs text-white/70">{filtered.length} {tr("of")} {listed.length} {tr("providers")}</span><button type="button" onClick={reset} className="text-xs font-semibold text-orange-300 hover:text-white">{tr("Reset filters")}</button></div>
     </section>
     {groups.filter(g=>g.rows.length).map(group=><section key={group.key} className="mb-7">
       <div className="mb-3 flex items-baseline gap-3"><h2 className="text-lg font-bold text-white">{tr(group.label)}</h2><span className="text-xs text-white/60">{group.rows.length}</span></div>
       <p className="mb-3 text-xs leading-5 text-white/65">{tr(group.description)}</p>
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">{group.rows.map(({supplier:s,brief,meta,monthly,category,offer,platforms})=>{
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">{group.rows.map(({supplier:s,brief,meta,monthly,category,offer,platforms,activation})=>{
         const {Icon,badge,border}=stageStyle[category];
         const profit=margin(monthly?.yuan,sellingPrice);
         const links=[...(s.portal?[{label:'Visit supplier',url:s.portal}]:[]),...(brief.links||[])].filter((link,index,list)=>list.findIndex(v=>v.url===link.url)===index);
         return <article key={s.id} className={`min-w-0 rounded-2xl border-2 bg-[#151517] p-4 sm:p-5 ${border}`}>
           <div className="flex items-start gap-3">
             <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-white/15 bg-white/[0.06] text-orange-200"><Icon size={21}/></span>
-            <div className="min-w-0 flex-1"><h3 className="break-words text-base font-bold text-white sm:text-lg">{s.name}</h3><p className="mt-1 text-xs text-white/70">{tr(DELIVERY_LABELS[meta.delivery])} · {tr(FUNDING_LABELS[meta.funding])}</p></div>
-            <span className={`max-w-[110px] shrink-0 rounded-full border px-2.5 py-1 text-center text-[10px] font-bold leading-4 ${badge}`}>{offer?.badge?tr(offer.badge):(category==='focus'?tr("Priority"):category==='waiting'?tr("Quote pending"):category==='hold'?tr("Hold"):tr("Replied"))}</span>
+            <div className="min-w-0 flex-1"><h3 className="break-words text-base font-bold text-white sm:text-lg">{s.name}</h3><p className="mt-1 text-xs text-white/70">{tr(DELIVERY_LABELS[activation?.method??meta.delivery])} · {tr(FUNDING_LABELS[meta.funding])}</p></div>
+            <span className={`max-w-[110px] shrink-0 rounded-full border px-2.5 py-1 text-center text-[10px] font-bold leading-4 ${activation?stageStyle.reply.badge:badge}`}>{activation?tr(activation.label):offer?.badge?tr(offer.badge):(category==='focus'?tr("Priority"):category==='waiting'?tr("Quote pending"):category==='hold'?tr("Hold"):tr("Replied"))}</span>
           </div>
+          {activation&&<p className="mt-3 rounded-lg border border-emerald-400/25 bg-emerald-400/[0.07] p-2.5 text-xs leading-5 text-white/85">{tr(activation.note)}</p>}
           <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
             <Stat Icon={CircleDollarSign} label={monthly?tr("Monthly wholesale"):tr("Price reference")} value={monthly?yuan(monthly.yuan):meta.equivalent!==undefined?yuan(meta.equivalent):'Unknown'} sub={monthly?monthly.basis:meta.basis??'No comparable quote'}/>
             <Stat Icon={Wallet} label={tr("Starting cash")} value={meta.startup===undefined?'Unknown':yuan(meta.startup)} sub={meta.funding==='retail'?'Retail / affiliate only':meta.startup===0?'Verify eligibility':'Minimum, not monthly cost'}/>

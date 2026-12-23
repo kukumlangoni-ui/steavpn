@@ -360,5 +360,19 @@
   "Confirm the selected Climax account and its terms before reservation.": "预留前请确认所选 Climax 账户及条款。",
   "Enter the verified Climax start and expiry dates.": "请输入已确认的 Climax 开始和到期日期。",
   "Selected Climax account not available": "所选 Climax 账户不可用。",
-  "Account or reference already assigned; refresh inventory": "账户或参考编号已分配，请刷新库存。"
+  "Account or reference already assigned; refresh inventory": "账户或参考编号已分配，请刷新库存。",
+  "Supplier categories": "供应商类别",
+  "Available suppliers": "可选供应商",
+  "Activated suppliers": "已启用供应商",
+  "Founder-confirmed active suppliers": "创办人确认正在使用的供应商",
+  "Manual supplier relationships only. API access is not implied.": "仅为人工合作供应商，并不代表已连接 API。",
+  "Research candidates only. Availability, quality and commercial terms must be verified before activation.": "仅为调研候选。启用之前必须核实可用性、服务质量和商业条款。",
+  "Suppliers confirmed by the founder as currently used. Manual delivery does not mean an API is connected.": "创办人确认目前正在使用的供应商。人工交付不代表已连接 API。",
+  "Manual subscription link": "人工订阅链接",
+  "Manual app credentials": "人工应用登录凭据",
+  "Current founder-used airport supplier. Manual subscription links; verify exact resale terms, limits and pricing before buying.": "创办人当前使用的机场供应商。人工订阅链接；购买前核实转售条款、限制和价格。",
+  "Founder-used supplier with manual delivery. Keep commercial resale and promotion terms separate from retail and referral offers.": "创办人当前使用的人工交付供应商。商业转售和优惠条款需与零售及推荐优惠区分。",
+  "Existing manual Android account workflow; no automatic provisioning or verified paid customer delivery is implied.": "现有的 Android 账户人工交付流程，不代表自动开通或已核验的付费客户交付。",
+  "Supplier operations": "供应商运营",
+  "Read-only business records and supplier balances. No purchasing or credential assignment.": "只读业务记录和供应商余额。不进行购买或凭据分配。"
 }

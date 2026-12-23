@@ -26,7 +26,7 @@ const server=http.createServer((req,res)=>{
   fails=false;const ctx=await browser.newContext({viewport:{width,height:900},locale:'en-US',serviceWorkers:'block'}),p=await ctx.newPage();
   p.setDefaultTimeout(7000);const errors=[];p.on('pageerror',e=>errors.push(e.message));
   await ctx.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
-  await p.goto(origin+'/admin/suppliers/');
+  await p.goto(origin+'/admin/supplier-operations/');
   const area=p.getByRole('region',{name:'Live business records'});
   await area.getByText('Last updated:',{exact:false}).waitFor();
   assert.equal(await area.getByText('Not connected',{exact:true}).count(),1);
