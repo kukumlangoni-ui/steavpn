@@ -55,7 +55,7 @@ const otp=email=>db.prepare('SELECT code FROM otp_codes WHERE email=?').get(emai
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
  const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/tmp/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});
  try{
-  const admin=await b.newContext({viewport:{width:1440,height:900},serviceWorkers:'block',extraHTTPHeaders:{authorization:'Bearer '+env.ADMIN_API_TOKEN}});
+  const admin=await b.newContext({viewport:{width:1440,height:900},timezoneId:'UTC',serviceWorkers:'block',extraHTTPHeaders:{authorization:'Bearer '+env.ADMIN_API_TOKEN}});
   await admin.addInitScript(()=>{localStorage.setItem('stea-locale','en');sessionStorage.setItem('stea-vpn-splash-shown','1')});await admin.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
   const ap=await admin.newPage();await ap.goto(origin+'/admin/customers/');await ap.getByRole('button',{name:'New Customer',exact:true}).click();
   const af=ap.locator('#customer-form');await af.getByLabel('Name',{exact:true}).fill(customerC.name);await af.getByLabel('Email',{exact:true}).fill(customerC.email);

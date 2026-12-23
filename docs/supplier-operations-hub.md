@@ -6,3 +6,5 @@
 - Other providers have internal record totals, known read-only balance connection status, and shortcuts to existing management screens. No new third-party integrations, purchases, balances, credentials, payment modes, migrations, or automatic renewal are introduced.
 - English and Simplified Chinese and current light/dark theme remain supported.
 - Release from the tested source on the existing Worker only. Retain prior Worker version and all live vars, binding identities and secret names; no D1 changes. Verify authenticated supplier selection, 30 existing stock entries and adjacent read-only routes after deploy.
+
+Known existing date-policy limitation: admin forms default to the browser's local calendar date while the Worker checks account start/expiry in UTC. A local date ahead of UTC can be treated as a future start on immediate delivery. This release does not change customer entitlement date semantics. The isolated successful-delivery browser fixture explicitly uses UTC, matching the existing Worker policy; review a real account's verified dates before delivery.
