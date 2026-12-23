@@ -11,7 +11,7 @@ const devices = [
   {
     slug: 'ios',
     name: 'iPhone / iPad',
-    app: 'Clash Lite',
+    app: 'Clash Plus',
     line: 'Install from the App Store and add your subscription.',
   },
   {
@@ -89,7 +89,7 @@ export default function GuidePage() {
                   <div className="relative flex h-full flex-col p-5">
                     <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-[14px] border border-white/10 bg-[#070b12] p-1.5">
                       <img
-                        src={`/clients/${device.slug}.webp`}
+                        src={`/clients/${device.slug === 'ios' ? 'clash-plus' : device.slug}.webp`}
                         alt={`${device.app} app icon`}
                         className="h-full w-full object-contain"
                       />
