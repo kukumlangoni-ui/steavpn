@@ -5,7 +5,7 @@ import { useAdminT } from '@/lib/admin/i18n';
 
 export default function SupplierOperationsPage() {
   const tr=useAdminT();
-  return <AdminShell title={tr('Supplier operations')} description={tr('Read-only business records and supplier balances. No purchasing or credential assignment.')}>
+  return <AdminShell title={tr('Supplier operations')} description={tr('Manage activated suppliers, live business records and manual account inventory.')}>
     <SupplierOperations/>
   </AdminShell>;
 }

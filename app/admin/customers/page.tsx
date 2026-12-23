@@ -246,7 +246,7 @@ export default function AdminCustomersPage() {
       setModalOpen(false);
       clearInitialPassword();
       clearStock();
-      if(!editing && form.supplier_id==='climax' && data?.customer?.id){router.push('/admin/climax/?customer='+encodeURIComponent(data.customer.id));return;}
+      if(!editing && form.supplier_id==='climax' && data?.customer?.id){router.push('/admin/supplier-operations/?supplier=climax&customer='+encodeURIComponent(data.customer.id));return;}
       setNotice(passwordSet?'Customer saved. Password sign-in ready; no email sent.':editing ? 'Customer updated.' : 'Customer added.');
       await load();
       window.setTimeout(() => setNotice(null), 4000);
@@ -343,7 +343,7 @@ export default function AdminCustomersPage() {
           </div>
         </div>
 
-        <div className="mx-4 my-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-orange-400/25 p-3"><div><p className="font-bold text-white">{tr("Climax inventory")} · {climaxStock.length}</p><p className="text-xs text-white/65">{climaxStock.filter(r=>r.state==='unassigned').length} {tr("Unassigned · verify before delivery")} · {climaxStock.filter(r=>r.state==='delivered').length} {tr("Delivered")}</p></div><div className="flex flex-wrap gap-2"><Link href="/admin/climax/" className={smallButton}>{tr("View stock")}</Link><Link href="/admin/customers/?new=climax" className={smallButton} onClick={e=>{e.preventDefault();openCreate();setForm({...emptyForm(),plan_name:'Climax Android · 1 Month',supplier_id:'climax',access_method:'app',status:'Pending'});}}>{tr("Add Climax customer")}</Link></div></div>
+        <div className="mx-4 my-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-orange-400/25 p-3"><div><p className="font-bold text-white">{tr("Climax inventory")} · {climaxStock.length}</p><p className="text-xs text-white/65">{climaxStock.filter(r=>r.state==='unassigned').length} {tr("Unassigned · verify before delivery")} · {climaxStock.filter(r=>r.state==='delivered').length} {tr("Delivered")}</p></div><div className="flex flex-wrap gap-2"><Link href="/admin/supplier-operations/?supplier=climax" className={smallButton}>{tr("View stock")}</Link><Link href="/admin/customers/?new=climax" className={smallButton} onClick={e=>{e.preventDefault();openCreate();setForm({...emptyForm(),plan_name:'Climax Android · 1 Month',supplier_id:'climax',access_method:'app',status:'Pending'});}}>{tr("Add Climax customer")}</Link></div></div>
         {loading ? (
           <TableRowsSkeleton rows={6} columns={4} />
         ) : filtered.length === 0 ? (
@@ -422,7 +422,7 @@ export default function AdminCustomersPage() {
                         <Pill tone={state.tone}>{tr(state.label)}</Pill>
                       </td>
                       <td className="px-4 py-3.5">
-                        {customer.access_method === 'app' ? customer.supplier_id==='climax'?<Link href={'/admin/climax/?customer='+encodeURIComponent(customer.id)} className={smallButton}>{climaxAssigned?'#'+climaxAssigned.slot+' · '+tr(climaxAssigned.state==='delivered'?'Delivered':'Reserved'):tr("Assign Climax stock")}</Link>:<span className="text-xs text-amber-300">{tr("App ·")} {customer.status === 'Active' ? tr("manual handoff") : tr(customer.status)}</span> : customer.vpn_link ? (
+                        {customer.access_method === 'app' ? customer.supplier_id==='climax'?<Link href={'/admin/supplier-operations/?supplier=climax&customer='+encodeURIComponent(customer.id)} className={smallButton}>{climaxAssigned?'#'+climaxAssigned.slot+' · '+tr(climaxAssigned.state==='delivered'?'Delivered':'Reserved'):tr("Assign Climax stock")}</Link>:<span className="text-xs text-amber-300">{tr("App ·")} {customer.status === 'Active' ? tr("manual handoff") : tr(customer.status)}</span> : customer.vpn_link ? (
                           <button
                             type="button"
                             onClick={() => void copyLink(customer)}
@@ -593,7 +593,7 @@ export default function AdminCustomersPage() {
             setForm(prev => ({ ...prev, supplier_id: id, access_method: method, ...(id==='climax'?{plan_name:'Climax Android · 1 Month',vpn_link:'',status:prev.supplier_id==='climax'?prev.status:'Pending',due_date:prev.supplier_id==='climax'?prev.due_date:addDaysISO(prev.start_date,30)}:{}) }));
             setHandoffConfirmed(false);
           }}/>
-          {form.supplier_id==='climax'&&<div className="rounded-xl border border-orange-400/25 p-3 text-xs text-white/80">{editing?<Link className="font-bold text-orange-300" href={'/admin/climax/?customer='+encodeURIComponent(editing.id)}>{tr("Assign or view Climax stock")}</Link>:tr("Save the pending customer first; the stock allocation screen will open automatically.")}</div>}
+          {form.supplier_id==='climax'&&<div className="rounded-xl border border-orange-400/25 p-3 text-xs text-white/80">{editing?<Link className="font-bold text-orange-300" href={'/admin/supplier-operations/?supplier=climax&customer='+encodeURIComponent(editing.id)}>{tr("Assign or view Climax stock")}</Link>:tr("Save the pending customer first; the stock allocation screen will open automatically.")}</div>}
           {!editing&&form.supplier_id==='climax'&&<div className="rounded-xl border border-orange-400/25 p-3 space-y-2">
             <Field label={tr("Climax stock slot")}><select className={inputClass} value={stockId} onChange={e=>{setStockId(e.target.value);setStockConfirmed(false);}}><option value="">{tr("Assign later")}</option>{climaxStock.filter(r=>r.state==='unassigned').map(r=><option key={r.id} value={r.id}>#{r.slot} · {r.maskedUsername??'•••'} · {r.bought}</option>)}</select></Field>
             {stockId&&<label className="flex items-start gap-2 text-xs leading-5 text-white/75"><input type="checkbox" checked={stockConfirmed} onChange={e=>{setStockConfirmed(e.target.checked);if(e.target.checked)setForm(prev=>({...prev,status:'Pending'}));}} className="mt-1 accent-orange-400"/>{tr("I confirmed the supplier’s actual dates, resale rights and customer payment or approved free access. Reserve this slot once.")}</label>}
