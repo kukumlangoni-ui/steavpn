@@ -1,0 +1,7 @@
+# Dashboard stability release — 23 Dec 2026
+
+PR #25, reviewed head b49dc847b40cc2d897e94710c540fe54404ad00a, merged 3840980ec5d012c1bfc690368f5efdf49a462a16 (no tree differences between head and merge). Production version ff256e4e-d0d5-4318-8bf5-ffcc43326308 deployed at 100%; rollback 4d2dacf2-1a21-4a81-a007-ebf7b7d3eac4. Prior bindings, secrets and Stripe live settings verified; no DB or payment changes.
+
+Manual customers without order rows no longer have their card replaced by the orders-loading spinner on focus or visibility refresh. Concurrent refreshes coalesce, the initial state waits for both requests, and transient failures preserve the last loaded details with retry. Unauthorized responses still hide the account. Active plan count respects the admin-managed record even without supplier ID. Explicit allowance such as 1TB is displayed; unknown values are marked not specified. Removed external Open VPN Access button; copy link remains. Three client cards link to existing iOS, Android, and macOS guides, plus all guides. English and Chinese interface strings included.
+
+Tests: 61 unit/regression tests passed, typecheck, targeted ESLint, production build passed with existing unrelated warnings. Real isolated customer browser verified three guides, no external link, allowance and plan count, unchanged card DOM on duplicate focus/503, successful retry, no overflow at 390 and 1440, sign-in, password replacement and Climax credential isolation. Production browser verified dashboard login entry; signed-in production customer record was not accessed.
