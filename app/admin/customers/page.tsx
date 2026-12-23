@@ -3,6 +3,7 @@ import {useAdminT} from '@/lib/admin/i18n';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import {
   Check,
   Copy,
@@ -127,6 +128,7 @@ export default function AdminCustomersPage() {
     );
   }, [customers, search]);
 
+  useEffect(()=>{if(new URLSearchParams(location.search).get('new')==='climax'){setForm({...emptyForm(),plan_name:'Climax Android · 1 Month',supplier_id:'climax',access_method:'app',status:'Pending'});setModalOpen(true);}},[]);
   function openCreate() {
     setEditing(null);
     setHandoffConfirmed(false);
@@ -203,12 +205,13 @@ export default function AdminCustomersPage() {
         router.replace('/admin/login/');
         return;
       }
-      const data = (await response.json().catch(() => null)) as { error?: string } | null;
+      const data = (await response.json().catch(() => null)) as { error?: string; customer?:AdminCustomer } | null;
       if (!response.ok) {
         setFormError(data?.error || 'Unable to save this customer.');
         return;
       }
       setModalOpen(false);
+      if(!editing && form.supplier_id==='climax' && data?.customer?.id){router.push('/admin/climax/?customer='+encodeURIComponent(data.customer.id));return;}
       setNotice(editing ? 'Customer updated.' : 'Customer added.');
       await load();
       window.setTimeout(() => setNotice(null), 4000);
@@ -500,9 +503,12 @@ export default function AdminCustomersPage() {
               <input
                 value={form.plan_name}
                 onChange={(event) => handlePlanChange(event.target.value)}
+                list="customer-plan-options"
                 placeholder={tr("e.g. Lite Monthly")}
                 className={inputClass}
               />
+              <datalist id="customer-plan-options"><option value="Climax Android · 1 Month"/><option value="Lite Monthly"/><option value="Basic Monthly"/><option value="Advanced Monthly"/><option value="3 Months"/><option value="1 Year Pro"/><option value="1 Year Ultra"/><option value="1 Year Enterprise"/><option value="Data Saver"/></datalist>
+              <button type="button" className="mt-2 text-xs font-bold text-orange-300" onClick={()=>{setForm(prev=>({...prev,plan_name:'Climax Android · 1 Month',supplier_id:'climax',access_method:'app',vpn_link:'',status:'Pending',due_date:addDaysISO(prev.start_date,30)}));setHandoffConfirmed(false);}}>{tr("Use Climax Android plan")}</button>
             </Field>
             <Field label={tr("Status")}>
               <select
@@ -533,9 +539,10 @@ export default function AdminCustomersPage() {
             </Field>
           </div>
           <SupplierPicker supplierId={form.supplier_id} method={form.access_method} onChange={(id, method) => {
-            setForm(prev => ({ ...prev, supplier_id: id, access_method: method }));
+            setForm(prev => ({ ...prev, supplier_id: id, access_method: method, ...(id==='climax'?{plan_name:'Climax Android · 1 Month',vpn_link:'',status:prev.supplier_id==='climax'?prev.status:'Pending',due_date:prev.supplier_id==='climax'?prev.due_date:addDaysISO(prev.start_date,30)}:{}) }));
             setHandoffConfirmed(false);
           }}/>
+          {form.supplier_id==='climax'&&<div className="rounded-xl border border-orange-400/25 p-3 text-xs text-white/80">{editing?<Link className="font-bold text-orange-300" href={'/admin/climax/?customer='+encodeURIComponent(editing.id)}>{tr("Assign or view Climax stock")}</Link>:tr("Save the pending customer first; the stock allocation screen will open automatically.")}</div>}
           {form.access_method === 'app' ? <div className="rounded-xl border border-amber-400/20 p-3 text-xs leading-5 text-white/70">
             {tr("Deliver the individual app login securely outside STEA. Do not store passwords or activation PINs in notes. Changing this customer to app access removes the prior link.")}
             {form.status === 'Active' && <label className="mt-3 flex items-start gap-2"><input type="checkbox" checked={handoffConfirmed} onChange={e => setHandoffConfirmed(e.target.checked)}/>{tr("I verified resale permission, tested this individual account and delivered its login separately.")}</label>}

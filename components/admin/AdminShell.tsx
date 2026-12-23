@@ -15,6 +15,7 @@ import {
   ShoppingBag,
   Network,
   CreditCard,
+  KeyRound,
   Users,
 } from 'lucide-react';
 import { CardsSkeleton, TableSkeleton } from '@/components/admin/ui';
@@ -33,6 +34,7 @@ const NAV = [
   { href: '/admin/orders/', label: 'Orders', icon: ShoppingBag },
   { href: '/admin/plans/', label: 'Plans', icon: CreditCard },
   { href: '/admin/suppliers/', label: 'Suppliers', icon: Network },
+  { href: '/admin/climax/', label: 'Climax stock', icon: KeyRound },
   { href: '/admin/reminders/', label: 'Reminders', icon: Bell },
   { href: '/admin/settings/', label: 'Settings', icon: Settings },
 ];
