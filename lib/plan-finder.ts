@@ -11,8 +11,8 @@ export const PURPOSE_DURATION:Record<Purpose,Duration>={travel:'7',student:'365'
 export function isPurpose(v:unknown):v is Purpose{return typeof v==='string'&&PURPOSES.includes(v as Purpose);}
 export type Preferences = {purpose?:Purpose;country:string;device:Device;devices:number;connection:Connection;allowance:Allowance;duration:Duration;budget?:number};
 export type PlanStatus = 'manual'|'coming-soon'|'inquiry';
-export type PublicPlan = {id:string;title:string;zhTitle:string;group:PlanGroup;status:PlanStatus;connection:'app'|'link'|'unconfirmed';allowance:Exclude<Allowance,'either'>|'unconfirmed';dataGb?:number;dataPeriod?:'monthly'|'total';days?:number;priceCny?:number;devices?:number;platforms?:Device[];productId?:string;estimate?:boolean};
-const manual=(p:Omit<PublicPlan,'status'|'connection'>):PublicPlan=>({...p,status:'manual',connection:'link'});
+export type PublicPlan = {id:string;title:string;zhTitle:string;group:PlanGroup;status:PlanStatus;connection:'app'|'link'|'unconfirmed';allowance:Exclude<Allowance,'either'>|'unconfirmed';dataGb?:number;dataPeriod?:'monthly'|'total';days?:number;priceCny?:number;devices?:number;unlimitedDevices?:boolean;platforms?:Device[];productId?:string;estimate?:boolean};
+const manual=(p:Omit<PublicPlan,'status'|'connection'>):PublicPlan=>({...p,status:'manual',connection:'link',unlimitedDevices:true});
 const coming=(p:Omit<PublicPlan,'status'|'productId'>):PublicPlan=>({...p,status:'coming-soon'});
 export const PLANS:readonly PublicPlan[]=[
  {id:'android-app-monthly',title:'Android App · 1 Month',zhTitle:'安卓应用 · 一个月',group:'app-login',status:'inquiry',connection:'app',allowance:'unconfirmed',days:30,priceCny:12.99,estimate:true,platforms:['android']},

@@ -55,3 +55,5 @@ test('short trip may use a longer current plan, but never one shorter than the s
  assert.ok(findMatches({...prefs,purpose:'student',duration:'365',connection:'either',allowance:'either'}).every(x=>x.plan.days>=365));
  assert.equal(findMatches({...prefs,purpose:'invalid'}).length,0);
 });
+
+test('founder-confirmed unlimited device allowance applies only to the existing manual plans, not unverified Android or planned plans',()=>{assert(PLANS.filter(p=>p.status==='manual').every(p=>p.unlimitedDevices===true));assert(PLANS.filter(p=>p.status!=='manual').every(p=>!p.unlimitedDevices));assert(PLANS.filter(p=>p.status==='manual').every(p=>p.allowance!=='unlimited'));});
