@@ -15,7 +15,7 @@ export type PublicPlan = {id:string;title:string;zhTitle:string;group:PlanGroup;
 const manual=(p:Omit<PublicPlan,'status'|'connection'>):PublicPlan=>({...p,status:'manual',connection:'link'});
 const coming=(p:Omit<PublicPlan,'status'|'productId'>):PublicPlan=>({...p,status:'coming-soon'});
 export const PLANS:readonly PublicPlan[]=[
- {id:'android-app-monthly',title:'Android App · 1 Month',zhTitle:'安卓应用 · 一个月',group:'app-login',status:'inquiry',connection:'app',allowance:'unconfirmed',days:30,platforms:['android']},
+ {id:'android-app-monthly',title:'Android App · 1 Month',zhTitle:'安卓应用 · 一个月',group:'app-login',status:'inquiry',connection:'app',allowance:'unconfirmed',days:30,priceCny:12.99,estimate:true,platforms:['android']},
  manual({id:'lite-monthly',title:'Lite Monthly',zhTitle:'轻量月付',group:'monthly',allowance:'capped',dataGb:60,dataPeriod:'monthly',days:30,priceCny:5.99,productId:'pdt_0NtRkdLOhh4CppcjmyLXS'}),
  manual({id:'basic-monthly',title:'Basic Monthly',zhTitle:'基础月付',group:'monthly',allowance:'capped',dataGb:250,dataPeriod:'monthly',days:30,priceCny:9.99,productId:'pdt_0NtRkl9xUC9xfn1S03EHx'}),
  manual({id:'advanced-monthly',title:'Advanced Monthly',zhTitle:'进阶月付',group:'monthly',allowance:'capped',dataGb:500,dataPeriod:'monthly',days:30,priceCny:14.99,productId:'pdt_0NtRktJsee8iVGHhqGb8w'}),
@@ -26,6 +26,7 @@ export const PLANS:readonly PublicPlan[]=[
  // Current one-time checkout is preserved; expiry is not independently verified.
  manual({id:'data-saver',title:'Data Saver',zhTitle:'一次性流量包',group:'one-time',allowance:'one-time',dataGb:1000,dataPeriod:'total',priceCny:69.99,productId:'pdt_0NtRkVcaScqUss5ZVHNXm'}),
  ...([[7,7.99],[30,17.99],[60,31.99],[90,44.99]] as const).map(([days,priceCny])=>coming({id:`unlimited-link-${days}`,title:`${days}-day VPN · Setup link`,zhTitle:`${days} 天 VPN · 设置链接`,group:'unlimited-link',allowance:'unlimited',connection:'link',days,priceCny,estimate:true,devices:2,platforms:['android','ios','windows','mac','linux']})),
+ coming({id:'app-login-14-planned',title:'14-day app access · Planned',zhTitle:'14 天应用登录 · 计划中',group:'app-login',allowance:'unconfirmed',connection:'app',days:14,platforms:['android','ios']}),
  ...([[30,19.99],[90,54.99],[180,99.99],[365,179.99]] as const).map(([days,priceCny])=>coming({id:`unlimited-app-${days}`,title:`${days}-day VPN · App login`,zhTitle:`${days} 天 VPN · 应用登录`,group:'unlimited-app',allowance:'unlimited',connection:'app',days,priceCny,estimate:true,devices:10,platforms:['android','windows','mac','tv']})),
  coming({id:'flex-data',title:'No-expiry data (coming soon)',zhTitle:'无到期日流量（即将推出）',group:'flex-data',allowance:'one-time',connection:'unconfirmed'}),
 ];
@@ -46,7 +47,7 @@ export type Match = {plan:PublicPlan;needsConfirmation:boolean};
 export function findMatches(p:Preferences):Match[]{
  if(!validPreferences(p))return [];
  return PLANS.filter(plan=>{
-  if(plan.status==='inquiry'&&(p.devices!==1||p.budget!==undefined||p.allowance!=='either'||(!['30','flexible'].includes(p.duration)&&!(p.purpose==='travel'&&Number(p.duration)<=30))))return false;
+  if(plan.status==='inquiry'&&(p.devices!==1||p.allowance!=='either'||(!['30','flexible'].includes(p.duration)&&!(p.purpose==='travel'&&Number(p.duration)<=30))))return false;
   if(p.connection!=='either'&&plan.connection!==p.connection)return false;
   if(p.allowance!=='either'&&plan.allowance!==p.allowance)return false;
   if(p.duration==='one-time'&&plan.allowance!=='one-time')return false;
