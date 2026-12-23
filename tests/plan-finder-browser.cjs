@@ -25,16 +25,40 @@ const server=http.createServer(async(req,res)=>{
   await finder.getByRole('button',{name:/Short trip/}).click();await finder.getByLabel('Where will you use it?').selectOption('CN');await finder.getByLabel('Your main device').selectOption('ios');
   await finder.getByRole('button',{name:'Continue',exact:true}).click();await finder.getByRole('button',{name:'14 days',exact:true}).click();await finder.getByRole('button',{name:'App login',exact:true}).click();
   await finder.getByRole('button',{name:'Show my matches',exact:true}).click();await page.locator('[data-plan="lite-monthly"]').waitFor();
-  assert.equal(await page.locator('#plan-finder').count(),0);assert(await page.getByText('Uses a private setup link instead of app sign-in.',{exact:false}).isVisible());assert(await page.getByText('Longer plan covers your requested period. Full price shown.',{exact:false}).isVisible());
-  await page.getByText('Planned options matching your request',{exact:true}).click();assert(await page.locator('[data-plan="app-login-14-planned"]').isVisible());assert.equal(await page.locator('[data-plan="app-login-14-planned"]').getByRole('button').count(),0);
-  const selector=page.getByLabel('Data, duration and total');await selector.selectOption('basic-monthly');await page.locator('[data-plan="basic-monthly"]').waitFor();assert(await page.locator('[data-plan="basic-monthly"]').getByText('¥9.99',{exact:true}).isVisible());assert.equal(checkoutRequests.length,0);
-  await selector.selectOption('lite-monthly');await page.locator('[data-plan="lite-monthly"]').getByRole('button',{name:'Continue to checkout'}).click();await page.getByRole('dialog').waitFor();assert(await page.getByRole('dialog').getByText('Uses a private setup link instead of app sign-in.',{exact:false}).isVisible());
+  assert.equal(await page.locator('#plan-finder').count(),0);assert(await page.locator('[data-plan="lite-monthly"]').getByText('Uses a private setup link instead of app sign-in.',{exact:false}).isVisible());assert(await page.locator('[data-plan="lite-monthly"]').getByText('Longer plan covers your requested period. Full price shown.',{exact:false}).isVisible());
+  assert(await page.locator('[data-plan="app-login-14-planned"]').isVisible());assert.equal(await page.locator('[data-plan="app-login-14-planned"]').getByRole('button').count(),0);
+  assert(await page.locator('[data-plan="basic-monthly"]').getByText('¥9.99',{exact:true}).isVisible());
+  assert(await page.locator('[data-plan="advanced-monthly"]').getByText('¥14.99',{exact:true}).isVisible());
+  assert.equal(checkoutRequests.length,0);
+  await page.locator('[data-plan="advanced-monthly"]').getByRole('button',{name:'Continue to checkout'}).click();
+  await page.getByRole('dialog').getByText('¥14.99',{exact:true}).waitFor();
+  assert(await page.getByRole('dialog').getByRole('heading',{name:'Advanced Monthly'}).isVisible());
+  await page.keyboard.press('Escape');
+  await page.locator('[data-plan="lite-monthly"]').getByRole('button',{name:'Continue to checkout'}).click();await page.getByRole('dialog').waitFor();assert(await page.getByRole('dialog').getByText('Uses a private setup link instead of app sign-in.',{exact:false}).isVisible());
   if(width===1440){await page.getByRole('dialog').getByRole('button',{name:'Continue to checkout'}).click();await page.waitForURL('**/success/?test=1');assert.deepEqual(checkoutRequests,[{productId:'pdt_0NtRkdLOhh4CppcjmyLXS'}]);checkoutRequests=[];await page.goto(origin+'/pricing/?match=1');}
   else{await page.keyboard.press('Escape');}
   await page.reload();await page.getByText('Your recommended plans',{exact:true}).waitFor();assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await page.getByRole('button',{name:'Edit preferences',exact:true}).click();await page.getByRole('region',{name:'Find your VPN',exact:true}).waitFor();assert.equal(await page.locator('article[data-plan]').count(),0);
   await page.goto(origin+'/pricing/?plan=android-app-monthly');const android=page.getByRole('region',{name:'Find your VPN',exact:true});await android.waitFor();assert.equal(await page.locator('article[data-plan]').count(),0);
-  await page.waitForFunction(()=>document.querySelector('#plan-finder select[aria-label="Your main device"]')?.value==='android');await android.getByLabel('Where will you use it?').selectOption('TZ');await android.getByRole('button',{name:'Continue',exact:true}).click();await android.getByRole('button',{name:'Show my matches',exact:true}).click();
+  await page.waitForFunction(()=>document.querySelector('#plan-finder select[aria-label="Your main device"]')?.value==='android');await android.getByLabel('Where will you use it?').selectOption('TZ');await android.getByRole('button',{name:'Continue',exact:true}).click();await android.getByRole('button',{name:'Either works',exact:true}).click();await android.getByRole('button',{name:'Show my matches',exact:true}).click();
   const app=page.locator('[data-plan="android-app-monthly"]');await app.waitFor();assert(await app.getByText('¥12.99',{exact:true}).isVisible());assert.equal(await app.getByRole('button',{name:'Continue to checkout'}).count(),0);
+  const ids=await page.locator('[data-plan-comparison] article').evaluateAll(cards=>cards.map(x=>x.dataset.plan));
+  assert.deepEqual(ids.slice(0,4),['lite-monthly','android-app-monthly','basic-monthly','advanced-monthly']);
+  assert(await page.getByText('Data allowance: confirm with support').isVisible());
+  assert(await page.locator('a[href="#plan-android-app-monthly"]').getByText('¥12.99',{exact:true}).isVisible());
+  await page.locator('a[href="#plan-android-app-monthly"]').click();
+  assert.equal(await page.evaluate(()=>location.hash),'#plan-android-app-monthly');
+  await page.locator('a[href="#future-options"]').click();
+  assert(await page.locator('#future-options').evaluate(el=>el.open));
+  if(process.env.CAPTURE_COMPARISON){await page.locator('#plans').evaluate(el=>el.scrollIntoView({block:'start'}));await page.screenshot({path:process.env.CAPTURE_COMPARISON+'-'+width+'.png'});}
+  await page.getByRole('button',{name:'Edit preferences',exact:true}).click();
+  const f=page.getByRole('region',{name:'Find your VPN',exact:true});
+  await f.getByRole('button',{name:'Continue',exact:true}).click();
+  await f.getByRole('button',{name:'Fine-tune my plan (optional)',exact:true}).click();
+  await f.getByRole('button',{name:'No data limit',exact:true}).click();
+  await f.getByRole('button',{name:'Show my matches',exact:true}).click();
+  await page.locator('[data-plan="android-app-monthly"]').getByText('Requested data allowance is not confirmed. Ask support before buying.',{exact:false}).waitFor();
+  assert(await page.locator('[data-plan="lite-monthly"]').getByText('This option has a data limit, not unlimited data.',{exact:false}).isVisible());
+  assert(await page.locator('[data-plan="unlimited-app-30"]').isVisible());
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));assert.deepEqual(errors,[]);await page.close();console.log('PASS guided-first shop, iPhone 14-day alternative, planned request, dynamic total and Android quote at '+width);
  }}finally{await browser.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;server.close()});
