@@ -20,6 +20,7 @@ import { handleAdminApi, hasAdminSession } from './admin';
 import { stripeConfigured, stripePlan, createStripeCheckout, verifyStripeWebhook, recordStripePayment } from './stripe-checkout';
 import { readPlanControls, readPlanControl } from './plan-controls';
 import { readGuideVideos,streamGuideVideo } from './guide-videos';
+import { customerClimaxLogin } from './climax-stock';
 import { liveBasePlans } from '../lib/plan-controls';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -204,7 +205,7 @@ async function handleLogin(request: Request, env: Env): Promise<Response> {
 
   // SELECT * keeps this resilient if the email_verified column has not been
   // migrated yet (missing column => treated as verified).
-  const user = await env.DB.prepare('SELECT * FROM users WHERE email = ?')
+  const user = await env.DB.prepare('SELECT * FROM users WHERE lower(email) = ?')
     .bind(email)
     .first<UserRow>();
   if (!user || Number(user.email_verified) === 0) return json({ error: 'Invalid email or password.' }, 401);
@@ -667,6 +668,8 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
       return handleResetPassword(request, env);
     case 'GET /api/orders':
       return handleOrders(request, env);
+    case 'GET /api/me/climax-login':
+      return customerClimaxLogin(request,env);
     case 'GET /api/me/plan':
       return handleMyPlan(request, env);
     case 'GET /api/guide-videos':

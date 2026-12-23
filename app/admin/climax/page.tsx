@@ -9,8 +9,8 @@ import { useTranslation } from '@/lib/i18n/I18nProvider';
 
 export default function ClimaxPage() {
  const {locale}=useTranslation(), tr=(en:string,zh:string)=>locale==='zh-CN'?zh:en;
- const [reference,setReference]=useState('');
- useEffect(()=>{const q=new URLSearchParams(location.search);const customer=q.get('customer'),order=q.get('order');const id=customer||order;if(id&&/^[0-9a-zA-Z_-]{1,80}$/.test(id))setReference((customer?'customer:':'order:')+id);},[]);
+ const [reference,setReference]=useState(''),[initialSlot,setInitialSlot]=useState('');
+ useEffect(()=>{const q=new URLSearchParams(location.search);const customer=q.get('customer'),order=q.get('order'),slot=q.get('stock');if(slot&&/^[a-f0-9]{64}$/.test(slot))setInitialSlot(slot);const id=customer||order;if(id&&/^[0-9a-zA-Z_-]{1,80}$/.test(id))setReference((customer?'customer:':'order:')+id);},[]);
  return <AdminShell title="Climax VPN" description={tr('Android app accounts · Inventory and manual assignment','安卓应用账户 · 库存与人工分配')}>
   <section className="mb-5 rounded-2xl border border-orange-400/25 bg-[#151517] p-5">
    <span className="inline-flex items-center gap-2 rounded-full border border-orange-400/25 px-3 py-1 text-xs font-bold text-orange-300"><Smartphone size={15}/>Android · {tr('App login','应用登录')}</span>
@@ -23,6 +23,6 @@ export default function ClimaxPage() {
    </div>
    <div className="mt-4 flex flex-wrap gap-2"><Link href="/admin/customers/?new=climax" className="inline-flex items-center gap-2 rounded-lg bg-orange-400 px-4 py-2.5 text-sm font-bold text-black"><PackageCheck size={16}/>{tr('Add Climax customer','添加 Climax 客户')}<ArrowRight size={15}/></Link><Link href="/admin/orders/" className="inline-flex items-center gap-2 rounded-lg border border-white/15 px-4 py-2.5 text-sm font-bold text-white"><ShieldCheck size={16}/>{tr('Review paid orders','查看已付款订单')}</Link><a href="https://partner.climaxvpn.com/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-lg border border-white/15 px-4 py-2.5 text-sm text-white">{tr('Supplier portal','供应商后台')} ↗</a></div>
   </section>
-  <ClimaxStock initialReference={reference}/>
+  <ClimaxStock initialReference={reference} initialSlot={initialSlot}/>
  </AdminShell>;
 }

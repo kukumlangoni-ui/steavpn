@@ -35,6 +35,8 @@ import { addDaysISO, formatDate, planDurationDays, todayISO } from '@/lib/admin/
 import { ADMIN_CACHE_KEYS, readAdminCache, writeAdminCache } from '@/lib/admin/cache';
 import type { AdminCustomer } from '@/lib/admin/types';
 
+type ClimaxSlot={id:string;slot:number;plan:string;bought:string;maskedUsername?:string;state:"unassigned"|"reserved"|"delivered";reference:string|null};
+
 interface CustomerFormState {
   name: string;
   email: string;
@@ -89,8 +91,12 @@ export default function AdminCustomersPage() {
   const [showInitialPassword,setShowInitialPassword]=useState(false);
   const [replacePassword,setReplacePassword]=useState(false);
   const [passwordCopied,setPasswordCopied]=useState(false);
-  function clearInitialPassword(){setInitialPassword('');setShowInitialPassword(false);setReplacePassword(false);setPasswordCopied(false);}
-  function generateInitialPassword(){const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';const bytes=crypto.getRandomValues(new Uint8Array(18));setInitialPassword(Array.from(bytes,b=>chars[b&63]).join(''));setShowInitialPassword(true);setPasswordCopied(false);}
+  const [passwordFeedback,setPasswordFeedback]=useState('');
+  const [passwordSaving,setPasswordSaving]=useState(false);
+  const [climaxStock,setClimaxStock]=useState<ClimaxSlot[]>([]),[stockId,setStockId]=useState(''),[stockConfirmed,setStockConfirmed]=useState(false);
+  function clearStock(){setStockId('');setStockConfirmed(false);}
+  function clearInitialPassword(){setInitialPassword('');setShowInitialPassword(false);setReplacePassword(false);setPasswordCopied(false);setPasswordFeedback('');}
+  function generateInitialPassword(){const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';const bytes=crypto.getRandomValues(new Uint8Array(18));setInitialPassword(Array.from(bytes,b=>chars[b&63]).join(''));setShowInitialPassword(true);setPasswordCopied(false);setPasswordFeedback('');}
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [revokingId, setRevokingId] = useState<string | null>(null);
 
@@ -113,6 +119,7 @@ export default function AdminCustomersPage() {
       const list = data?.customers ?? [];
       writeAdminCache(ADMIN_CACHE_KEYS.customers, list);
       setCustomers(list);
+      try{const stockResponse=await fetch('/api/admin/climax-stock',{credentials:'same-origin',cache:'no-store'});if(stockResponse.ok){const stock=await stockResponse.json();setClimaxStock(Array.isArray(stock.rows)?stock.rows:[]);}}catch{/* customer list remains available */}
     } catch (err) {
       setError(err instanceof Error && err.message ? err.message : 'Unable to load customers.');
     } finally {
@@ -134,10 +141,11 @@ export default function AdminCustomersPage() {
     );
   }, [customers, search]);
 
-  useEffect(()=>{if(new URLSearchParams(location.search).get('new')==='climax'){setForm({...emptyForm(),plan_name:'Climax Android · 1 Month',supplier_id:'climax',access_method:'app',status:'Pending'});setModalOpen(true);}},[]);
+  useEffect(()=>{const q=new URLSearchParams(location.search);if(q.get('new')==='climax'){setForm({...emptyForm(),plan_name:'Climax Android · 1 Month',supplier_id:'climax',access_method:'app',status:'Pending'});const selected=q.get('stock');if(selected&&/^[a-f0-9]{64}$/.test(selected))setStockId(selected);setModalOpen(true);}},[]);
   function openCreate() {
     setEditing(null);
     clearInitialPassword();
+    clearStock();
     setHandoffConfirmed(false);
     setForm(emptyForm());
     setFormError(null);
@@ -147,6 +155,7 @@ export default function AdminCustomersPage() {
   function openEdit(customer: AdminCustomer) {
     setEditing(customer);
     clearInitialPassword();
+    clearStock();
     setHandoffConfirmed(false);
     setForm({
       name: customer.name ?? '',
@@ -187,6 +196,18 @@ export default function AdminCustomersPage() {
     }));
   }
 
+  async function savePasswordOnly(){
+    if(!editing||passwordSaving||!initialPassword.trim())return;
+    setPasswordFeedback('');
+    if(form.email.trim().toLowerCase()!==editing.email.toLowerCase()){setPasswordFeedback('Save the corrected email before setting a password.');return;}
+    setPasswordSaving(true);
+    try{
+      const r=await fetch('/api/admin/customers/'+editing.id+'/password',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({initial_password:initialPassword.trim(),replace_existing_password:replacePassword})});
+      const d=await r.json();if(!r.ok||!d.password_saved)throw Error(d.error||'Unable to save password.');
+      clearInitialPassword();setPasswordFeedback('Password saved. The customer can sign in now.');
+    }catch(e){setPasswordFeedback(e instanceof Error?e.message:'Unable to save password.');}finally{setPasswordSaving(false);}
+  }
+
   async function save(event: React.FormEvent) {
     event.preventDefault();
     if (saving) return;
@@ -198,6 +219,7 @@ export default function AdminCustomersPage() {
     if (form.access_method === 'app' && form.status === 'Active' && !handoffConfirmed) {
       setFormError('Confirm the authorized app login was delivered separately.'); return;
     }
+    if(stockId&&!editing&&form.supplier_id==='climax'&&!stockConfirmed){setFormError('Confirm the selected Climax account and its terms before reservation.');return;}
     if(initialPassword.trim()&&(initialPassword.trim().length<8||new TextEncoder().encode(initialPassword.trim()).length>72)){setFormError('Initial password must be 8–72 characters (up to 72 UTF-8 bytes).');return;}
     setSaving(true);
     try {
@@ -207,7 +229,7 @@ export default function AdminCustomersPage() {
           method: editing ? 'PATCH' : 'POST',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'same-origin',
-          body: JSON.stringify({ ...form, vpn_link: form.access_method === 'app' ? '' : form.vpn_link, manual_handoff_confirmed: handoffConfirmed, ...(initialPassword.trim()?{initial_password:initialPassword.trim(),replace_existing_password:replacePassword}:{}) }),
+          body: JSON.stringify({ ...form, vpn_link: form.access_method === 'app' ? '' : form.vpn_link, manual_handoff_confirmed: handoffConfirmed, ...(initialPassword.trim()?{initial_password:initialPassword.trim(),replace_existing_password:replacePassword}:{}), ...(!editing&&form.supplier_id==='climax'&&stockId?{climax_stock_id:stockId,climax_stock_confirmed:stockConfirmed}:{}) }),
         },
       );
       if (response.status === 401) {
@@ -217,11 +239,13 @@ export default function AdminCustomersPage() {
       const data = (await response.json().catch(() => null)) as { error?: string; customer?:AdminCustomer } | null;
       if (!response.ok) {
         setFormError(data?.error || 'Unable to save this customer.');
+        if(initialPassword.trim())setPasswordFeedback(data?.error || 'Unable to save this customer.');
         return;
       }
       const passwordSet=Boolean(initialPassword.trim());
       setModalOpen(false);
       clearInitialPassword();
+      clearStock();
       if(!editing && form.supplier_id==='climax' && data?.customer?.id){router.push('/admin/climax/?customer='+encodeURIComponent(data.customer.id));return;}
       setNotice(passwordSet?'Customer saved. Password sign-in ready; no email sent.':editing ? 'Customer updated.' : 'Customer added.');
       await load();
@@ -319,6 +343,7 @@ export default function AdminCustomersPage() {
           </div>
         </div>
 
+        <div className="mx-4 my-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-orange-400/25 p-3"><div><p className="font-bold text-white">{tr("Climax inventory")} · {climaxStock.length}</p><p className="text-xs text-white/65">{climaxStock.filter(r=>r.state==='unassigned').length} {tr("Unassigned · verify before delivery")} · {climaxStock.filter(r=>r.state==='delivered').length} {tr("Delivered")}</p></div><div className="flex flex-wrap gap-2"><Link href="/admin/climax/" className={smallButton}>{tr("View stock")}</Link><Link href="/admin/customers/?new=climax" className={smallButton} onClick={e=>{e.preventDefault();openCreate();setForm({...emptyForm(),plan_name:'Climax Android · 1 Month',supplier_id:'climax',access_method:'app',status:'Pending'});}}>{tr("Add Climax customer")}</Link></div></div>
         {loading ? (
           <TableRowsSkeleton rows={6} columns={4} />
         ) : filtered.length === 0 ? (
@@ -359,6 +384,7 @@ export default function AdminCustomersPage() {
               <tbody>
                 {filtered.map((customer) => {
                   const state = customerState(customer);
+                  const climaxAssigned=climaxStock.find(r=>r.reference==='customer:'+customer.id);
                   return (
                     <tr
                       key={customer.id}
@@ -396,7 +422,7 @@ export default function AdminCustomersPage() {
                         <Pill tone={state.tone}>{tr(state.label)}</Pill>
                       </td>
                       <td className="px-4 py-3.5">
-                        {customer.access_method === 'app' ? <span className="text-xs text-amber-300">{tr("App ·")} {customer.status === 'Active' ? tr("manual handoff") : tr(customer.status)}</span> : customer.vpn_link ? (
+                        {customer.access_method === 'app' ? customer.supplier_id==='climax'?<Link href={'/admin/climax/?customer='+encodeURIComponent(customer.id)} className={smallButton}>{climaxAssigned?'#'+climaxAssigned.slot+' · '+tr(climaxAssigned.state==='delivered'?'Delivered':'Reserved'):tr("Assign Climax stock")}</Link>:<span className="text-xs text-amber-300">{tr("App ·")} {customer.status === 'Active' ? tr("manual handoff") : tr(customer.status)}</span> : customer.vpn_link ? (
                           <button
                             type="button"
                             onClick={() => void copyLink(customer)}
@@ -466,7 +492,7 @@ export default function AdminCustomersPage() {
             >
               {tr("Cancel")}
             </button>
-            <button type="submit" form="customer-form" disabled={saving} className={primaryButton}>
+            <button type="submit" form="customer-form" disabled={saving||passwordSaving} className={primaryButton}>
               {saving ? (
                 <>
                   <Loader2 size={14} className="animate-spin" aria-hidden />
@@ -503,7 +529,7 @@ export default function AdminCustomersPage() {
             </Field>
             <div className="sm:col-span-2 rounded-2xl border border-orange-400/25 bg-orange-400/[.04] p-3 space-y-2">
               <Field label={tr("Initial login password (optional)")} hint={tr("Set a private password for this customer to sign in with their email. No verification email is sent. Leave blank to keep existing access unchanged.")}>
-                <input type={showInitialPassword?'text':'password'} value={initialPassword} onChange={e=>{setInitialPassword(e.target.value);setPasswordCopied(false);}} autoComplete="new-password" minLength={8} maxLength={72} className={inputClass} placeholder={tr("At least 8 characters")}/>
+                <input type={showInitialPassword?'text':'password'} value={initialPassword} onChange={e=>{setInitialPassword(e.target.value);setPasswordCopied(false);setPasswordFeedback('');}} autoComplete="new-password" minLength={8} maxLength={72} className={inputClass} placeholder={tr("At least 8 characters")}/>
               </Field>
               <div className="flex flex-wrap gap-2">
                 <button type="button" className={smallButton} onClick={generateInitialPassword}>{tr("Generate password")}</button>
@@ -512,6 +538,8 @@ export default function AdminCustomersPage() {
               </div>
               <p className="text-xs text-white/60">{tr("Copy before saving and give it privately to the correct customer. It cannot be revealed after saving.")}</p>
               {initialPassword.trim()&&<label className="flex items-start gap-2 text-xs leading-5 text-white/70"><input type="checkbox" className="mt-1 accent-orange-400" checked={replacePassword} onChange={e=>setReplacePassword(e.target.checked)}/>{tr("If this email already has an account, I confirm replacing its sign-in password.")}</label>}
+              {editing&&<button type="button" disabled={passwordSaving||!initialPassword.trim()} className={primaryButton} onClick={()=>void savePasswordOnly()}>{passwordSaving?<Loader2 size={14} className="animate-spin"/>:null}{tr("Save password")}</button>}
+              {passwordFeedback&&<p role="status" className="rounded-lg border border-orange-400/30 px-3 py-2 text-xs font-semibold text-white">{tr(passwordFeedback)}</p>}
             </div>
             <Field label={tr("Phone Number (Optional)")}>
               <input
@@ -566,6 +594,11 @@ export default function AdminCustomersPage() {
             setHandoffConfirmed(false);
           }}/>
           {form.supplier_id==='climax'&&<div className="rounded-xl border border-orange-400/25 p-3 text-xs text-white/80">{editing?<Link className="font-bold text-orange-300" href={'/admin/climax/?customer='+encodeURIComponent(editing.id)}>{tr("Assign or view Climax stock")}</Link>:tr("Save the pending customer first; the stock allocation screen will open automatically.")}</div>}
+          {!editing&&form.supplier_id==='climax'&&<div className="rounded-xl border border-orange-400/25 p-3 space-y-2">
+            <Field label={tr("Climax stock slot")}><select className={inputClass} value={stockId} onChange={e=>{setStockId(e.target.value);setStockConfirmed(false);}}><option value="">{tr("Assign later")}</option>{climaxStock.filter(r=>r.state==='unassigned').map(r=><option key={r.id} value={r.id}>#{r.slot} · {r.maskedUsername??'•••'} · {r.bought}</option>)}</select></Field>
+            {stockId&&<label className="flex items-start gap-2 text-xs leading-5 text-white/75"><input type="checkbox" checked={stockConfirmed} onChange={e=>{setStockConfirmed(e.target.checked);if(e.target.checked)setForm(prev=>({...prev,status:'Pending'}));}} className="mt-1 accent-orange-400"/>{tr("I confirmed the supplier’s actual dates, resale rights and customer payment or approved free access. Reserve this slot once.")}</label>}
+            <p className="text-xs text-white/60">{tr("A reserved account stays pending until you confirm delivery.")}</p>
+          </div>}
           {form.access_method === 'app' ? <div className="rounded-xl border border-amber-400/20 p-3 text-xs leading-5 text-white/70">
             {tr("Deliver the individual app login securely outside STEA. Do not store passwords or activation PINs in notes. Changing this customer to app access removes the prior link.")}
             {form.status === 'Active' && <label className="mt-3 flex items-start gap-2"><input type="checkbox" checked={handoffConfirmed} onChange={e => setHandoffConfirmed(e.target.checked)}/>{tr("I verified resale permission, tested this individual account and delivered its login separately.")}</label>}

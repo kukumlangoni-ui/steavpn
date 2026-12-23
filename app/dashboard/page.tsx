@@ -178,6 +178,11 @@ export default function DashboardPage() {
   const [customerName, setCustomerName] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [authRequired, setAuthRequired] = useState(false);
+  const [climaxLogin,setClimaxLogin]=useState<{username:string;password:string}|null>(null);
+  const [climaxBusy,setClimaxBusy]=useState(false),[climaxError,setClimaxError]=useState(false);
+  useEffect(()=>{const hide=()=>{if(document.hidden)setClimaxLogin(null);};document.addEventListener('visibilitychange',hide);return()=>document.removeEventListener('visibilitychange',hide)},[]);
+  useEffect(()=>{setClimaxLogin(null);setClimaxError(false);},[customerPlan?.id,customerPlan?.status,user?.email]);
+  async function revealClimax(){if(climaxLogin){setClimaxLogin(null);return;}setClimaxBusy(true);setClimaxError(false);try{const r=await fetch('/api/me/climax-login',{credentials:'same-origin',cache:'no-store'});const d=await r.json();if(!r.ok||typeof d.username!=='string'||typeof d.password!=='string')throw Error();setClimaxLogin({username:d.username,password:d.password});}catch{setClimaxError(true);}finally{setClimaxBusy(false);}}
 
   const loadOrders = useCallback(async () => {
     setOrdersLoading(true);
@@ -539,6 +544,12 @@ export default function DashboardPage() {
                   <p className="font-bold text-white"><LocalizedText en={"VPN app access"} zh={"VPN 应用访问"} /></p>
                   {activeStatus === 'Expired' || activePlan.status.toLowerCase() === 'expired' ? <p className="mt-2 text-sm text-white/60"><LocalizedText en={"Renew your plan before reconnecting."} zh={"请续订套餐后重新连接。"} /></p> : !hasDeliveredAccess(activePlan) ? <p className="mt-2 text-sm text-white/60"><LocalizedText en={"Your app login has not been delivered yet. Contact STEA VPN support for an update."} zh={"您的应用登录信息尚未交付，请联系 STEA VPN 客服查询进度。"} /></p> : <>
                     <p className="mt-2 text-sm leading-6 text-white/65"><LocalizedText en={"Download the assigned VPN app and use the individual login or PIN supplied separately by STEA VPN. Do not share your login with anyone."} zh={"下载指定的 VPN 应用，使用 STEA VPN 单独提供的登录信息或 PIN 码。请勿与他人共享登录信息。"} /></p>
+                    {activePlan.supplier_id==='climax'&&<div className="mt-3 rounded-xl border border-orange-400/25 p-3">
+                      <p className="text-xs leading-5 text-white/70"><LocalizedText en="This is your separate Climax Android app login, not your STEA VPN website password." zh="这是单独的 Climax 安卓应用登录信息，并非 STEA VPN 网站密码。"/></p>
+                      <button type="button" disabled={climaxBusy} onClick={()=>void revealClimax()} className="mt-2 rounded-lg border border-white/15 px-3 py-2 text-sm font-semibold text-orange-300">{climaxBusy?<Loader2 size={15} className="animate-spin"/>:climaxLogin?<LocalizedText en="Hide app login" zh="隐藏应用登录"/>:<LocalizedText en="Show my Climax login" zh="查看我的 Climax 登录"/>}</button>
+                      {climaxError&&<p role="status" className="mt-2 text-xs text-white/70"><LocalizedText en="Your app login is not available yet. Contact support." zh="应用登录信息暂不可用，请联系客服。"/></p>}
+                      {climaxLogin&&<div className="mt-3 grid gap-2">{([['Username','用户名',climaxLogin.username],['Password','密码',climaxLogin.password]] as const).map(([en,zh,value])=><div key={en} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/10 p-2"><div className="min-w-0"><p className="text-xs text-white/65"><LocalizedText en={en} zh={zh}/></p><code className="break-all text-sm text-white">{value}</code></div><button type="button" onClick={()=>void navigator.clipboard.writeText(value).catch(()=>{})} className="rounded-lg border border-white/15 px-2 py-1.5 text-xs"><LocalizedText en="Copy" zh="复制"/></button></div>)}</div>}
+                    </div>}
                     {activeApp && <a href={activeApp.url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-2 rounded-xl bg-[#E88A1E] px-4 py-3 text-sm font-bold text-white"><LocalizedText en={"Download"} zh={"下载"} /> {activeApp.name} <ExternalLink size={14}/></a>}
                   </>}
                 </div> : activePlan.vpn_link ? <div className="mt-6">
