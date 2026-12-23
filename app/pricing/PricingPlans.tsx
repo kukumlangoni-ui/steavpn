@@ -96,6 +96,7 @@ export default function PricingPlans(){
  const filterClass="mt-1 w-full min-w-0 rounded-lg border border-white/15 bg-[#151822] py-2.5 pl-3 pr-2 text-sm font-semibold text-white";
 
  return <div className="min-h-screen bg-[#090b12] text-white">
+  <svg width="0" height="0" aria-hidden="true" className="absolute pointer-events-none"><defs><filter id="stea-plan-light-logo-ink" x="0" y="0" width="1" height="1" primitiveUnits="objectBoundingBox" colorInterpolationFilters="sRGB"><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .2126 .7152 .0722 0 0" result="lum"/><feComponentTransfer in="lum" result="nearWhite"><feFuncA type="discrete" tableValues="0 0 0 0 0 0 0 0 1 1"/></feComponentTransfer><feComposite in="nearWhite" in2="SourceAlpha" operator="in" result="whiteInk"/><feFlood floodColor="#242124" result="ink"/><feComposite in="ink" in2="whiteInk" operator="in" result="darkInk"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="darkInk"/></feMerge></filter></defs></svg>
   <section className="relative isolate border-b border-white/10">
    <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_65%_10%,rgba(232,138,30,.13),transparent_55%)]"/>
    <div className={'relative mx-auto max-w-6xl px-4 sm:px-7 '+(selecting?'py-4 sm:py-6':'py-7 sm:py-12')}>

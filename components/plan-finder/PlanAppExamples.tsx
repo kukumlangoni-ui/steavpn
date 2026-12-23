@@ -7,7 +7,7 @@ import type { L } from './copy';
 // Crop the existing first-party site artwork using SVG viewBox. No new logo
 // approximations, external image calls or duplicate image downloads.
 const APP_EXAMPLES = [
-  { name:'TikTok', crop:'1044 86 57 65', width:29 },
+  { name:'TikTok', crop:'1044 86 53 65', width:29 },
   { name:'ChatGPT', crop:'878 92 53 58', width:29 },
   { name:'Instagram', crop:'45 191 124 123', width:29 },
   { name:'WhatsApp', crop:'209 190 136 126', width:29 },
