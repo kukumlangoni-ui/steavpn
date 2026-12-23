@@ -3603,7 +3603,7 @@ html[data-theme="light"] :is(.bg-stea-primary,.bg-orange-400,.bg-amber-400,[clas
 html[data-theme="light"] :is(.bg-red-600,.bg-red-500,.bg-blue-600,.bg-emerald-700,.bg-green-700) {color:#FFF!important}
 /* The supplied transparent logo art contains white lettermarks; retain the
  * original art, with a restrained outline for contrast on paper only. */
-html[data-theme="light"] .stea-hero-app-icons {background:#29282B;border-radius:15px;padding:5px 9px;box-shadow:0 6px 20px rgba(55,39,26,.08)}
+html[data-theme="light"] .stea-hero-app-icons {background:transparent;border-radius:0;padding:0;box-shadow:none;filter:url(#stea-light-logo-ink)}
 html[data-theme="light"] .stea-hero-location-chip {opacity:1!important}
 
 html[data-theme="light"] [data-stea-install-banner] .relative.overflow-hidden {background:rgba(255,255,255,.98)!important;border-color:#DBD3C9!important;box-shadow:0 12px 30px rgba(55,39,26,.13)!important}
