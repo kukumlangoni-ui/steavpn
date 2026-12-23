@@ -28,7 +28,10 @@ export default function PlanAppExamples({plan,locale}:{plan:PublicPlan;locale:L}
     <p>{tr('Import it into one of these example VPN clients.','将链接导入以下示例 VPN 客户端之一。')}</p>
     <div className="stea-plan-clients">
      {CLIENTS.map(client=><Link href={'/guide/'+client.slug+'/'} key={client.name} target="_blank" rel="noopener noreferrer" title={tr('View '+client.name+' setup guide','查看 '+client.name+' 设置指南')} className="stea-plan-client" data-client={client.slug}>
-      <Image src={'/clients/'+client.img+'.webp'} width={34} height={34} alt="" className="stea-plan-client-icon"/>
+      {client.slug==='ios'?<svg width={34} height={34} viewBox="76 63 398 384" role="img" aria-label="Clash Plus" className="stea-plan-client-icon" style={{background:'transparent'}}>
+        <defs><clipPath id={'clash-plus-cat-'+plan.id} clipPathUnits="userSpaceOnUse"><path id={'clash-plus-outline-'+plan.id} d="M98 399 C109 304 123 191 145 99 Q149 78 157 80 Q168 85 195 136 Q232 124 281 137 Q301 101 320 82 Q334 72 339 91 C351 155 360 248 369 363 C395 369 410 361 407 345 Q404 335 398 329 Q388 317 398 308 Q408 299 420 307 C450 321 461 350 451 374 C438 400 401 410 366 415 L117 421 Q95 421 98 399 Z"/></clipPath></defs>
+        <image href="/clients/clash-plus.webp" width="512" height="512" clipPath={'url(#clash-plus-cat-'+plan.id+')'}/><use href={'#clash-plus-outline-'+plan.id} fill="none" stroke="#14675e" strokeWidth="10" strokeLinejoin="round"/>
+      </svg>:<Image src={'/clients/'+client.img+'.webp'} width={34} height={34} alt="" className="stea-plan-client-icon"/>}
       <strong>{client.name}</strong><small>{locale==='en'?client.platform:client.zhPlatform}</small><ArrowUpRight className="stea-plan-client-arrow" size={12} aria-hidden/>
      </Link>)}
     </div>
