@@ -85,6 +85,12 @@ export default function AdminCustomersPage() {
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [handoffConfirmed, setHandoffConfirmed] = useState(false);
+  const [initialPassword,setInitialPassword]=useState('');
+  const [showInitialPassword,setShowInitialPassword]=useState(false);
+  const [replacePassword,setReplacePassword]=useState(false);
+  const [passwordCopied,setPasswordCopied]=useState(false);
+  function clearInitialPassword(){setInitialPassword('');setShowInitialPassword(false);setReplacePassword(false);setPasswordCopied(false);}
+  function generateInitialPassword(){const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';const bytes=crypto.getRandomValues(new Uint8Array(18));setInitialPassword(Array.from(bytes,b=>chars[b&63]).join(''));setShowInitialPassword(true);setPasswordCopied(false);}
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [revokingId, setRevokingId] = useState<string | null>(null);
 
@@ -131,6 +137,7 @@ export default function AdminCustomersPage() {
   useEffect(()=>{if(new URLSearchParams(location.search).get('new')==='climax'){setForm({...emptyForm(),plan_name:'Climax Android · 1 Month',supplier_id:'climax',access_method:'app',status:'Pending'});setModalOpen(true);}},[]);
   function openCreate() {
     setEditing(null);
+    clearInitialPassword();
     setHandoffConfirmed(false);
     setForm(emptyForm());
     setFormError(null);
@@ -139,6 +146,7 @@ export default function AdminCustomersPage() {
 
   function openEdit(customer: AdminCustomer) {
     setEditing(customer);
+    clearInitialPassword();
     setHandoffConfirmed(false);
     setForm({
       name: customer.name ?? '',
@@ -190,6 +198,7 @@ export default function AdminCustomersPage() {
     if (form.access_method === 'app' && form.status === 'Active' && !handoffConfirmed) {
       setFormError('Confirm the authorized app login was delivered separately.'); return;
     }
+    if(initialPassword.trim()&&(initialPassword.trim().length<8||new TextEncoder().encode(initialPassword.trim()).length>72)){setFormError('Initial password must be 8–72 characters (up to 72 UTF-8 bytes).');return;}
     setSaving(true);
     try {
       const response = await fetch(
@@ -198,7 +207,7 @@ export default function AdminCustomersPage() {
           method: editing ? 'PATCH' : 'POST',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'same-origin',
-          body: JSON.stringify({ ...form, vpn_link: form.access_method === 'app' ? '' : form.vpn_link, manual_handoff_confirmed: handoffConfirmed }),
+          body: JSON.stringify({ ...form, vpn_link: form.access_method === 'app' ? '' : form.vpn_link, manual_handoff_confirmed: handoffConfirmed, ...(initialPassword.trim()?{initial_password:initialPassword.trim(),replace_existing_password:replacePassword}:{}) }),
         },
       );
       if (response.status === 401) {
@@ -210,9 +219,11 @@ export default function AdminCustomersPage() {
         setFormError(data?.error || 'Unable to save this customer.');
         return;
       }
+      const passwordSet=Boolean(initialPassword.trim());
       setModalOpen(false);
+      clearInitialPassword();
       if(!editing && form.supplier_id==='climax' && data?.customer?.id){router.push('/admin/climax/?customer='+encodeURIComponent(data.customer.id));return;}
-      setNotice(editing ? 'Customer updated.' : 'Customer added.');
+      setNotice(passwordSet?'Customer saved. Password sign-in ready; no email sent.':editing ? 'Customer updated.' : 'Customer added.');
       await load();
       window.setTimeout(() => setNotice(null), 4000);
     } catch {
@@ -445,12 +456,12 @@ export default function AdminCustomersPage() {
       <Modal
         open={modalOpen}
         title={editing ? tr("Edit Customer") : tr("New Customer")}
-        onClose={() => setModalOpen(false)}
+        onClose={() => {setModalOpen(false);clearInitialPassword();}}
         footer={
           <>
             <button
               type="button"
-              onClick={() => setModalOpen(false)}
+              onClick={() => {setModalOpen(false);clearInitialPassword();}}
               className={ghostButton}
             >
               {tr("Cancel")}
@@ -490,6 +501,18 @@ export default function AdminCustomersPage() {
                 className={inputClass}
               />
             </Field>
+            <div className="sm:col-span-2 rounded-2xl border border-orange-400/25 bg-orange-400/[.04] p-3 space-y-2">
+              <Field label={tr("Initial login password (optional)")} hint={tr("Set a private password for this customer to sign in with their email. No verification email is sent. Leave blank to keep existing access unchanged.")}>
+                <input type={showInitialPassword?'text':'password'} value={initialPassword} onChange={e=>{setInitialPassword(e.target.value);setPasswordCopied(false);}} autoComplete="new-password" minLength={8} maxLength={72} className={inputClass} placeholder={tr("At least 8 characters")}/>
+              </Field>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" className={smallButton} onClick={generateInitialPassword}>{tr("Generate password")}</button>
+                <button type="button" className={smallButton} disabled={!initialPassword} onClick={()=>setShowInitialPassword(!showInitialPassword)}>{showInitialPassword?tr("Hide password"):tr("Show password")}</button>
+                <button type="button" className={smallButton} disabled={!initialPassword} onClick={async()=>{try{await navigator.clipboard.writeText(initialPassword.trim());setPasswordCopied(true);}catch{setShowInitialPassword(true);}}}>{passwordCopied?tr("Copied"):tr("Copy password")}</button>
+              </div>
+              <p className="text-xs text-white/60">{tr("Copy before saving and give it privately to the correct customer. It cannot be revealed after saving.")}</p>
+              {initialPassword.trim()&&<label className="flex items-start gap-2 text-xs leading-5 text-white/70"><input type="checkbox" className="mt-1 accent-orange-400" checked={replacePassword} onChange={e=>setReplacePassword(e.target.checked)}/>{tr("If this email already has an account, I confirm replacing its sign-in password.")}</label>}
+            </div>
             <Field label={tr("Phone Number (Optional)")}>
               <input
                 type="tel"

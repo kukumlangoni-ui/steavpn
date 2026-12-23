@@ -27,6 +27,7 @@ export default function PremiumAuth({ redirectTo = '/dashboard', notice, mode='l
   const [email, setEmail] = useState(initialEmail);
   const [password,setPassword]=useState('');
   const signup=mode==='signup';
+  const [passwordLogin,setPasswordLogin]=useState(mode==='login');
   const [otp, setOtp] = useState('');
   const [rememberDevice, setRememberDevice] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -68,21 +69,23 @@ export default function PremiumAuth({ redirectTo = '/dashboard', notice, mode='l
     try {
       // Accounts are pre-provisioned by the admin panel, so sign-in is a
       // single step: email -> emailed code -> dashboard.
-      const response = await fetch(signup?'/api/auth/signup':'/api/auth/request-code', {
+      const response = await fetch(signup?'/api/auth/signup':passwordLogin?'/api/auth/login':'/api/auth/request-code', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'same-origin',
-        body: JSON.stringify(signup?{email:email.trim(),password}:{email:email.trim()}),
+        body: JSON.stringify(signup?{email:email.trim(),password}:passwordLogin?{email:email.trim(),password,rememberDevice}:{email:email.trim()}),
       });
       const data = (await response.json().catch(() => null)) as
-        | { otp_required?: boolean; error?: string }
+        | { otp_required?: boolean; user?: SessionUser; error?: string }
         | null;
       if (!response.ok) {
         throw new Error(data?.error || 'Something went wrong. Please try again.');
       }
+      if(passwordLogin && !signup && data?.user && !data.otp_required){window.location.href=redirectTo;return;}
+      if(!data?.otp_required)throw new Error('Something went wrong. Please try again.');
       setEmail(email.trim().toLowerCase());
       setOtp('');
-      setPassword('');
+      if(!signup)setPassword('');
       setStep(2);
     } catch (error) {
       setAuthError(error instanceof Error && error.message ? error.message : 'Something went wrong. Please try again.');
@@ -101,7 +104,7 @@ export default function PremiumAuth({ redirectTo = '/dashboard', notice, mode='l
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'same-origin',
-        body: JSON.stringify({ email, code: otp.trim(), rememberDevice }),
+        body: JSON.stringify({ email, code: otp.trim(), rememberDevice, ...(signup?{password}: {}) }),
       });
       const data = (await response.json().catch(() => null)) as
         | { user?: SessionUser; error?: string }
@@ -178,7 +181,7 @@ export default function PremiumAuth({ redirectTo = '/dashboard', notice, mode='l
                 <span className="font-semibold text-white/80">{email}</span>{tr(". It expires in 10 minutes.", "，10 分钟内有效。")}
               </>
             ) : (
-              signup?tr('Create an account and verify your email before purchasing.','购买前请创建账户并验证邮箱。'):tr('Enter the email address you use with STEA VPN.','请输入你用于 STEA VPN 的邮箱。')
+              signup?tr('Use the same email you gave STEA VPN. Choose your own password and verify your email to claim your plan.','使用您提供给 STEA VPN 的同一邮箱，设置自己的密码并验证邮箱，即可领取套餐。'):tr('Use the email and password provided by STEA VPN. Existing email-code customers can use the alternative sign-in method.','使用 STEA VPN 提供的邮箱和密码登录。原先使用邮箱验证码的客户可选择另一种登录方式。')
             )}
           </p>
 
@@ -191,6 +194,10 @@ export default function PremiumAuth({ redirectTo = '/dashboard', notice, mode='l
 
           {step === 1 ? (
             <>
+              {!signup&&<div className="mt-5 grid grid-cols-2 gap-2 rounded-xl border border-white/10 p-1.5" aria-label={tr('Sign-in method','登录方式')}>
+                <button type="button" aria-pressed={!passwordLogin} onClick={()=>{setPasswordLogin(false);setPassword('');setAuthError(null);}} className={'min-h-10 rounded-lg px-2 text-xs font-bold '+(!passwordLogin?'bg-orange-400/15 text-orange-200':'text-white/70')}>{tr('Email code','邮箱验证码')}</button>
+                <button type="button" aria-pressed={passwordLogin} onClick={()=>{setPasswordLogin(true);setAuthError(null);}} className={'min-h-10 rounded-lg px-2 text-xs font-bold '+(passwordLogin?'bg-orange-400/15 text-orange-200':'text-white/70')}>{tr('Password','密码')}</button>
+              </div>}
               <form onSubmit={submitEmail} className="mt-7 space-y-3.5">
                 <label className="block">
                   <span className="mb-1.5 block text-[12.5px] font-semibold text-white/70">
@@ -206,7 +213,8 @@ export default function PremiumAuth({ redirectTo = '/dashboard', notice, mode='l
                     className="h-11 w-full rounded-xl border border-white/10 bg-white/[0.045] px-3.5 text-[14px] text-white placeholder:text-white/30 transition-colors focus:border-[#E88A1E]/60 focus:outline-none focus:ring-2 focus:ring-[#E88A1E]/20"
                   />
                 </label>
-                {signup&&<label className="block"><span className="mb-1.5 block text-[12.5px] font-semibold text-white/70">{tr('Password (8–72 characters)','密码（8–72 个字符）')}</span><input type="password" required minLength={8} maxLength={72} autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)} className="h-11 w-full rounded-xl border border-white/10 bg-white/[0.045] px-3.5 text-[14px] text-white focus-visible:ring-2 focus-visible:ring-orange-400"/></label>}
+                {(signup||passwordLogin)&&<label className="block"><span className="mb-1.5 block text-[12.5px] font-semibold text-white/70">{signup?tr('Password (8–72 characters)','密码（8–72 个字符）'):tr('Your password','您的密码')}</span><input type="password" required minLength={signup?8:undefined} maxLength={72} autoComplete={signup?'new-password':'current-password'} value={password} onChange={e=>setPassword(e.target.value)} className="h-11 w-full rounded-xl border border-white/10 bg-white/[0.045] px-3.5 text-[14px] text-white focus-visible:ring-2 focus-visible:ring-orange-400"/></label>}
+                {!signup&&passwordLogin&&<Link href="/reset-password/" className="block text-right text-xs font-semibold text-[#E88A1E] hover:underline">{tr('Forgot or need to set a password?','忘记密码或需要设置密码？')}</Link>}
                 <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-white/10 bg-white/[0.025] px-3.5 py-3">
                   <input
                     type="checkbox"
@@ -237,7 +245,7 @@ export default function PremiumAuth({ redirectTo = '/dashboard', notice, mode='l
                   className="mt-1 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#E88A1E] text-[14px] font-bold text-white transition-colors hover:bg-[#D07A16] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {busy && <Loader2 size={15} className="animate-spin" aria-hidden />}
-                  {busy?tr('Sending code…','正在发送验证码…'):tr('Continue','继续')}
+                  {busy?(passwordLogin&&!signup?tr('Signing in…','正在登录…'):tr('Sending code…','正在发送验证码…')):passwordLogin&&!signup?tr('Sign in','登录'):tr('Continue','继续')}
                 </button>
               </form>
 
