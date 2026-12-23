@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs';
 import { SignJWT, jwtVerify } from 'jose';
-import type { Env } from './env';
+import type { Env, D1PreparedStatement } from './env';
 import { parseCookies, timingSafeEqualStrings } from './auth';
 import { sendReminderEmail } from './email';
 import { validSupplierMethod } from '../lib/vpn-suppliers';
@@ -292,6 +292,33 @@ function readCustomerFields(body: Record<string, unknown>): {
   return { fields };
 }
 
+/** Prepare a password write only when an authenticated administrator explicitly
+ * supplies one. The customer edit and initial credential are committed together.
+ * Never echo or cache the password; a blank field does not change an account. */
+async function customerPasswordStatements(env: Env, email: string, body: Record<string,unknown>):
+  Promise<{statements:D1PreparedStatement[];error?:string;status?:number}> {
+  const password = typeof body.initial_password === 'string' ? body.initial_password.trim() : '';
+  if (!password) return {statements:[]};
+  if (password.length < 8 || password.length > 72 || new TextEncoder().encode(password).length > 72) {
+    return {statements:[],error:'Initial password must be 8–72 characters (up to 72 UTF-8 bytes).',status:400};
+  }
+  const existing=await env.DB.prepare('SELECT id,email_verified FROM users WHERE lower(email)=lower(?)').bind(email).first<{id:string;email_verified:number}>();
+  if(existing && Number(existing.email_verified)!==0 && body.replace_existing_password!==true){
+    return {statements:[],error:'This email already has an account. Confirm password replacement or leave it blank.',status:409};
+  }
+  const hash=await bcrypt.hash(password,10);
+  const userId=existing?.id??crypto.randomUUID();
+  const save=existing
+    ? env.DB.prepare('UPDATE users SET password_hash=?,email_verified=1 WHERE id=?').bind(hash,userId)
+    : env.DB.prepare('INSERT INTO users(id,email,password_hash,email_verified) VALUES(?,?,?,1)').bind(userId,email,hash);
+  return {statements:[
+    save,
+    env.DB.prepare("UPDATE trusted_devices SET revoked_at=datetime('now') WHERE user_id=? AND revoked_at IS NULL").bind(userId),
+    env.DB.prepare('DELETE FROM password_resets WHERE user_id=?').bind(userId),
+    env.DB.prepare('DELETE FROM otp_codes WHERE lower(email)=lower(?)').bind(email),
+  ]};
+}
+
 async function handleCreateCustomer(request: Request, env: Env): Promise<Response> {
   const body = await readJson(request);
   if (!body) return json({ error: 'Invalid request body.' }, 400);
@@ -304,8 +331,10 @@ async function handleCreateCustomer(request: Request, env: Env): Promise<Respons
     }
   }
 
+  const passwordWrite=await customerPasswordStatements(env,String(fields.email),body);
+  if(passwordWrite.error)return json({error:passwordWrite.error},passwordWrite.status);
   const id = crypto.randomUUID();
-  await env.DB.prepare(
+  const insert = env.DB.prepare(
     `INSERT INTO customers (id, email, name, phone, plan_name, start_date, due_date, status, vpn_link, notes, supplier_id, access_method)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   )
@@ -322,8 +351,8 @@ async function handleCreateCustomer(request: Request, env: Env): Promise<Respons
       fields.notes ?? null,
       fields.supplier_id ?? null,
       fields.access_method ?? 'link',
-    )
-    .run();
+    );
+  if(passwordWrite.statements.length)await env.DB.batch([insert,...passwordWrite.statements]);else await insert.run();
 
   const customer = await env.DB.prepare('SELECT * FROM customers WHERE id = ?')
     .bind(id)
@@ -358,11 +387,14 @@ async function handleUpdateCustomer(request: Request, env: Env, customerId: stri
   const keys = Object.keys(fields);
   if (keys.length === 0) return json({ error: 'No fields to update.' }, 400);
 
+  const email=String(fields.email??previous.email);
+  if(body.initial_password && email.toLowerCase()!==previous.email.toLowerCase())return json({error:'Save the corrected email before setting a password.'},400);
+  const passwordWrite=await customerPasswordStatements(env,email,body);
+  if(passwordWrite.error)return json({error:passwordWrite.error},passwordWrite.status);
   const assignments = keys.map((key) => `${key} = ?`).join(', ');
   const values = keys.map((key) => fields[key]);
-  const result = await env.DB.prepare(`UPDATE customers SET ${assignments} WHERE id = ?`)
-    .bind(...values, customerId)
-    .run();
+  const update = env.DB.prepare(`UPDATE customers SET ${assignments} WHERE id = ?`).bind(...values,customerId);
+  const [result] = passwordWrite.statements.length?await env.DB.batch([update,...passwordWrite.statements]):[await update.run()];
   if (Number(result.meta?.changes ?? 0) === 0) {
     return json({ error: 'Customer not found.' }, 404);
   }

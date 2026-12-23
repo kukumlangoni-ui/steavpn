@@ -5,7 +5,7 @@ import {localizeMessage} from '@/lib/i18n/uiMessages';
 import LocalizedText from '@/components/i18n/LocalizedText';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import PremiumAuth from '@/components/auth/PremiumAuth';
 import { supplierApp } from '@/lib/vpn-app-downloads';
 import {
   AlertCircle,
@@ -166,7 +166,6 @@ function expiryInfo(order: ApiOrder, locale: string): { label: string; detail: s
 export default function DashboardPage() {
   const {locale} = useTranslation();
   const dataLabel = (value: string) => locale === "zh-CN" ? value.replace("/month", "/月").replace("One-Time", "一次性") : value;
-  const router = useRouter();
   const [booted, setBooted] = useState(false);
   const [user, setUser] = useState<SessionUser | null>(null);
   const [orders, setOrders] = useState<ApiOrder[]>([]);
@@ -176,6 +175,7 @@ export default function DashboardPage() {
   const [customerPlan, setCustomerPlan] = useState<ApiOrder | null>(null);
   /** Optional phone on file — only rendered when the admin has set one. */
   const [customerPhone, setCustomerPhone] = useState<string | null>(null);
+  const [customerName, setCustomerName] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [authRequired, setAuthRequired] = useState(false);
 
@@ -242,6 +242,7 @@ export default function DashboardPage() {
       if (!response.ok) {
         setCustomerPlan(null);
         setCustomerPhone(null);
+        setCustomerName(null);
         return;
       }
       const data = (await response.json().catch(() => null)) as
@@ -249,6 +250,7 @@ export default function DashboardPage() {
             customer?: {
               id: string;
               phone: string | null;
+              name: string | null;
               plan_name: string | null;
               status: string | null;
               start_date: string | null;
@@ -261,6 +263,7 @@ export default function DashboardPage() {
         | null;
       const c = data?.customer;
       setCustomerPhone(c?.phone || null);
+      setCustomerName(c?.name || null);
       if (!c || !c.plan_name) {
         setCustomerPlan(null);
         return;
@@ -281,6 +284,7 @@ export default function DashboardPage() {
     } catch {
       setCustomerPlan(null);
       setCustomerPhone(null);
+      setCustomerName(null);
     }
   }, []);
 
@@ -309,14 +313,6 @@ export default function DashboardPage() {
     };
   }, [user, loadOrders, loadCustomerPlan]);
 
-  // Unauthenticated visitors go straight to the login page (with a return
-  // path) instead of seeing the dashboard shell or an inline auth form.
-  useEffect(() => {
-    if (authRequired) {
-      router.replace('/login?next=%2Fdashboard');
-    }
-  }, [authRequired, router]);
-
   async function copyVpnLink(order: ApiOrder) {
     if (!order.vpn_link) return;
     try {
@@ -337,13 +333,9 @@ export default function DashboardPage() {
   }
 
   if (authRequired) {
-    return (
-      <main className="customer-portal-shell min-h-screen bg-[#0A0A0C] pt-14 text-white md:pt-16">
-        <div className="flex min-h-[70vh] items-center justify-center">
-          <Loader2 size={28} className="animate-spin text-[#E88A1E]" aria-hidden />
-        </div>
-      </main>
-    );
+    return <main className="min-h-screen bg-[#0A0A0C] pt-14 text-white md:pt-16">
+      <PremiumAuth redirectTo="/dashboard/" mode="login"/>
+    </main>;
   }
 
   if (!booted || !user) {
@@ -358,9 +350,9 @@ export default function DashboardPage() {
 
   const hasDeliveredAccess = (order: ApiOrder) => Boolean(order.vpn_link) ||
     (order.access_method === 'app' && ['active', 'delivered', 'fulfilled'].includes(order.status.toLowerCase()));
-  // The admin-managed plan is authoritative when it uses the new manual app flow.
-  const activePlan = customerPlan?.supplier_id || customerPlan?.access_method === 'app' ? customerPlan :
-    orders.find(hasDeliveredAccess) ?? customerPlan;
+  // The admin-managed subscription is authoritative for both delivery methods.
+  // Fulfilled orders update that record; only fall back if no plan is assigned.
+  const activePlan = customerPlan ?? orders.find(hasDeliveredAccess);
   const manualApp = activePlan?.access_method === 'app';
   const activeApp = manualApp ? supplierApp(activePlan?.supplier_id) : undefined;
   const activeDetails = activePlan ? planDetails(activePlan) : null;
@@ -379,6 +371,7 @@ export default function DashboardPage() {
             <h1 className="text-[26px] font-extrabold tracking-tight text-white sm:text-[30px]">
               <LocalizedText en={"Dashboard"} zh={"控制面板"} />
             </h1>
+            {customerName&&<p className="mt-1 text-sm font-semibold text-white/80">{customerName}</p>}
             <p className="mt-1 flex items-center gap-1.5 text-[12.5px] text-white/45">
               <UserCircle size={13} aria-hidden />
               <span className="min-w-0 truncate">{user.email}</span>

@@ -171,21 +171,23 @@ async function handleSignup(request: Request, env: Env): Promise<Response> {
   const email = normalizeEmail(body.email);
   const password = str(body.password);
   if (!EMAIL_RE.test(email) || email.length > 254) return json({ error: 'Please enter a valid email address.' }, 400);
-  if (password.length < 8 || password.length > 72) {
+  if (password.length < 8 || password.length > 72 || new TextEncoder().encode(password).length > 72) {
     return json({ error: 'Password must be between 8 and 72 characters.' }, 400);
   }
 
-  const existing = await env.DB.prepare('SELECT id FROM users WHERE email = ?').bind(email).first();
-  if (existing) return json({ error: 'An account with this email already exists.' }, 409);
+  const existing = await env.DB.prepare('SELECT id, email_verified FROM users WHERE lower(email) = lower(?)').bind(email).first<{id:string;email_verified:number}>();
+  if (existing && Number(existing.email_verified) !== 0) {
+    return json({ error: 'An account with this email already exists.' }, 409);
+  }
 
-  const id = crypto.randomUUID();
-  const passwordHash = await bcrypt.hash(password, 10);
-  // New accounts start unverified: the signup OTP is what activates them.
-  await env.DB.prepare(
-    'INSERT INTO users (id, email, password_hash, email_verified) VALUES (?, ?, ?, 0)',
-  )
-    .bind(id, email, passwordHash)
-    .run();
+  // Never store a password chosen by someone who has not proved ownership
+  // of the email. An unverified placeholder permits resend and recovery.
+  if (!existing) {
+    const unusableHash = await bcrypt.hash(crypto.randomUUID(), 10);
+    await env.DB.prepare(
+      'INSERT INTO users (id, email, password_hash, email_verified) VALUES (?, ?, ?, 0) ON CONFLICT(email) DO NOTHING',
+    ).bind(crypto.randomUUID(), email, unusableHash).run();
+  }
 
   const sent = await issueOtp(env, email);
   if (!sent) return json({ error: 'Unable to send your login code. Please try again.' }, 502);
@@ -204,21 +206,10 @@ async function handleLogin(request: Request, env: Env): Promise<Response> {
   const user = await env.DB.prepare('SELECT * FROM users WHERE email = ?')
     .bind(email)
     .first<UserRow>();
-  if (!user) return json({ error: 'Invalid email or password.' }, 401);
+  if (!user || Number(user.email_verified) === 0) return json({ error: 'Invalid email or password.' }, 401);
 
   const valid = await bcrypt.compare(password, user.password_hash);
   if (!valid) return json({ error: 'Invalid email or password.' }, 401);
-
-  // The only OTP left in the product: an account created through signup that
-  // has never confirmed its email address. Such an account is not activated
-  // until the signup code is verified.
-  if (Number(user.email_verified) === 0) {
-    const sent = await issueOtp(env, user.email);
-    if (!sent) {
-      return json({ error: 'Unable to send your verification code. Please try again.' }, 502);
-    }
-    return json({ otp_required: true, email: user.email, verification: 'signup' }, 200);
-  }
 
   // Password is correct: sign in immediately. No OTP for returning users.
   const token = await createSessionToken(env.AUTH_SECRET, { id: user.id, email: user.email });
@@ -281,6 +272,8 @@ async function handleVerifyOtp(request: Request, env: Env): Promise<Response> {
   if (!body) return json({ error: 'Invalid request body.' }, 400);
   const email = normalizeEmail(body.email);
   const code = str(body.code);
+  const chosenPassword = typeof body.password === 'string' ? str(body.password) : undefined;
+  if (chosenPassword !== undefined && (chosenPassword.length < 8 || chosenPassword.length > 72 || new TextEncoder().encode(chosenPassword).length > 72)) return json({ error: 'Password must be between 8 and 72 characters.' }, 400);
   if (!EMAIL_RE.test(email) || !/^\d{6}$/.test(code)) {
     return json({ error: 'Invalid or expired code.' }, 401);
   }
@@ -294,23 +287,23 @@ async function handleVerifyOtp(request: Request, env: Env): Promise<Response> {
     return json({ error: 'Invalid or expired code.' }, 401);
   }
 
-  await env.DB.prepare('DELETE FROM otp_codes WHERE email = ?').bind(email).run();
+  const consumed = await env.DB.prepare('DELETE FROM otp_codes WHERE email = ? AND code = ? AND expires_at = ?').bind(email,row.code,row.expires_at).run();
+  if (!consumed.meta.changes) return json({ error: 'Invalid or expired code.' }, 401);
 
   let user = await env.DB.prepare('SELECT * FROM users WHERE lower(email) = lower(?)')
     .bind(email)
     .first<UserRow>();
 
   if (!user) {
-    // First sign-in for a customer provisioned by the admin panel: create the
-    // login row so the session has a stable subject. No password is stored
-    // because sign-in is email-code only.
+    // First verified sign-in for an admin-provisioned customer. If they
+    // don't choose a password, retain passwordless email-code sign-in.
     const newId = crypto.randomUUID();
-    const unusableHash = await bcrypt.hash(crypto.randomUUID(), 10);
+    const verifiedHash = await bcrypt.hash(chosenPassword ?? crypto.randomUUID(), 10);
     try {
       await env.DB.prepare(
         'INSERT INTO users (id, email, password_hash, email_verified) VALUES (?, ?, ?, 1)',
       )
-        .bind(newId, email, unusableHash)
+        .bind(newId, email, verifiedHash)
         .run();
     } catch {
       return json({ error: 'Unable to complete sign-in. Please try again.' }, 500);
@@ -318,11 +311,13 @@ async function handleVerifyOtp(request: Request, env: Env): Promise<Response> {
     user = { id: newId, email } as UserRow;
   }
 
-  // Verifying the code activates the account.
-  await env.DB.prepare('UPDATE users SET email_verified = 1 WHERE id = ?')
-    .bind(user.id)
-    .run()
-    .catch(() => {});
+  // Discard any pre-verification legacy password. The only password that
+  // activates an unverified account is supplied with a valid, consumed OTP.
+  if (Number(user.email_verified) === 0) {
+    const verifiedHash = await bcrypt.hash(chosenPassword ?? crypto.randomUUID(), 10);
+    await env.DB.prepare('UPDATE users SET password_hash = ?, email_verified = 1 WHERE id = ? AND email_verified = 0')
+      .bind(verifiedHash, user.id).run();
+  }
 
   const token = await createSessionToken(env.AUTH_SECRET, { id: user.id, email: user.email });
   const cookies = [sessionCookie(token)];
@@ -414,7 +409,7 @@ async function handleOrders(request: Request, env: Env): Promise<Response> {
   )
     .bind(session.email.toLowerCase())
     .all<OrderRow & { due_date: string | null }>();
-  return json({ orders: results });
+  return json({ orders: results },200,{'Cache-Control':'no-store'});
 }
 
 /**
@@ -447,7 +442,7 @@ async function handleMyPlan(request: Request, env: Env): Promise<Response> {
       vpn_link: string | null;
     }>();
 
-  return json({ email: session.email, customer: customer ?? null });
+  return json({ email: session.email, customer: customer ?? null },200,{'Cache-Control':'no-store'});
 }
 
 async function handleForgotPassword(request: Request, env: Env): Promise<Response> {
