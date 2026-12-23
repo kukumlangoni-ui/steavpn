@@ -38,6 +38,7 @@ export interface Env {
   ADMIN_API_TOKEN?: string;
   SUPPLIER_RESEARCH_JSON?: string;
   SUPPLIER_RESEARCH_EXTRA_JSON?: string;
+  CLIMAX_STOCK_JSON?: string;
   ARTEMIDA_API_KEY?: string;
   RESELLPORTAL_API_KEY?: string;
   RESELLPORTAL_API_SECRET?: string;

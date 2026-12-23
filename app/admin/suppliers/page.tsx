@@ -4,6 +4,7 @@ import {useAdminT} from '@/lib/admin/i18n';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowDownUp, CheckCircle2, ChevronDown, CircleDollarSign, Clock3, ExternalLink, Globe2, Link2, MonitorSmartphone, PauseCircle, Search, ShieldCheck, Wallet, Zap } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import ClimaxStock from '@/components/admin/ClimaxStock';
 import SupplierOperations from '@/components/admin/SupplierOperations';
 import AdminShell from '@/components/admin/AdminShell';
 import { inputClass } from '@/components/admin/ui';
@@ -72,6 +73,7 @@ export default function SuppliersPage() {
   const groups = sort==='recommended' ? sectionOrder.map(key=>({key,label:stages[key].label,description:stages[key].description,rows:filtered.filter(v=>v.category===key)})) : [{key:'sorted',label:'Comparison results',description:'Unknown prices are shown last. Retail references are not wholesale offers.',rows:filtered}];
   const reset=()=>{setSearch('');setDelivery('all');setStage('all');setDevice('all');setSort('recommended');setUnlimited(false);};
   return <AdminShell title={tr("VPN suppliers")} description={tr("Compare, test and choose the right provider. No automatic buying.")}>
+    <ClimaxStock/>
     <SupplierOperations/>
     <section className="mb-5 overflow-hidden rounded-2xl border border-orange-400/25 bg-gradient-to-br from-[#21160f] via-[#171719] to-[#111113] p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
