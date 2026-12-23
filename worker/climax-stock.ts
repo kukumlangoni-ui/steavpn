@@ -41,20 +41,20 @@ export async function climaxStockHandler(request:Request,env:Env):Promise<Respon
   if(!account)return response({error:'Account not available'},404);
   const now=new Date().toISOString();
   if(action==='reserve'){
-   if(confirmed!==true||typeof reference!=='string'||!/^[a-zA-Z0-9][a-zA-Z0-9 ._:/#-]{0,99}$/.test(reference.trim()))return response({error:'A verified order or customer reference and confirmation are required'},400);
+   if(confirmed!==true||typeof reference!=='string'||reference.trim().toLowerCase().startsWith('auto:')||!/^[a-zA-Z0-9][a-zA-Z0-9 ._:/#-]{0,99}$/.test(reference.trim()))return response({error:'A verified order or customer reference and confirmation are required'},400);
    const result=await env.DB.prepare('INSERT OR IGNORE INTO climax_stock_assignments(stock_id,reference,reserved_at) VALUES (?,?,?)').bind(id,reference.trim(),now).run();
    if(!result.success||result.meta?.changes!==1)return response({error:'Account or reference already assigned; refresh inventory'},409);
    return response({ok:true});
   }
   if(action==='reveal'){
    // Only reserved, undelivered accounts can be read. No account material in error responses.
-   const result=await env.DB.prepare('UPDATE climax_stock_assignments SET revealed_at=COALESCE(revealed_at,?) WHERE stock_id=? AND delivered_at IS NULL').bind(now,id).run();
+   const result=await env.DB.prepare("UPDATE climax_stock_assignments SET revealed_at=COALESCE(revealed_at,?) WHERE stock_id=? AND delivered_at IS NULL AND lower(substr(reference,1,5))!='auto:'").bind(now,id).run();
    if(!result.success||result.meta?.changes!==1)return response({error:'Reserve an undelivered account before revealing'},409);
    return response({username:account.username,password:account.password});
   }
   if(action==='deliver'){
    if(confirmed!==true)return response({error:'Delivery confirmation required'},400);
-   const result=await env.DB.prepare('UPDATE climax_stock_assignments SET delivered_at=? WHERE stock_id=? AND revealed_at IS NOT NULL AND delivered_at IS NULL').bind(now,id).run();
+   const result=await env.DB.prepare("UPDATE climax_stock_assignments SET delivered_at=? WHERE stock_id=? AND revealed_at IS NOT NULL AND delivered_at IS NULL AND lower(substr(reference,1,5))!='auto:'").bind(now,id).run();
    if(!result.success||result.meta?.changes!==1)return response({error:'Account not eligible for delivery'},409);
    return response({ok:true});
   }
