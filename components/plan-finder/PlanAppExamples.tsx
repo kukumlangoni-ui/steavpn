@@ -7,7 +7,7 @@ import type { L } from './copy';
 // Crop the existing first-party site artwork using SVG viewBox. No new logo
 // approximations, external image calls or duplicate image downloads.
 const APP_EXAMPLES = [
-  { name:'TikTok', crop:'1044 86 53 65', width:29 },
+  { name:'TikTok', crop:'1044 86 54 65', width:29 },
   { name:'ChatGPT', crop:'878 92 53 58', width:29 },
   { name:'Instagram', crop:'45 191 124 123', width:29 },
   { name:'WhatsApp', crop:'209 190 136 126', width:29 },
@@ -38,7 +38,7 @@ export default function PlanAppExamples({plan,locale}:{plan:PublicPlan;locale:L}
    </div>}
    <div className="stea-plan-brand-box" data-social-examples>
     <div className="stea-plan-app-heading">{tr('Popular app examples','热门应用示例')}</div>
-    <div className="stea-plan-brand-row">{APP_EXAMPLES.map(app=><span className="stea-plan-brand-icon" key={app.name} title={app.name}><svg role="img" aria-label={app.name} viewBox={app.crop} width={app.width} height={29} preserveAspectRatio="xMidYMid meet"><image href="/social-optimized.png" width="1200" height="400"/></svg></span>)}</div>
+    <div className="stea-plan-brand-row">{APP_EXAMPLES.map(app=><span className="stea-plan-brand-icon" key={app.name} title={app.name}><svg role="img" aria-label={app.name} viewBox={app.crop} width={app.width} height={29} preserveAspectRatio="xMidYMid meet">{app.name==='TikTok'&&<defs><clipPath id={'tiktok-mark-'+plan.id} clipPathUnits="userSpaceOnUse"><path d="M1044 86H1098V113.8H1087V151H1044Z"/></clipPath></defs>}<image href="/social-optimized.png" width="1200" height="400" clipPath={app.name==='TikTok'?'url(#tiktok-mark-'+plan.id+')':undefined}/></svg></span>)}</div>
     <p>{tr('App access varies by location and service. No affiliation or access guarantee.','应用访问因地区和服务而异。不代表合作关系或保证访问。')}</p>
    </div>
    {plan.status==='manual'&&plan.connection==='link'&&<div className="stea-plan-ad-note"><ShieldCheck size={16}/><div><strong>{tr('YouTube ad filtering','YouTube 广告过滤')}</strong><p>{tr('Ask about eligible configurations before buying. Ad-free playback is not guaranteed.','购买前咨询适用配置。不保证无广告播放。')}</p></div></div>}
