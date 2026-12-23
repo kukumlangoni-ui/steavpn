@@ -350,7 +350,10 @@ export default function DashboardPage() {
 
   if (authRequired) {
     return <main className="customer-portal-shell min-h-screen bg-[#0A0A0C] pt-14 text-white md:pt-16">
-      <PremiumAuth redirectTo="/dashboard/" mode="login"/>
+      {/* Isolate authentication from the portal's direct-section layout overrides. */}
+      <div className="mx-auto w-full" data-dashboard-auth>
+        <PremiumAuth redirectTo="/dashboard/" mode="login"/>
+      </div>
     </main>;
   }
 
