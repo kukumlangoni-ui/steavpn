@@ -25,7 +25,6 @@ export default function PremiumGlobeHero() {
   const [reducedMotion, setReducedMotion] = useState(false);
   // Key locale change so rotating countries remount names without stale English.
   const active = countries[activeCountry % countries.length] ?? countries[0] ?? { flag: '🌍', name: 'Anywhere' };
-  const longActiveName = (active?.name?.length ?? 0) >= 8;
 
   useEffect(() => {
     setHasHydrated(true);
@@ -99,45 +98,33 @@ export default function PremiumGlobeHero() {
         style={{ minHeight: 'calc(100svh - 56px)' }}
       >
         {/* Copy + primary CTA. Always the top layer. */}
-        <div className={`relative z-20 mx-auto w-full text-center lg:mx-0 lg:text-left ${locale === 'zh-CN' ? 'max-w-[min(920px,72vw)]' : 'max-w-[620px]'}`}>
-          <h1 className="font-extrabold tracking-normal text-white">
-            {/* STEA_MOBILE_HERO_HEADLINE_ONE_LINE */}
-            {/* Locale-aware sizing: zh uses tighter, smaller headline to avoid
-                overflowing into the country/globe column at xl/2xl widths. */}
-            {locale === 'zh-CN' ? (
-              <span className="block whitespace-nowrap text-[clamp(26px,7.2vw,34px)] leading-[0.92] sm:text-[56px] sm:leading-[0.90] lg:text-[68px] xl:text-[72px] 2xl:text-[80px]">
-                <span className="sm:block">找到适合你的</span>{' '}
-                <span className="sm:block">VPN 套餐</span>
-              </span>
-            ) : (
-              <span className="block whitespace-nowrap text-[clamp(27px,8.1vw,36px)] leading-none sm:text-7xl sm:leading-[0.92] lg:text-[82px] xl:text-[88px]">
-                <span className="sm:block">Find your</span>{' '}
-                <span className="sm:block">VPN for</span>
-              </span>
-            )}
-            <span className={`relative mt-2 inline-block w-full max-w-full overflow-visible align-top sm:mt-4 md:mt-5 md:min-w-full md:justify-start ${locale === 'zh-CN' ? 'h-[44px] sm:h-[52px] md:h-[64px] lg:h-[76px] xl:h-[84px]' : 'h-[48px] sm:h-[56px] md:h-[72px] md:w-[560px] lg:h-[88px] lg:w-[660px] xl:h-[96px] xl:w-[720px]'}`}>
-              <motion.span
-                key={active.name}
-                initial={hasHydrated && !reducedMotion ? { opacity: 0, y: 10 } : false}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: reducedMotion ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }}
-                className={locale === 'zh-CN'
-                  ? `inline-flex w-full min-w-0 items-center justify-center gap-2 overflow-visible whitespace-nowrap bg-gradient-to-r from-[#ff4d2e] via-[#ff7a1a] to-[#ffc247] bg-clip-text text-[clamp(28px,8vw,40px)] font-extrabold leading-none tracking-normal text-transparent sm:text-[42px] md:w-max md:min-w-full md:justify-start md:gap-3 md:text-[52px] lg:text-[64px] xl:text-[68px] 2xl:text-[74px] ${longActiveName ? 'text-[clamp(26px,7.2vw,38px)] sm:text-[38px] md:text-[48px] lg:text-[58px] xl:text-[62px] 2xl:text-[68px]' : ''}`
-                  : `inline-flex w-full min-w-0 items-center justify-center gap-2 overflow-visible whitespace-nowrap bg-gradient-to-r from-[#ff4d2e] via-[#ff7a1a] to-[#ffc247] bg-clip-text text-[clamp(34px,9.5vw,46px)] font-extrabold leading-none tracking-normal text-transparent sm:text-[48px] md:w-max md:min-w-full md:justify-start md:gap-3 md:text-[60px] lg:text-[74px] xl:text-[82px] 2xl:text-[88px] ${longActiveName ? 'text-[clamp(31px,8.7vw,42px)] sm:text-[44px] md:text-[56px] lg:text-[68px] xl:text-[76px] 2xl:text-[82px]' : ''}`}
-              >
-                <span className="shrink-0 text-[0.72em] text-white md:text-[0.62em]" aria-hidden>
-                  {active.flag}
-                </span>
-                <span className="shrink-0">{active.name}</span>
-              </motion.span>
-            </span>
+        <div className="relative z-20 mx-auto w-full max-w-[620px] text-center lg:mx-0 lg:text-left">
+          <p className="mb-3 text-[10px] font-bold uppercase tracking-[.2em] text-orange-200 sm:text-xs">
+            {locale === 'zh-CN' ? '为你的旅程而连接' : 'Connectivity, on your terms'}
+          </p>
+          <h1 className="font-extrabold leading-[1.02] tracking-[-.055em] text-white text-[clamp(36px,8.7vw,58px)] lg:text-[clamp(52px,5.8vw,80px)]">
+            <span className="block">{locale === 'zh-CN' ? '你的世界。' : 'Your world.'}</span>
+            <span className="block bg-gradient-to-r from-[#ff4d2e] via-[#ff7a1a] to-[#ffc247] bg-clip-text text-transparent">{locale === 'zh-CN' ? '你的 VPN。' : 'Your VPN.'}</span>
           </h1>
 
-          <p className="mt-2 text-sm font-semibold text-white sm:mt-6 sm:text-xl">
-            {locale==='zh-CN'?'短期旅行、留学、长期居住。':'Travel, study, live and work.'}
+          <div className="mt-4 flex min-h-10 flex-wrap items-center justify-center gap-2 text-sm font-semibold text-white/75 sm:mt-6 sm:text-base lg:justify-start">
+            <span>{locale === 'zh-CN' ? '查找目的地套餐' : 'Find plans for'}</span>
+            <motion.span
+              key={active.name}
+              initial={hasHydrated && !reducedMotion ? { opacity: 0, y: 6 } : false}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: reducedMotion ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }}
+              className="inline-flex items-center gap-2 rounded-full border border-orange-300/25 bg-orange-300/[0.07] px-3 py-2 text-sm font-bold text-orange-200 sm:text-base"
+            >
+              <span aria-hidden>{active.flag}</span><span>{active.name}</span>
+            </motion.span>
+          </div>
+
+          <p className="mt-2 text-sm font-semibold text-white sm:mt-4 sm:text-xl">
+            {locale==='zh-CN'?'旅行、学习、生活和工作。':'Travel, study, live and work.'}
           </p>
           <p className="mt-1 text-xs leading-5 text-white/72 sm:mt-2 sm:text-base sm:leading-7">
-            {locale==='zh-CN'?'根据设备、期限与流量选择套餐。各地区可用性需确认。':'Find a plan by device, stay and data. Local availability must be confirmed.'}
+            {locale==='zh-CN'?'按目的地、设备、使用期限和流量找到适合你的 VPN 套餐。各地区可用性需确认。':'Find a VPN plan for your destination, device, time and data needs. Local availability must be confirmed.'}
           </p>
 
           <div className="mt-4 flex flex-wrap justify-center gap-2 sm:mt-8 sm:gap-3 lg:justify-start">

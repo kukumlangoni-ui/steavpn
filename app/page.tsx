@@ -26,11 +26,11 @@ export default function HomePage() {
    <div className="relative mx-auto grid max-w-7xl items-center gap-8 px-4 pb-10 pt-10 sm:px-7 sm:pb-16 sm:pt-16 lg:grid-cols-[.95fr_1fr] lg:gap-14 lg:py-20">
     <div className="relative min-w-0">
      <div className="inline-flex items-center gap-2 rounded-full border border-orange-300/25 bg-orange-300/[0.07] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[.16em] text-orange-200"><Globe2 size={14}/>{t.kicker}</div>
-     <h2 className="mt-6 whitespace-pre-line text-[clamp(2rem,6.5vw,4.5rem)] font-black leading-[.98] tracking-[-.055em] text-white">{t.homeTitle.split('\n')[0]}<br/><span className="bg-gradient-to-r from-[#ffb74d] via-[#ff943d] to-[#e9792d] bg-clip-text text-transparent">{t.homeTitle.split('\n')[1]}</span></h2>
+     <h2 className="mt-6 whitespace-pre-line text-[clamp(2rem,4.3vw,3.75rem)] font-black leading-[.98] tracking-[-.055em] text-white">{t.homeTitle.split('\n')[0]}<br/><span className="bg-gradient-to-r from-[#ffb74d] via-[#ff943d] to-[#e9792d] bg-clip-text text-transparent">{t.homeTitle.split('\n')[1]}</span></h2>
      <p className="mt-4 max-w-xl text-sm leading-7 text-white/75 sm:text-lg">{t.homeText}</p>
      <div className="mt-6 flex flex-wrap gap-3"><Link href="/pricing/" className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-white/20 bg-white/[0.045] px-5 py-3 text-sm font-semibold text-white hover:bg-white/10">{t.browse}</Link></div>
      <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-white/65"><span className="inline-flex items-center gap-2"><CheckCircle2 size={15} className="text-emerald-300"/>{t.confirmed}</span><span className="inline-flex items-center gap-2"><ShieldCheck size={15} className="text-orange-300"/>{t.noHidden}</span></div>
-     <div aria-hidden className="pointer-events-none absolute -bottom-52 -left-36 -z-10 h-[360px] w-[360px] rounded-full opacity-15" style={{backgroundImage:'url(/earth-optimized.png)',backgroundSize:'contain',backgroundRepeat:'no-repeat',backgroundPosition:'center',maskImage:'radial-gradient(circle,black 35%,transparent 71%)'}}/>
+     <div aria-hidden className="pointer-events-none relative mt-4 hidden h-[248px] max-w-[320px] items-center justify-start lg:flex"><div className="absolute inset-0 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(232,138,30,0.18),transparent_68%)]"/><div className="relative h-full w-full" style={{backgroundImage:'url(/earth-optimized.png)',backgroundSize:'contain',backgroundRepeat:'no-repeat',backgroundPosition:'left center'}}/></div>
     </div>
     <PlanFinder locale={locale} onComplete={go}/>
    </div>
