@@ -58,10 +58,10 @@ const server=http.createServer(async(req,res)=>{try{
    if(client==='ios') {
     await poster.waitFor({state:'visible'});
     await q.waitForFunction(()=>{const img=document.querySelector('#video button img');return img?.complete&&img.naturalWidth===960&&img.naturalHeight===540;});
-    assert.equal(await poster.getAttribute('src'),'/images/guides/clash-plus-poster.webp');
+    assert.equal(new URL(await poster.getAttribute('src'),origin).href,origin+'/images/guides/clash-plus-poster.webp');
     assert.match(await q.getByRole('button',{name:'Play tutorial Clash Plus'}).getAttribute('aria-label'),/Clash Plus/);
    }else assert.equal(await poster.count(),0);
-   await q.getByRole('button',{name:/Play tutorial/}).click();const v=q.locator('video');await v.waitFor();await q.waitForFunction(()=>{const e=document.querySelector('video');return e&&e.readyState>=2&&e.duration>0;});assert.match(await v.getAttribute('src'),new RegExp('/api/guide-videos/'+client));if(client==='ios')assert.equal(await v.getAttribute('poster'),'/images/guides/clash-plus-poster.webp');assert.equal(await q.locator('iframe').count(),0);assert(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   await q.getByRole('button',{name:/Play tutorial/}).click();const v=q.locator('video');await v.waitFor();await q.waitForFunction(()=>{const e=document.querySelector('video');return e&&e.readyState>=2&&e.duration>0;});assert.match(await v.getAttribute('src'),new RegExp('/api/guide-videos/'+client));if(client==='ios')assert.equal(new URL(await v.getAttribute('poster'),origin).href,origin+'/images/guides/clash-plus-poster.webp');assert.equal(await q.locator('iframe').count(),0);assert(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   }
   // Removing one slot must not affect the others or written instructions.
   p.once('dialog',d=>d.accept());await p.locator('[data-guide-slot=ios]').getByRole('button',{name:'Remove video'}).click();await p.locator('[data-guide-slot=ios]').getByText('No video added yet').waitFor();assert.equal(store.size,2);
