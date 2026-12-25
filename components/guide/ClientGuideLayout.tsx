@@ -93,7 +93,7 @@ export default function ClientGuideLayout({ data }: { data: ClientGuideData }) {
               }}
             />
             <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
-              <div className="flex h-20 w-20 flex-shrink-0 items-center justify-center rounded-[22px] border border-white/10 bg-[#070b12] p-2 shadow-stea-sm">
+              <div className={`flex h-20 w-20 flex-shrink-0 items-center justify-center rounded-[22px] shadow-stea-sm ${data.slug === 'ios' ? 'overflow-hidden' : 'border border-white/10 bg-[#070b12] p-2'}`}>
                 <img
                   src={data.appIcon}
                   alt={`${data.appName} app icon`}
@@ -146,7 +146,7 @@ export default function ClientGuideLayout({ data }: { data: ClientGuideData }) {
             className="mb-6 rounded-2xl border border-white/10 bg-[#101522] p-5 shadow-stea-sm md:mb-8 md:p-6"
           >
             <div className="mb-4 flex items-center gap-3">
-              <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-white/10 bg-[#070b12] p-2">
+              <div className={`flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-2xl ${data.slug === 'ios' ? 'overflow-hidden' : 'border border-white/10 bg-[#070b12] p-2'}`}>
                 <img
                   src={data.appIcon}
                   alt={`${data.appName} app icon`}

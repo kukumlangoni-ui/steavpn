@@ -89,7 +89,7 @@ export default function GuidePage() {
                 >
                   <div className="absolute inset-0 bg-gradient-to-br from-[#E88A1E]/10 via-transparent to-transparent" />
                   <div className="relative flex h-full flex-col p-5">
-                    <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-[14px] border border-white/10 bg-[#070b12] p-1.5">
+                    <div className={`mb-4 flex h-12 w-12 items-center justify-center rounded-[14px] ${device.slug === 'ios' ? 'overflow-hidden' : 'border border-white/10 bg-[#070b12] p-1.5'}`}>
                       <img
                         src={`/clients/${device.slug === 'ios' ? 'clash-plus' : device.slug}.webp`}
                         alt={`${device.app} app icon`}
