@@ -15,6 +15,7 @@ import { useTranslation } from '@/lib/i18n/I18nProvider';
 import { type Locale } from '@/lib/i18n/config';
 import { useCustomerAuth } from '@/lib/customerAuth';
 import { dedupedFetch } from '@/lib/apiDedup';
+import { promptPwaInstall } from '@/lib/pwaInstall';
 
 const NAV_ICONS: Record<SectionId, LucideIcon> = {
   home: Home,
@@ -321,6 +322,15 @@ export default function Header() {
   const handleMobileLanguageToggle = () => {
     const next: Locale = locale === 'zh-CN' ? 'en' : 'zh-CN';
     setLocale(next);
+  };
+
+  // Hamburger → "Download App": show the native PWA install dialog when the
+  // browser offers it (Android/Chrome/Edge), otherwise open the /download
+  // page that explains how to add STEA VPN to the home screen (iOS, etc.).
+  const handleInstallApp = async () => {
+    closeMenu();
+    const outcome = await promptPwaInstall();
+    if (outcome === 'unavailable') router.push('/download');
   };
 
   const mobileNavItemVariants: Variants = {
@@ -669,6 +679,20 @@ export default function Header() {
                   </motion.div>
                 );
               })}
+
+              {/* Install the STEA VPN PWA straight from the hamburger menu. */}
+              <motion.div variants={mobileNavItemVariants}>
+                <button
+                  type="button"
+                  onClick={() => void handleInstallApp()}
+                  className="group relative flex min-h-[58px] w-full items-center gap-3.5 rounded-2xl px-3 text-left text-[21px] font-extrabold tracking-normal text-white/95 transition-colors duration-200 hover:bg-white/[0.07] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E88A1E]/60 min-[390px]:min-h-[62px] min-[390px]:text-[22px]"
+                >
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/[0.06] text-white/80 transition-colors group-hover:text-white">
+                    <Download size={18} strokeWidth={2.1} aria-hidden />
+                  </span>
+                  <span className="min-w-0 flex-1">{isZh ? '下载 App' : 'Download App'}</span>
+                </button>
+              </motion.div>
 
               {account ? (
                 account.role === 'customer' ? (

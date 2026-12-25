@@ -53,7 +53,15 @@ const server=http.createServer(async(req,res)=>{try{
   assert.equal((await api('/api/guide-videos/ios','GET',undefined,{Range:'bytes=99999999-'})).status,416);
   const user=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});await user.addInitScript(()=>{localStorage.setItem('stea-locale','en');sessionStorage.setItem('stea-vpn-splash-shown','1')});await user.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
   const q=await user.newPage();for(const client of ['ios','android','macos']){
-   await q.goto(origin+'/guide/'+client+'/');await q.getByRole('button',{name:/Play tutorial/}).waitFor();assert.equal(await q.locator('video').count(),0);await q.getByRole('button',{name:/Play tutorial/}).click();const v=q.locator('video');await v.waitFor();await q.waitForFunction(()=>{const e=document.querySelector('video');return e&&e.readyState>=2&&e.duration>0;});assert.match(await v.getAttribute('src'),new RegExp('/api/guide-videos/'+client));assert.equal(await q.locator('iframe').count(),0);assert(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   await q.goto(origin+'/guide/'+client+'/');await q.getByRole('button',{name:/Play tutorial/}).waitFor();assert.equal(await q.locator('video').count(),0);
+   const poster=q.locator('#video button img');
+   if(client==='ios') {
+    await poster.waitFor({state:'visible'});
+    await q.waitForFunction(()=>{const img=document.querySelector('#video button img');return img?.complete&&img.naturalWidth===960&&img.naturalHeight===540;});
+    assert.equal(new URL(await poster.getAttribute('src'),origin).href,origin+'/images/guides/clash-plus-poster.webp');
+    assert.match(await q.getByRole('button',{name:'Play tutorial Clash Plus'}).getAttribute('aria-label'),/Clash Plus/);
+   }else assert.equal(await poster.count(),0);
+   await q.getByRole('button',{name:/Play tutorial/}).click();const v=q.locator('video');await v.waitFor();await q.waitForFunction(()=>{const e=document.querySelector('video');return e&&e.readyState>=2&&e.duration>0;});assert.match(await v.getAttribute('src'),new RegExp('/api/guide-videos/'+client));if(client==='ios')assert.equal(new URL(await v.getAttribute('poster'),origin).href,origin+'/images/guides/clash-plus-poster.webp');assert.equal(await q.locator('iframe').count(),0);assert(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   }
   // Removing one slot must not affect the others or written instructions.
   p.once('dialog',d=>d.accept());await p.locator('[data-guide-slot=ios]').getByRole('button',{name:'Remove video'}).click();await p.locator('[data-guide-slot=ios]').getByText('No video added yet').waitFor();assert.equal(store.size,2);
