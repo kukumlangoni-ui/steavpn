@@ -27,7 +27,7 @@ const server=http.createServer(async(req,res)=>{try{
 }catch(e){res.statusCode=500;res.end('fixture error');console.error(e)}});
 (async()=>{
  const video=path.join(tmp,'test.mp4');
- execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-f','lavfi','-i','color=c=orange:s=160x90:r=10:d=1','-c:v','libx264','-pix_fmt','yuv420p','-movflags','+faststart','-y',video]);
+ execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-f','lavfi','-i','color=c=orange:s=160x90:r=10:d=3','-c:v','libx264','-pix_fmt','yuv420p','-movflags','+faststart','-y',video]);
  const bytes=fs.readFileSync(video),uploadHeaders={'Content-Type':'video/mp4','Content-Length':String(bytes.length)};
  assert.equal((await api('/api/admin/guide-videos/ios','PUT',bytes,uploadHeaders)).status,401);
  assert.equal((await api('/api/admin/guide-videos/notreal','PUT',bytes,{...auth,...uploadHeaders})).status,404);
@@ -55,13 +55,26 @@ const server=http.createServer(async(req,res)=>{try{
   const q=await user.newPage();for(const client of ['ios','android','macos']){
    await q.goto(origin+'/guide/'+client+'/');await q.getByRole('button',{name:/Play tutorial/}).waitFor();assert.equal(await q.locator('video').count(),0);
    const poster=q.locator('#video button img');
-   if(client==='ios') {
+   if(client==='ios'||client==='android') {
     await poster.waitFor({state:'visible'});
-    await q.waitForFunction(()=>{const img=document.querySelector('#video button img');return img?.complete&&img.naturalWidth===960&&img.naturalHeight===540;});
-    assert.equal(new URL(await poster.getAttribute('src'),origin).href,origin+'/images/guides/clash-plus-poster.webp');
-    assert.match(await q.getByRole('button',{name:'Play tutorial Clash Plus'}).getAttribute('aria-label'),/Clash Plus/);
+    await q.waitForFunction(()=>{const img=document.querySelector('#video button img');return img?.complete&&img.naturalWidth===1280&&img.naturalHeight===720;});
+    assert.equal(new URL(await poster.getAttribute('src'),origin).href,origin+(client==='ios'?'/images/guides/clash-plus-tutorial-cover-v2.webp':'/images/guides/flclash-tutorial-cover.png'));
+    assert.match(await q.getByRole('button',{name:/Play tutorial/}).getAttribute('aria-label'),client==='ios'?/Clash Plus/:/FlClash/);
    }else assert.equal(await poster.count(),0);
-   await q.getByRole('button',{name:/Play tutorial/}).click();const v=q.locator('video');await v.waitFor();await q.waitForFunction(()=>{const e=document.querySelector('video');return e&&e.readyState>=2&&e.duration>0;});assert.match(await v.getAttribute('src'),new RegExp('/api/guide-videos/'+client));if(client==='ios')assert.equal(new URL(await v.getAttribute('poster'),origin).href,origin+'/images/guides/clash-plus-poster.webp');assert.equal(await q.locator('iframe').count(),0);assert(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   await q.getByRole('button',{name:/Play tutorial/}).click();const v=q.locator('video');await v.waitFor();await q.waitForFunction(()=>{const e=document.querySelector('video');return e&&e.readyState>=2&&e.duration>0;});assert.match(await v.getAttribute('src'),new RegExp('/api/guide-videos/'+client));if(client==='ios'||client==='android')assert.equal(new URL(await v.getAttribute('poster'),origin).href,origin+(client==='ios'?'/images/guides/clash-plus-tutorial-cover-v2.webp':'/images/guides/flclash-tutorial-cover.png'));assert.equal(await q.locator('iframe').count(),0);assert(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   // A genuine media ended event returns the same cover and the replay button.
+   await q.getByRole('button',{name:/Play tutorial/}).waitFor({timeout:12000});
+   assert.equal(await q.locator('video').count(),0);
+   if(client==='ios'||client==='android') {
+    await poster.waitFor({state:'visible'});
+    assert.equal(new URL(await poster.getAttribute('src'),origin).href,origin+(client==='ios'?'/images/guides/clash-plus-tutorial-cover-v2.webp':'/images/guides/flclash-tutorial-cover.png'));
+   }
+   await q.getByRole('button',{name:/Play tutorial/}).click();
+   await q.waitForFunction(()=>{const e=document.querySelector('video');return e&&e.readyState>=2&&!e.paused&&e.currentTime<2;});
+   await q.getByRole('button',{name:/Play tutorial/}).waitFor({timeout:12000});
+   assert.equal(await q.locator('video').count(),0);
+   console.log('PASS cover returns and replay ends for '+client);
+
   }
   // Removing one slot must not affect the others or written instructions.
   p.once('dialog',d=>d.accept());await p.locator('[data-guide-slot=ios]').getByRole('button',{name:'Remove video'}).click();await p.locator('[data-guide-slot=ios]').getByText('No video added yet').waitFor();assert.equal(store.size,2);
