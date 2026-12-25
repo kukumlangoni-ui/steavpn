@@ -6,8 +6,8 @@ import Image from 'next/image';
 import {isGuideClient,guideMediaUrl,TUTORIAL_CHANNEL,type GuideVideo} from '@/lib/guide-videos';
 import {useTranslation} from '@/lib/i18n/I18nProvider';
 
-// Actual approved frame from the current iOS walkthrough (960×540 WebP).
-const IOS_GUIDE_POSTER='/images/guides/clash-plus-poster.webp';
+// STEA VPN’s original iOS tutorial artwork (1280×720 WebP).
+const IOS_GUIDE_POSTER='/images/guides/clash-plus-tutorial-cover-v2.webp';
 
 export default function GuideVideo({client,app}:{client:string;app:string}){
  const {locale}=useTranslation(),zh=locale==='zh-CN',tr=(en:string,cn:string)=>zh?cn:en;
@@ -19,9 +19,9 @@ export default function GuideVideo({client,app}:{client:string;app:string}){
     {video?<><h2 className="mb-2 text-lg font-bold text-white">{tr('Watch the full setup guide','观看完整设置指南')} · {app}</h2>
     <p className="mb-4 text-sm leading-6 text-white/65">{tr('Follow from your STEA VPN account to connecting in the client. The video plays directly here, without YouTube.','从 STEA VPN 账户开始，跟随视频完成客户端连接。视频可直接在此播放，无需 YouTube。')}</p>
     {playing?<video aria-label={app+' '+tr('video tutorial','视频教程')} className="aspect-video w-full rounded-xl border border-white/10 bg-black" src={guideMediaUrl(video)} poster={poster} controls autoPlay playsInline preload="metadata" onError={()=>setFailed(true)}/>:
-    <button type="button" aria-label={tr('Play tutorial','播放教程')+' '+app} onClick={()=>setPlaying(true)} className="stea-guide-video-play relative flex aspect-video w-full flex-col items-center justify-center gap-3 overflow-hidden rounded-xl border border-orange-400/25 text-center">
+    <button type="button" aria-label={tr('Play tutorial','播放教程')+' '+app} onClick={()=>setPlaying(true)} className="stea-guide-video-play relative flex aspect-video w-full flex-col items-center justify-center gap-3 overflow-hidden rounded-xl border border-orange-400/25 text-center transition-shadow focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-400">
       {poster?<><Image src={poster} alt="" aria-hidden="true" fill unoptimized sizes="(max-width:896px) 100vw, 830px" className="object-contain" onError={()=>setPosterFailed(true)}/>
-      <span aria-hidden="true" className="absolute bottom-2 left-2 inline-flex h-10 items-center gap-1.5 rounded-full border border-[#dcbf7d]/[.65] bg-[#11100e]/95 py-1 pl-1 pr-3 text-xs font-semibold text-[#fff7e5] shadow-lg sm:bottom-5 sm:left-5 sm:h-12 sm:gap-2 sm:pr-4 sm:text-sm"><span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#dcbf7d] text-[#11100e] sm:h-10 sm:w-10"><Play size={17} fill="currentColor"/></span>{tr('Play tutorial','播放教程')}</span></>:
+      <span aria-hidden="true" className="absolute bottom-[5%] left-[5%] inline-flex h-7 items-center gap-1.5 rounded-full border border-[#e6cc91]/70 bg-[#181614]/95 pl-1 pr-2.5 text-[10px] font-semibold tracking-wide text-[#fff7e5] shadow-[0_3px_15px_rgba(0,0,0,.4)] transition-colors sm:h-9 sm:gap-2 sm:pr-3.5 sm:text-xs"><span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#e6cc91] text-[#11100e] sm:h-7 sm:w-7"><Play size={12} fill="currentColor"/></span>{tr('Play tutorial','播放教程')}</span></>:
       <><span className="grid h-16 w-16 place-items-center rounded-full bg-orange-400 text-black shadow-lg"><Play size={28} fill="currentColor"/></span><span className="font-bold text-white">{tr('Play tutorial','播放教程')}</span><span className="text-xs text-white/65">{app}</span></>}
     </button>}
     {failed&&<p role="status" className="mt-3 text-sm text-white/65">{tr('Playback is unavailable on this connection. You can still use the written steps below.','当前网络无法播放视频。您仍然可以使用下方文字步骤。')}</p>}
